@@ -198,8 +198,23 @@ mark.g{background:color-mix(in srgb,var(--up) 20%,transparent);color:inherit;pad
 .chartbox{position:relative;height:clamp(320px,58vh,640px);background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .ohlc{position:absolute;left:8px;top:6px;z-index:3;pointer-events:none;font:500 12.5px/1.45 Poppins,sans-serif;background:color-mix(in srgb,var(--bg) 85%,transparent);padding:2px 6px;border-radius:6px}
 .ohlc .t{color:var(--mute)}.ohlc em{font-style:normal;color:var(--mute);margin:0 2px 0 6px}.ohlc em:first-child{margin-left:0}.ohlc .up{color:var(--up)}.ohlc .down{color:var(--dn)}
-#spD{max-width:min(1200px,96vw)}
-#spD .db{padding-top:14px}
+#spV{margin-top:4px}
+.pcard{background:var(--bg);border:1px solid var(--line);border-radius:12px;margin-top:10px}
+.pbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:0 10px;border-bottom:1px solid var(--line)}
+.pbar .ptabs{margin:0;border:0;flex:0 1 auto}
+.pn{display:flex;gap:6px;align-items:center;padding:6px 0;margin-left:auto}
+.pn .cnt{font-size:12.5px;color:var(--mute);min-width:84px;text-align:center;white-space:nowrap}
+.spb{padding:12px 14px}
+.tlinks{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.vz{display:inline-flex;gap:4px;margin-left:4px}
+@media(max-width:720px){.pn{width:100%;justify-content:space-between;border-top:1px solid var(--line)}.pbar .ptabs{width:100%}.tlinks{margin-left:0}}
+.ctx{position:fixed;z-index:60;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:4px;min-width:250px}
+.ctx .hd{font-size:12px;color:var(--mute);padding:6px 10px}
+.ctx button{display:block;width:100%;text-align:left;appearance:none;background:none;border:0;padding:8px 10px;font:14px Poppins,sans-serif;color:var(--ink);border-radius:7px;cursor:pointer}
+.ctx button:hover,.ctx button:focus{background:var(--card)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:70;background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:92vw}
+.aform{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.aform label{margin:0}.aform select,.aform input{width:auto}
+.alr{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 10px;border:1px solid var(--line);border-radius:8px;margin-top:6px}
 #spHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #spHead .cnt{font-size:13px;color:#c9d3e3}
 #spTabs{margin:12px 0 12px}
@@ -445,6 +460,10 @@ details summary{min-height:28px!important}
     <button role="tab" aria-selected="false" data-t="st">Strategy</button>
     <button role="tab" aria-selected="false" data-t="sr">Sector rotation</button>
   </div>
+  <section id="spV" hidden aria-label="Stock chart and details"><div id="spRow"></div>
+   <div class="pcard"><div class="pbar"><div class="tabs ptabs" id="spTabs" role="tablist" aria-label="Stock details"><button type="button" role="tab" data-sp="chart">Chart</button><button type="button" role="tab" data-sp="fund">Screener</button><button type="button" role="tab" data-sp="marks">Marks</button><button type="button" role="tab" data-sp="alert">🔔 Alert</button><button type="button" role="tab" data-sp="pos">Position</button></div>
+    <div class="pn"><button class="btn sm ghost" type="button" id="spBack" title="Back (Esc)">← Back to <span id="spBackL">list</span></button><button class="btn sm ghost" type="button" id="spPrev" aria-label="Previous stock" title="Previous stock (← key)">◀ Prev</button><span class="cnt" id="spCnt" aria-live="polite"></span><button class="btn sm ghost" type="button" id="spNext" aria-label="Next stock" title="Next stock (→ key)">Next ▶</button></div></div>
+    <div class="spb" id="spBody"></div></div></section>
   <div data-p="ov"><div class="kv" id="ovK"></div><h3 style="margin-top:24px">Open positions</h3><div class="scroll"><table class="stack" id="ovOpen"></table></div><h3 style="margin-top:24px">Closed trades</h3><div class="scroll"><table class="stack" id="ovClosed"></table></div><p class="note">Paper trades placed by your terminal's strategies. Real orders start once a broker is connected.</p></div>
   <div data-p="wl" class="hide"><div class="row" style="margin-bottom:12px"><div class="tabs" style="border:0;margin:0" id="wlTabs"><button aria-selected="true" data-w="SP">SP</button><button aria-selected="false" data-w="DT">DT</button></div><select id="wlSort" style="width:auto"><option value="marks">Sort: marks</option><option value="ema">Sort: closest to 200 EMA</option><option value="new">Sort: newest added</option><option value="name">Sort: name</option></select><input id="wlF" placeholder="Filter: name, NSE or BSE code" style="max-width:280px"></div><p class="mute small" id="wlInfo"></p><div class="wlx" id="wlList"></div></div>
   <div data-p="st" class="hide">
@@ -562,8 +581,8 @@ details summary{min-height:28px!important}
 <div class="db"><div class="row" style="justify-content:space-between"><div class="row" style="gap:6px" id="bhRanges"><button class="btn sm ghost" data-r="126">6M</button><button class="btn sm ghost" data-r="252">1Y</button><button class="btn sm ghost" data-r="756">3Y</button><button class="btn sm ghost" data-r="1260">5Y</button><button class="btn sm" data-r="0">All</button></div><div class="row" style="gap:6px"><button class="btn sm ghost" id="bhOut" aria-label="Zoom out">−</button><button class="btn sm ghost" id="bhIn" aria-label="Zoom in">+</button></div></div>
 <p class="small" id="bhRead" style="margin:12px 0 4px;min-height:1.6em"></p><div class="fig" style="min-height:min(380px,55vh);touch-action:none;cursor:grab" id="bhBox"><svg id="bhSvg" role="img" aria-label="Breadth history chart"></svg></div><p class="note">Scroll or use + / − to zoom, drag to move left or right, point at the line to read a date.</p></div></dialog>
 <dialog id="secD"><div class="dh"><h3 style="margin:0" id="secT"></h3><div class="row" style="gap:8px"><button class="btn sm ghost" type="button" id="secPrev" style="color:#fff">‹ Prev</button><span class="small" id="secCnt" style="color:#c9d3e3"></span><button class="btn sm ghost" type="button" id="secNext" style="color:#fff">Next ›</button><button class="x" type="button" data-close aria-label="Close">×</button></div></div><div class="db" id="secBody"></div></dialog>
-<dialog id="spD"><div class="dh" id="spHead"><button class="btn sm ghost" type="button" id="spBack" style="color:#fff">← Back to list</button><span style="flex:1"></span><span class="cnt" id="spCnt"></span><button class="btn sm ghost" type="button" id="spPrev" style="color:#fff" aria-label="Previous stock">‹ Prev</button><button class="btn sm ghost" type="button" id="spNext" style="color:#fff" aria-label="Next stock">Next ›</button></div>
-<div class="db"><div id="spRow"></div><div class="tabs" id="spTabs" role="tablist"><button type="button" data-sp="chart">Chart</button><button type="button" data-sp="fund">Screener</button><button type="button" data-sp="marks">Marks</button><button type="button" data-sp="cat">Catalyst and target</button><button type="button" data-sp="pos">My position</button></div><div id="spBody"></div></div></dialog>
+<dialog id="catD"><div class="dh"><h3 style="margin:0" id="catT"></h3><button class="x" type="button" data-catclose aria-label="Close">×</button></div><div class="db" id="catB"></div></dialog>
+<div class="ctx" id="ctx" role="menu" hidden></div><div class="toast" id="toast" role="status" hidden></div>
 <dialog id="ordD" style="max-width:min(460px,94vw)"></dialog>
 <dialog id="stockD"><div class="dh"><div id="sdHead"></div><button class="x" type="button" data-close aria-label="Close">×</button></div><div class="db" id="sdBody"></div></dialog>
 
@@ -667,7 +686,7 @@ let P=[];
 const rows=(cols,data)=>`<thead><tr>${cols.map(c=>`<th class="${c[2]||''}">${c[0]}</th>`).join('')}</tr></thead><tbody>${data.map(r=>`<tr>${cols.map(c=>`<td class="${c[2]||''}">${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody>`;
 let termDone=false;
 function terminal(){if(!D||termDone)return;termDone=true;$('#asof').textContent=`Data as of ${D.asof} · ${D.stocks.length} stocks tracked`;
- drawTrades();wl();presets();drawSectors();fee();savedList()}
+ drawTrades();wl();presets();drawSectors();fee();savedList();setTimeout(checkAlerts,600)}
 function drawTrades(){const B=book();
  const O=B.open.map(t=>({...t,u:(t.ltp-t.entry)*t.remaining,up:(t.ltp/t.entry-1)*100})),C=B.closed;const inv=O.reduce((a,t)=>a+t.entry*t.remaining,0),un=O.reduce((a,t)=>a+t.u,0),re=C.reduce((a,t)=>a+(t.pnl||0),0),w=C.filter(t=>t.pnl>0).length;
  $('#ovK').innerHTML=[['Open positions',O.length],['Invested',big(inv)],['Unrealised P&L',`<span class="${cls(un)}">${big(un)}</span>`],['Realised P&L',`<span class="${cls(re)}">${big(re)}</span>`],['Closed trades',`${C.length} (${w} wins)`]].map(k=>`<div><span>${k[0]}</span><b>${k[1]}</b></div>`).join('');
@@ -775,17 +794,60 @@ try{const v=JSON.parse(localStorage.getItem('dy_view')||'{}');if(['D','W','M'].i
 const saveView=()=>{try{localStorage.setItem('dy_view',JSON.stringify({tf:curTf,range:curRange,ema:emaOn}))}catch(e){}};
 function loadLW(){if(window.LightweightCharts)return Promise.resolve();if(!lwLoad)lwLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src='lightweight-charts-4.1.3.js';s.onload=ok;s.onerror=e=>{lwLoad=null;no(e)};document.head.appendChild(s)});return lwLoad}
 function loadChart(sym){if(!(D.charts||[]).includes(sym))return Promise.resolve(null);if(!chartCache[sym])chartCache[sym]=fetch('charts/'+encodeURIComponent(sym)+'.json').then(r=>r.ok?r.json():null).catch(()=>{delete chartCache[sym];return null});return chartCache[sym]}
-function openSP(sym,tab){const [r,list]=findRow(sym);if(!r)return false;if(!spCur||!VSEQ.includes(sym)){VLIST=list;VSEQ=listRows(list).map(x=>x.symbol);if(!VSEQ.includes(sym))VSEQ=W()[list].map(x=>x.symbol)}
- spCur={r,list};curTab=tab||curTab||'chart';const d=$('#spD');if(!d.open)d.showModal();spHead();spDraw();return true}
-function spHead(){const i=VSEQ.indexOf(spCur.r.symbol),n=VSEQ.length;$('#spCnt').textContent=n?`${i+1} of ${n} · ${VLIST}`:'';$('#spRow').innerHTML=stockRow(spCur.r,spCur.list);$('#spPrev').disabled=$('#spNext').disabled=n<2}
+let spBackY=0,spFrom='wl',secBack=null,spBars=null,spMain=null,VZ=1;try{VZ=+localStorage.getItem('dy_vz')||1}catch(e){}
+function openSP(sym,tab,seq){const [r,list]=findRow(sym);if(!r)return false;const was=!!spCur;
+ if(seq&&seq.syms.length){VSEQ=seq.syms;VLIST=seq.label}else if(!was||!VSEQ.includes(sym)){VLIST=list;VSEQ=listRows(list).map(x=>x.symbol);if(!VSEQ.includes(sym))VSEQ=W()[list].map(x=>x.symbol)}
+ if(!was){spBackY=scrollY;const vis=$$('#term [data-p]').find(p=>!p.classList.contains('hide'));spFrom=vis?vis.dataset.p:'wl';if(!seq)secBack=null;try{history.pushState({viewer:1},'')}catch(e){}}
+ if(location.hash!='#portfolio'){location.hash='#portfolio';memRoute()}
+ closeCtx();spCur={r,list};curTab=tab||curTab||'chart';if(curTab==='cat')curTab='chart';
+ $$('#term [data-p]').forEach(p=>p.classList.add('hide'));$('#spV').hidden=false;spHead();spDraw();if(!was)scrollTo(0,$('#term').offsetTop-56);return true}
+function spHead(){if(!spCur)return;const i=VSEQ.indexOf(spCur.r.symbol),n=VSEQ.length;$('#spCnt').textContent=n?`${i+1} of ${n} · ${VLIST}`:'';$('#spRow').innerHTML=stockRow(spCur.r,spCur.list);$('#spPrev').disabled=$('#spNext').disabled=n<2;
+ $('#spBackL').textContent=secBack!=null&&SEC&&SEC.subs[secBack]?SEC.subs[secBack].name:({ov:'Trades',st:'Strategy',sr:'Sector rotation',pf:'Profile'}[spFrom]||spCur.list.toUpperCase())}
 function spStep(dd){if(!spCur||VSEQ.length<2)return;const i=VSEQ.indexOf(spCur.r.symbol);openSP(VSEQ[(i+dd+VSEQ.length)%VSEQ.length],curTab)}
-function spClose(){if(chartObj){chartObj.remove();chartObj=null}spCur=null;$('#spD').close()}
+function spQuit(){if(!spCur)return;if(chartObj){chartObj.remove();chartObj=null}closeCtx();spCur=null;secBack=null;$('#spV').hidden=true}
+function spClose(){if(!spCur)return;if(chartObj){chartObj.remove();chartObj=null}closeCtx();spCur=null;$('#spV').hidden=true;
+ $$('#term [data-p]').forEach(p=>p.classList.toggle('hide',p.dataset.p!==spFrom));scrollTo(0,spBackY);
+ const sb=secBack;secBack=null;if(sb!=null&&SEC&&SEC.subs[sb])setTimeout(()=>openSector(sb),0)}
+function spRequestClose(){if(history.state&&history.state.viewer)history.back();else spClose()}
+try{history.scrollRestoration='manual'}catch(e){}
+addEventListener('popstate',()=>{if(spCur)spClose()});
+function openCat(sym){const [r]=findRow(sym);if(!r)return;$('#catT').textContent=r.name||sym;$('#catB').innerHTML=catHTML(r);const d=$('#catD');if(!d.open)d.showModal()}
+$('#catD').addEventListener('click',e=>{if(e.target.closest('[data-catclose]')||e.target===e.currentTarget)$('#catD').close()});
+function toast(t){const el=$('#toast');el.innerHTML=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,4200)}
+/* price alerts: saved to the member's account (inside the profile) */
+const ALS=()=>Array.isArray(PF.alerts)?PF.alerts:[];
+function addAlert(r,op,price){price=Math.round(+price*100)/100;if(!(price>0)){toast('Enter a price above ₹0.');return false}const a=ALS().slice();a.push({id:Date.now().toString(36),sym:r.symbol,name:r.name||r.symbol,op,price,created:D.asof,status:'active'});pfSet({alerts:a});toast(`🔔 Alert set: ${esc(r.name||r.symbol)} ${op==='above'?'at or above':'at or below'} ${fmtINR(price)}`);if(spCur&&curTab==='alert')spDraw();return true}
+function delAlert(id){pfSet({alerts:ALS().filter(a=>a.id!==id)});if(spCur&&curTab==='alert')spDraw()}
+function checkAlerts(){if(!D)return;let hits=[];const a=ALS().map(x=>{if(x.status!=='active')return x;const [r]=findRow(x.sym),c=r?num(r.last_close):null;if(c&&((x.op==='above'&&c>=x.price)||(x.op==='below'&&c<=x.price))){const y={...x,status:'hit',hit_on:D.asof,hit_px:c};hits.push(y);return y}return x});
+ if(hits.length){pfSet({alerts:a});toast(`🔔 ${hits.length} price alert${hits.length>1?'s':''} reached: `+hits.map(x=>`${esc(x.name)} ${fmtINR(x.hit_px)}`).join(', '))}}
+function alertHTML(r){const c=num(r.last_close),mine=ALS().filter(a=>a.sym===r.symbol);
+ return `<div class="aform"><label for="a-op">Alert me when the price is</label><select id="a-op"><option value="above">at or above</option><option value="below">at or below</option></select><span>₹</span><input id="a-price" type="number" inputmode="decimal" step="0.05" min="0" placeholder="${c?Math.round(c):'price'}" aria-label="Alert price" style="width:130px"><button class="btn sm" type="button" data-save-alert>🔔 Set alert</button></div>
+ <p class="note">Tip: you can also right-click on the chart (long-press on a phone) and pick a price.</p>
+ ${mine.length?`<h3 style="margin-top:14px">Alerts for this stock (${mine.length})</h3>${mine.map(a=>`<div class="alr"><span>${a.op==='above'?'At or above':'At or below'} <b>${fmtINR(a.price)}</b> <span class="mute small">· set ${esc(a.created)}</span>${a.status==='hit'?` <span class="pill bull">Reached ${esc(a.hit_on)} at ${fmtINR(a.hit_px)}</span>`:' <span class="pill side">Active</span>'}</span><button class="btn sm ghost" type="button" data-del-alert="${esc(a.id)}">Delete</button></div>`).join('')}`:''}
+ <p class="note">Alerts are checked against each day's closing price and saved to your account, so they show on every device. Last close ${c?fmtINR(c):'—'}.</p>`}
+function closeCtx(){const m=$('#ctx');if(m)m.hidden=true}
+function openCtx(x,y,price){if(!spCur)return;const m=$('#ctx'),c=num(spCur.r.last_close),up=!c||price>=c,it=(op,l)=>`<button type="button" role="menuitem" data-ctx-op="${op}" data-ctx-price="${price}">🔔 ${l} ${fmtINR(price)}</button>`;
+ m.innerHTML=`<div class="hd">${esc(spCur.r.name||spCur.r.symbol)} · ${fmtINR(price)}${c?' · last close '+fmtINR(c):''}</div>`+(up?it('above','Alert when price goes above')+it('below','Alert when price falls below'):it('below','Alert when price falls below')+it('above','Alert when price goes above'))+`<button type="button" role="menuitem" data-ctx-custom="${price}">✏️ Alert at a different price…</button>`;
+ m.hidden=false;const w=m.offsetWidth,hh=m.offsetHeight;m.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+'px';m.style.top=Math.max(8,Math.min(y,innerHeight-hh-8))+'px';m.querySelector('button').focus()}
+$('#ctx').addEventListener('click',e=>{const b=e.target.closest('[data-ctx-op]'),cu=e.target.closest('[data-ctx-custom]');if(b&&spCur){closeCtx();addAlert(spCur.r,b.dataset.ctxOp,+b.dataset.ctxPrice);return}
+ if(cu&&spCur){closeCtx();curTab='alert';spDraw();const i=$('#a-price');if(i){i.value=cu.dataset.ctxCustom;i.focus()}}});
+document.addEventListener('mousedown',e=>{if(!e.target.closest('#ctx'))closeCtx()});document.addEventListener('scroll',closeCtx,true);
+function tick(p){return Math.round(p*20)/20}
+function attachMenu(box){const priceAt=y=>{const rr=box.getBoundingClientRect(),pr=spMain?spMain.coordinateToPrice(y-rr.top):null;return pr!=null&&isFinite(pr)&&pr>0?tick(pr):null};
+ box.addEventListener('contextmenu',e=>{e.preventDefault();const pr=priceAt(e.clientY);if(pr)openCtx(e.clientX,e.clientY,pr)});
+ let tm=null,sx=0,sy=0;box.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;tm=setTimeout(()=>{const pr=priceAt(sy);if(pr)openCtx(sx,sy,pr)},550)},{passive:true});
+ box.addEventListener('touchmove',e=>{const t=e.touches[0];if(Math.hypot(t.clientX-sx,t.clientY-sy)>10)clearTimeout(tm)},{passive:true});box.addEventListener('touchend',()=>clearTimeout(tm));
+ box.addEventListener('wheel',e=>{if(!e.shiftKey)return;e.preventDefault();e.stopPropagation();setVZ(VZ*((e.deltaY||e.deltaX)<0?1.15:1/1.15))},{capture:true,passive:false})}
+function setVZ(v){VZ=Math.abs(v-1)<.04?1:Math.min(8,Math.max(.5,v));try{localStorage.setItem('dy_vz',String(VZ))}catch(e){}if(chartObj)chartObj.priceScale('right').applyOptions({autoScale:true})}
+function vzScale(orig){const r=orig();if(!r||!r.priceRange||VZ===1)return r;const a=r.priceRange.minValue,b=r.priceRange.maxValue,half=(b-a)/2/VZ,lc=spBars&&spBars.length?spBars[spBars.length-1].close:null,c=VZ>1&&lc!=null?Math.min(b-half,Math.max(a+half,lc)):(a+b)/2;return {priceRange:{minValue:c-half,maxValue:c+half},margins:r.margins}}
 function spDraw(){$$('#spTabs button').forEach(t=>t.setAttribute('aria-selected',t.dataset.sp===curTab));if(chartObj){chartObj.remove();chartObj=null}
  const body=$('#spBody'),r=spCur.r,links=`<div class="row" style="margin-top:14px"><a class="btn sm ghost" href="${esc(tvUrl(r))}" target="_blank" rel="noopener">Open in TradingView ↗</a><a class="btn sm ghost" href="${esc(scUrl(r))}" target="_blank" rel="noopener">Open full Screener page ↗</a></div>`;
- if(curTab==='chart'){body.innerHTML=`<div class="ranges">${[['D','Daily'],['W','Weekly'],['M','Monthly']].map(([k,l])=>`<button class="rg" type="button" data-tf="${k}" aria-pressed="${k===curTf}">${l}</button>`).join('')}<span style="width:8px"></span>${[['3M',63],['6M',126],['1Y',260],['3Y',780],['5Y',1300],['All',0]].map(([l,n])=>`<button class="rg" type="button" data-range="${n}" aria-pressed="${n===curRange}">${l}</button>`).join('')}<div class="legend" id="spLegend"></div></div><div class="chartbox" id="chartbox"><p class="mute" style="padding:16px">Loading chart…</p></div><p class="note" id="chartsrc"></p>${links}`;drawChart()}
+ if(curTab==='chart'){body.innerHTML=`<div class="ranges" role="group" aria-label="Candle size">${[['D','Daily'],['W','Weekly'],['M','Monthly']].map(([k,l])=>`<button class="rg" type="button" data-tf="${k}" aria-pressed="${k===curTf}">${l}</button>`).join('')}<span class="tlinks"><a class="btn sm ghost" href="${esc(tvUrl(r))}" target="_blank" rel="noopener">Open in TradingView ↗</a><a class="btn sm ghost" href="${esc(scUrl(r))}" target="_blank" rel="noopener">Open full Screener page ↗</a></span></div>
+ <div class="ranges" role="group" aria-label="Period">${[['3M',63],['6M',126],['1Y',260],['3Y',780],['5Y',1300],['All',0]].map(([l,n])=>`<button class="rg" type="button" data-range="${n}" aria-pressed="${n===curRange}">${l}</button>`).join('')}<span class="vz" role="group" aria-label="Price zoom (up-down)"><button class="rg" type="button" data-vz="out" title="Zoom out up-down (Shift + mouse wheel also works)" aria-label="Zoom out vertically">↕−</button><button class="rg" type="button" data-vz="in" title="Zoom in up-down (Shift + mouse wheel also works)" aria-label="Zoom in vertically">↕+</button><button class="rg" type="button" data-vz="auto" title="Fit prices to the screen again" aria-label="Auto fit prices">Auto</button></span><div class="legend" id="spLegend"></div></div>
+ <div class="chartbox" id="chartbox"><p class="mute" style="padding:16px">Loading chart…</p></div><p class="note"><span id="chartsrc"></span> <b>Tip:</b> right-click the chart (long-press on a phone) to set a price alert. Up-down zoom: ↕+ / ↕− buttons, Shift + mouse wheel, or drag the price numbers on the right up / down (double-click them or tap Auto to fit again).</p>`;drawChart()}
  else if(curTab==='fund')body.innerHTML=fundHTML((D.fund||{})[r.symbol])+links;
  else if(curTab==='pos')body.innerHTML=posHTML(r)+links;
- else if(curTab==='cat')body.innerHTML=catHTML(r)+links;
+ else if(curTab==='alert')body.innerHTML=alertHTML(r)+links;
  else{let checks=[];try{checks=JSON.parse(r.marks_detail||'[]')}catch(e){}body.innerHTML=(checks.length?`<div class="checks">${checks.map(([l,g,o,d])=>`<div class="ck"><span class="ic ${+g>0?'up':'down'}">${+g>0?'✓':'✕'}</span><div><div>${esc(l)} <span class="mut">${esc(g)}/${esc(o)}</span></div>${d?`<div class="d">${esc(d)}</div>`:''}</div></div>`).join('')}</div><p class="note">Marks ${esc(r.fund_result||'')} · checked ${esc(r.last_fund_check||'—')} · pass mark ${PASS()} / ${FULL()}</p>`:'<p class="mute">Not marked yet. Marks appear after the next robot run.</p>')+links}}
 function fundHTML(f){if(!f)return '<p class="mute">Screener numbers appear after the next robot run.</p>';const pcv=v=>v==null?'—':fmtN(v,1)+'%',kv=(k,v)=>`<div class="fkv"><div class="k">${k}</div><div class="v">${v}</div></div>`,grp=(t,it)=>`<div class="grp">${t}</div><div class="fkgrid">${it.join('')}</div>`,half=f.result_period_months===6;
  let h=grp('Price and valuation',[kv('Market cap',f.market_cap!=null?'₹'+fmtN(f.market_cap,0)+' Cr':'—'),kv('Current price',fmtINR(f.price)),kv('52W high / low',f.high_52w!=null?fmtN(f.high_52w,0)+' / '+fmtN(f.low_52w,0):'—'),kv('Stock P/E',fmtN(f.pe,1)),kv('Book value',fmtINR(f.book_value)),kv('Dividend yield',pcv(f.dividend_yield))])+
@@ -804,15 +866,15 @@ async function drawChart(){const box=$('#chartbox'),sym=spCur.r.symbol;let h;try
  if(!spCur||spCur.r.symbol!==sym||curTab!=='chart')return;if(chartObj){chartObj.remove();chartObj=null}
  if(!h||!h.t||!h.t.length){box.innerHTML='<p class="mute" style="padding:16px">Chart appears after the next robot run.</p>';return}box.innerHTML='';
  const rc=v=>{const s=document.createElement('span');s.style.color=`var(${v})`;document.body.appendChild(s);const c=getComputedStyle(s).color;s.remove();return c},al=(c,x)=>c.replace(/^rgb\(([^)]+)\)$/,`rgba($1,${x})`),bars=resample(h,curTf),up=rc('--up'),dn=rc('--dn'),ink=rc('--mute'),line=al(rc('--line'),.7),bg=getComputedStyle(document.body).backgroundColor;
- chartObj=LightweightCharts.createChart(box,{autoSize:true,layout:{background:{type:'solid',color:bg},textColor:ink,fontFamily:'Poppins, sans-serif',fontSize:11},grid:{vertLines:{color:line},horzLines:{color:line}},rightPriceScale:{borderColor:line,scaleMargins:{top:.14,bottom:.24}},timeScale:{borderColor:line},localization:{priceFormatter:p=>p<0?'':'₹'+Number(p).toLocaleString('en-IN',{maximumFractionDigits:2})},handleScroll:{vertTouchDrag:false}});
- const main=chartObj.addCandlestickSeries({upColor:up,downColor:dn,borderVisible:false,wickUpColor:up,wickDownColor:dn,priceLineVisible:false});main.setData(bars.map(b=>({time:b.time,open:b.open,high:b.high,low:b.low,close:b.close})));
+ chartObj=LightweightCharts.createChart(box,{autoSize:true,layout:{background:{type:'solid',color:bg},textColor:ink,fontFamily:'Poppins, sans-serif',fontSize:11},grid:{vertLines:{color:line},horzLines:{color:line}},rightPriceScale:{borderColor:line,scaleMargins:{top:.14,bottom:.24}},timeScale:{borderColor:line},localization:{priceFormatter:p=>p<0?'':'₹'+Number(p).toLocaleString('en-IN',{maximumFractionDigits:2})},handleScroll:{vertTouchDrag:false},handleScale:{axisPressedMouseMove:{time:true,price:true},axisDoubleClickReset:{time:true,price:true}}});
+ spBars=bars;const main=chartObj.addCandlestickSeries({upColor:up,downColor:dn,borderVisible:false,wickUpColor:up,wickDownColor:dn,priceLineVisible:false,autoscaleInfoProvider:vzScale});spMain=main;attachMenu(box);main.setData(bars.map(b=>({time:b.time,open:b.open,high:b.high,low:b.low,close:b.close})));
  if(h.v){const vol=chartObj.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'',lastValueVisible:false,priceLineVisible:false});vol.priceScale().applyOptions({scaleMargins:{top:.8,bottom:0}});vol.setData(bars.map(b=>({time:b.time,value:b.v,color:al(b.close>=b.open?up:dn,.35)})))}
  const closes=bars.map(b=>b.close),chips=[];for(const p of [10,20,50,200]){const ok=bars.length>=p,on=emaOn[p]!==false;chips.push(`<button type="button" data-ema="${p}" aria-pressed="${on}" ${ok?'':'disabled title="Needs '+p+' candles"'}><i style="background:${ECOL[p]}"></i>EMA ${p}</button>`);if(!ok||!on)continue;const e=emaP(closes,p);chartObj.addLineSeries({color:ECOL[p],lineWidth:p===200?2.5:1.5,priceLineVisible:false,lastValueVisible:p===200,crosshairMarkerVisible:false}).setData(bars.map((b,i)=>({time:b.time,value:e[i]})))}
  $('#spLegend').innerHTML=chips.join('');
  const ov=document.createElement('div');ov.className='ohlc';box.appendChild(ov);const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],dy=t=>{const [y,m,d]=t.split('-');return `${+d} ${M[+m-1]} ${y}`},when=b=>curTf==='M'?`${M[+b.end.slice(5,7)-1]} ${b.end.slice(0,4)}`:curTf==='W'?`Week ${dy(b.time)} – ${dy(b.end)}`:dy(b.time),f=v=>Number(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
  const show=(i,price)=>{const b=bars[i];if(!b)return;const pc=i>0?bars[i-1].close:b.open,ch=pc?(b.close-pc)/pc*100:0,cl=ch>=0?'up':'down';ov.innerHTML=`<div class="t">${when(b)}${price!=null?` · ₹${f(price)}`:''}</div><div><em>O</em>${f(b.open)} <em>H</em>${f(b.high)} <em>L</em>${f(b.low)} <em>C</em><span class="${cl}">${f(b.close)}</span> <span class="${cl}">${ch>=0?'+':''}${ch.toFixed(2)}%</span></div>`};
  show(bars.length-1,null);chartObj.subscribeCrosshairMove(p=>{if(!p||!p.point||p.logical==null){show(bars.length-1,null);return}show(Math.max(0,Math.min(bars.length-1,Math.round(p.logical))),main.coordinateToPrice(p.point.y))});
- $('#chartsrc').textContent=`Candles from ${h.t[0]} to ${h.t[h.t.length-1]} (${{D:'daily',W:'weekly',M:'monthly'}[curTf]}).${bars.length<200?' EMA 200 appears once there are 200 candles.':''} Scroll or pinch to zoom, drag to move.`;
+ $('#chartsrc').textContent=`Candles from ${h.t[0]} to ${h.t[h.t.length-1]} (${{D:'daily',W:'weekly',M:'monthly'}[curTf]}).${bars.length<200?' EMA 200 appears once there are 200 candles.':''}`;
  let k=bars.length;if(curRange){const lastDay=new Date(bars[bars.length-1].end+'T00:00:00Z'),from=new Date(lastDay);from.setUTCDate(from.getUTCDate()-Math.round(curRange*7/5));const fs=from.toISOString().slice(0,10),i=bars.findIndex(x=>x.end>=fs);k=bars.length-Math.max(0,i)}
  const wdt=Math.max(k,5)/0.8,last=bars.length-0.5;chartObj.timeScale().setVisibleLogicalRange({from:last-wdt*0.8,to:last+wdt*0.2})}
 /* order ticket (broker not connected yet) */
@@ -826,16 +888,19 @@ function drawOrder(r){const c=num(r.last_close),buy=ORD.side==='BUY',seg=(key,op
  const est=()=>{const q=+$('#o-qty').value||0,pi=$('#o-price'),pr=ORD.type==='LIMIT'?(+pi.value||0):(c||0);ORD.qty=q>0?q:ORD.qty;if(ORD.type==='LIMIT')ORD.price=pi.value;$('#o-est').textContent=q&&pr?fmtINR(Math.round(q*pr*100)/100):'—';try{localStorage.setItem('dy_order',JSON.stringify({type:ORD.type,product:ORD.product,qty:ORD.qty}))}catch(e){}};
  $('#o-qty').addEventListener('input',est);$('#o-price').addEventListener('input',est);est()}
 $('#ordD').addEventListener('click',e=>{if(e.target.closest('[data-oclose]')){$('#ordD').close();return}const s=e.target.closest('[data-oset]');if(s){ORD[s.dataset.oset]=s.dataset.val;const [r]=findRow(ORD.sym);if(r)drawOrder(r)}});
-document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){if(openSP(o.dataset.open,o.dataset.tab))return}
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){if(o.dataset.tab==='cat'){openCat(o.dataset.open);return}if(openSP(o.dataset.open,o.dataset.tab))return}
  const ob=e.target.closest('[data-order]');if(ob){openOrder(ob.dataset.sym,ob.dataset.order);return}
  if(!spCur)return;const t=e.target.closest('#spTabs [data-sp]');if(t){curTab=t.dataset.sp;spDraw();return}
  const tf=e.target.closest('[data-tf]');if(tf){curTf=tf.dataset.tf;saveView();spDraw();return}const rg=e.target.closest('[data-range]');if(rg){curRange=+rg.dataset.range;saveView();spDraw();return}
  const em=e.target.closest('[data-ema]');if(em){emaOn[em.dataset.ema]=!(emaOn[em.dataset.ema]!==false);saveView();spDraw();return}
+ const vz=e.target.closest('[data-vz]');if(vz){const k=vz.dataset.vz;setVZ(k==='auto'?1:k==='in'?VZ*1.25:VZ/1.25);if(k==='auto'&&chartObj)chartObj.priceScale('right').applyOptions({autoScale:true});return}
+ if(e.target.closest('[data-save-alert]')){addAlert(spCur.r,$('#a-op').value,$('#a-price').value);return}
+ const da=e.target.closest('[data-del-alert]');if(da){delAlert(da.dataset.delAlert);return}
  if(e.target.closest('[data-pos-save]')){const q=+$('#p-qty').value,a=+$('#p-avg').value;if(!(q>0)||!(a>0)){$('#p-msg').innerHTML='<span class="dn">Enter both quantity and average price.</span>';return}POS[spCur.r.symbol]={qty:q,avg:a,updated:D.asof};savePos();spHead();spDraw();wl();return}
  if(e.target.closest('[data-pos-del]')){delete POS[spCur.r.symbol];savePos();spHead();spDraw();wl();return}});
-$('#spPrev').addEventListener('click',()=>spStep(-1));$('#spNext').addEventListener('click',()=>spStep(1));$('#spBack').addEventListener('click',spClose);
-$('#spD').addEventListener('close',()=>{if(chartObj){chartObj.remove();chartObj=null}spCur=null});
-$('#spD').addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!e.target.closest('input,select')){e.preventDefault();spStep(e.key==='ArrowLeft'?-1:1)}});
+$('#spPrev').addEventListener('click',()=>spStep(-1));$('#spNext').addEventListener('click',()=>spStep(1));$('#spBack').addEventListener('click',spRequestClose);
+document.addEventListener('keydown',e=>{if(!spCur||document.querySelector('dialog[open]'))return;if(e.target.closest('input,select,textarea')){if(e.key==='Escape')e.target.blur();if(e.key==='Enter'&&e.target.id==='a-price')addAlert(spCur.r,$('#a-op').value,e.target.value);return}
+ if(e.key==='Escape'){if(!$('#ctx').hidden){closeCtx();return}spRequestClose();return}if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&$('#ctx').hidden){e.preventDefault();spStep(e.key==='ArrowLeft'?-1:1)}});
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b&&D&&!openSP(b.dataset.s))card(b.dataset.s)});
 function card(code){const s=D.stocks.find(x=>x.s==code)||D.stocks.find(x=>x.nse==code)||D.stocks.find(x=>x.n.toLowerCase().includes(String(code).toLowerCase()));if(!s){return}$('#qres').classList.add('hide');
@@ -855,7 +920,7 @@ $('#q').addEventListener('input',()=>{const v=$('#q').value.trim().toLowerCase()
 $('#q').addEventListener('keydown',e=>{if(e.key=='Enter'){const b=$('#qres button');if(b)card(b.dataset.s)}});
 
 /* tabs */
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;navHL('#portfolio');if(b.dataset.t=='pf')pfRender();$$('#tabs button').forEach(x=>x.setAttribute('aria-selected',x==b));$$('[data-p]').forEach(p=>p.classList.toggle('hide',p.dataset.p!=b.dataset.t));requestAnimationFrame(()=>draws.forEach(f=>f()))});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;if(spCur){spQuit();if(history.state&&history.state.viewer)try{history.replaceState(null,'')}catch(x){}}navHL('#portfolio');if(b.dataset.t=='pf')pfRender();$$('#tabs button').forEach(x=>x.setAttribute('aria-selected',x==b));$$('[data-p]').forEach(p=>p.classList.toggle('hide',p.dataset.p!=b.dataset.t));requestAnimationFrame(()=>draws.forEach(f=>f()))});
 
 
 /* profile */
@@ -874,7 +939,7 @@ $('#pfPw1').addEventListener('input',pfRules);pfRules();
 $('#pfPwF').addEventListener('submit',e=>{e.preventDefault();const m=$('#pfPwMsg'),r=pwOk($('#pfPw1').value);if(!(r.len&&r.cap&&r.dig&&r.sym)){m.innerHTML='<span class="dn">New password needs 8+ characters, a capital letter, a digit and a symbol.</span>';return}if($('#pfPw1').value!==$('#pfPw2').value){m.innerHTML='<span class="dn">The new passwords do not match.</span>';return}['#pfPw0','#pfPw1','#pfPw2'].forEach(i=>$(i).value='');pfRules();m.innerHTML='<span class="up">Password changed (demo: nothing is stored).</span>'});
 $('#pf2fa').addEventListener('change',()=>pfSet({tfa:$('#pf2fa').checked}));
 $('#pfOutAll').addEventListener('click',()=>{setMember(false);location.hash='#top'});
-const goTab=t=>{if(location.hash!='#portfolio')location.hash='#portfolio';memRoute();$('#tabs').classList.toggle('hide',t=='pf');const tb=$('#tabs [data-t="'+t+'"]');if(tb){tb.click();return}$$('#tabs button').forEach(x=>x.setAttribute('aria-selected','false'));$$('[data-p]').forEach(p=>p.classList.toggle('hide',p.dataset.p!=t));if(t=='pf'){pfRender();navHL('#profile')}requestAnimationFrame(()=>draws.forEach(f=>f()))};
+const goTab=t=>{spQuit();if(location.hash!='#portfolio')location.hash='#portfolio';memRoute();$('#tabs').classList.toggle('hide',t=='pf');const tb=$('#tabs [data-t="'+t+'"]');if(tb){tb.click();return}$$('#tabs button').forEach(x=>x.setAttribute('aria-selected','false'));$$('[data-p]').forEach(p=>p.classList.toggle('hide',p.dataset.p!=t));if(t=='pf'){pfRender();navHL('#profile')}requestAnimationFrame(()=>draws.forEach(f=>f()))};
 $('#pfToBroker').addEventListener('click',()=>goTab('st'));$('#pfToFee').addEventListener('click',()=>$('#pfSubs').scrollIntoView({behavior:'smooth'}));
 $('#navProfile').addEventListener('click',e=>{e.preventDefault();goTab('pf')});
 $('nav a[href="#portfolio"]').addEventListener('click',()=>{if(!$('[data-p="pf"]').classList.contains('hide'))goTab('ov')});
@@ -1035,7 +1100,7 @@ async function secWin(){const x=secCur,P=secPeriod,body=$('#secBody');if(!x||!bo
 document.addEventListener('click',e=>{const sx=e.target.closest('[data-sec]');if(sx){openSector(+sx.dataset.sec);return}
  const ph=e.target.closest('[data-secph]');if(ph){secPhase=ph.dataset.secph===secPhase?'':ph.dataset.secph;try{localStorage.setItem('dy_secph',secPhase)}catch(x){}drawSectors();return}
  const sp=e.target.closest('[data-secp]');if(sp){secPeriod=sp.dataset.secp;try{localStorage.setItem('dy_secp',secPeriod)}catch(x){}drawSectors();if($('#secD').open)secWin();return}
- const so=e.target.closest('[data-sec-open]');if(so){$('#secD').close();openSP(so.dataset.secOpen,'chart')}});
+ const so=e.target.closest('[data-sec-open]');if(so){const sc=secCur,bi=SEC&&sc?SEC.subs.indexOf(sc):-1,syms=sc?sc.stocks.slice().sort((a,b)=>(b[secPeriod]??-1e9)-(a[secPeriod]??-1e9)).map(x=>x.s).filter(s=>findRow(s)[0]):[];if(!findRow(so.dataset.secOpen)[0])return;spQuit();secBack=bi>=0?bi:null;$('#secD').close();openSP(so.dataset.secOpen,'chart',sc?{syms,label:sc.name}:null)}});
 $('#secPrev').addEventListener('click',()=>secStep(-1));$('#secNext').addEventListener('click',()=>secStep(1));
 $('#secD').addEventListener('close',()=>{if(secChart){secChart.remove();secChart=null}secCur=null});
 $('#secD').addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!e.target.closest('input,select')){e.preventDefault();secStep(e.key==='ArrowLeft'?-1:1)}});
@@ -1074,7 +1139,7 @@ if(SB){
   const got={};(data||[]).forEach(r=>{got[r.key]=r.value;try{origSet.call(localStorage,r.key,JSON.stringify(r.value))}catch(e){}});
   const md=user.user_metadata||{};PF=Object.assign({name:md.name||md.full_name||'',email:user.email||'',mobile:md.mobile||'',since:(user.created_at||'').slice(0,10)},got.dy_profile||{});PF.email=user.email||PF.email;
   ATL=got.dy_auto||{};AT=[];POS=got.dy_pos||{};loading=false;pfSet({});
-  if(!member)setMember(true);try{presets();wl();savedList();drawTrades();fee()}catch(e){}if(!PF.mobile)askMobile(user);$('#asof').textContent=`Logged in as ${user.email}. Data as of ${D?D.asof:''}`;}
+  if(!member)setMember(true);try{presets();wl();savedList();drawTrades();fee();setTimeout(checkAlerts,600)}catch(e){}if(!PF.mobile)askMobile(user);$('#asof').textContent=`Logged in as ${user.email}. Data as of ${D?D.asof:''}`;}
 
  function askMobile(user){$('#mobEmail').textContent=user.email||'';$('#mobNo').value='';$('#mobErr').textContent='';const d=$('#mobD');if(!d.open)d.showModal()}
  $('#mobD').addEventListener('cancel',e=>e.preventDefault());
