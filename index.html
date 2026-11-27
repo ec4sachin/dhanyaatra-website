@@ -966,6 +966,7 @@ if(SB){
  const clearLocal=()=>SYNC.forEach(k=>{try{origRem.call(localStorage,k);origRem.call(sessionStorage,k)}catch(e){}});
  $$('#loginD .dh p.small')[0].textContent='Log in with your Dhanyaatra account.';$$('#signupD .dh p.small')[0].textContent='Your account, settings and trades are saved securely.';
  $('#loginF').insertAdjacentHTML('beforeend','<p id="lErr" class="small" style="margin:10px 0 0;min-height:1.2em"></p>');
+ if(!CFG.googleSignIn)$$('[data-google]').forEach(b=>{b.style.display='none';const d=b.nextElementSibling;if(d)d.style.display='none'});
  const lErr=t=>{$('#lErr').innerHTML=t},sErr=t=>{$('#sErr').innerHTML=t};
  async function enter(user){if(uid===user.id)return;uid=user.id;loading=true;clearLocal();
   const {data,error}=await SB.from('user_data').select('key,value').eq('user_id',uid);if(error)console.warn(error.message);
