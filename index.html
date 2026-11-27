@@ -204,10 +204,14 @@ mark.g{background:color-mix(in srgb,var(--up) 20%,transparent);color:inherit;pad
 .pbar .ptabs{margin:0;border:0;flex:0 1 auto}
 .pn{display:flex;gap:6px;align-items:center;padding:6px 0;margin-left:auto}
 .pn .cnt{font-size:12.5px;color:var(--mute);min-width:84px;text-align:center;white-space:nowrap}
-.spb{padding:12px 14px}
+.spb{padding:10px 14px 6px}.spb .ranges{margin-bottom:6px}.spnote{margin:6px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:none}#spV .chartbox{height:auto}
 .tlinks{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
 .vz{display:inline-flex;gap:4px;margin-left:4px}
-@media(max-width:720px){.pn{width:100%;justify-content:space-between;border-top:1px solid var(--line)}.pbar .ptabs{width:100%}.tlinks{margin-left:0}}
+@media(max-width:720px){.pn{width:100%;justify-content:space-between;border-top:1px solid var(--line);padding:4px 0}.pbar .ptabs{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.pbar{padding:0 6px}
+ #spV .ptabs button{padding:6px 9px;font-size:13px;white-space:nowrap;min-height:34px}.pn .btn{padding:3px 8px;font-size:12px;white-space:nowrap;min-height:30px}.pn .cnt{min-width:0;font-size:11.5px}
+ .tlinks{margin-left:auto}.tlinks .lg{display:none}.tlinks .btn{padding:3px 8px;min-height:28px;font-size:12px}
+ #spV .rg{padding:3px 8px;min-height:28px;font-size:12px}#spV .ranges{gap:4px}#spV .legend{margin-left:0}#spV .legend button{padding:1px 6px;font-size:11px}
+ #tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#tabs button{white-space:nowrap;padding:6px 9px;font-size:13px;min-height:34px}#spRow .acts .btn{min-height:28px}#spRow .wrow{padding:6px 10px}#spRow .wmk{display:none}#spRow .wcat .cx{-webkit-line-clamp:1}.spb{padding:8px 8px 4px}}
 .ctx{position:fixed;z-index:60;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:4px;min-width:250px}
 .ctx .hd{font-size:12px;color:var(--mute);padding:6px 10px}
 .ctx button{display:block;width:100%;text-align:left;appearance:none;background:none;border:0;padding:8px 10px;font:14px Poppins,sans-serif;color:var(--ink);border-radius:7px;cursor:pointer}
@@ -800,13 +804,16 @@ function openSP(sym,tab,seq){const [r,list]=findRow(sym);if(!r)return false;cons
  if(!was){spBackY=scrollY;const vis=$$('#term [data-p]').find(p=>!p.classList.contains('hide'));spFrom=vis?vis.dataset.p:'wl';if(!seq)secBack=null;try{history.pushState({viewer:1},'')}catch(e){}}
  if(location.hash!='#portfolio'){location.hash='#portfolio';memRoute()}
  closeCtx();spCur={r,list};curTab=tab||curTab||'chart';if(curTab==='cat')curTab='chart';
- $$('#term [data-p]').forEach(p=>p.classList.add('hide'));$('#spV').hidden=false;spHead();spDraw();if(!was)scrollTo(0,$('#term').offsetTop-56);return true}
+ $$('#term [data-p]').forEach(p=>p.classList.add('hide'));$('#spV').hidden=false;spHead();spDraw();if(!was)spTop();fitChart();return true}
+function spTop(){const n=$('nav'),y=$('#tabs').getBoundingClientRect().top+scrollY-(n?n.offsetHeight:0)-2;scrollTo({top:Math.max(0,y),behavior:'instant'})}
+function fitChart(){const box=$('#chartbox');if(!box||!spCur||curTab!=='chart')return;const note=box.nextElementSibling,nh=note?note.offsetHeight+14:30,top=box.getBoundingClientRect().top;box.style.height=Math.max(innerWidth<720?300:240,Math.round(innerHeight-top-nh))+'px'}
+addEventListener('resize',()=>{clearTimeout(fitChart.t);fitChart.t=setTimeout(fitChart,120)});
 function spHead(){if(!spCur)return;const i=VSEQ.indexOf(spCur.r.symbol),n=VSEQ.length;$('#spCnt').textContent=n?`${i+1} of ${n} · ${VLIST}`:'';$('#spRow').innerHTML=stockRow(spCur.r,spCur.list);$('#spPrev').disabled=$('#spNext').disabled=n<2;
  $('#spBackL').textContent=secBack!=null&&SEC&&SEC.subs[secBack]?SEC.subs[secBack].name:({ov:'Trades',st:'Strategy',sr:'Sector rotation',pf:'Profile'}[spFrom]||spCur.list.toUpperCase())}
 function spStep(dd){if(!spCur||VSEQ.length<2)return;const i=VSEQ.indexOf(spCur.r.symbol);openSP(VSEQ[(i+dd+VSEQ.length)%VSEQ.length],curTab)}
 function spQuit(){if(!spCur)return;if(chartObj){chartObj.remove();chartObj=null}closeCtx();spCur=null;secBack=null;$('#spV').hidden=true}
 function spClose(){if(!spCur)return;if(chartObj){chartObj.remove();chartObj=null}closeCtx();spCur=null;$('#spV').hidden=true;
- $$('#term [data-p]').forEach(p=>p.classList.toggle('hide',p.dataset.p!==spFrom));scrollTo(0,spBackY);
+ $$('#term [data-p]').forEach(p=>p.classList.toggle('hide',p.dataset.p!==spFrom));scrollTo({top:spBackY,behavior:'instant'});
  const sb=secBack;secBack=null;if(sb!=null&&SEC&&SEC.subs[sb])setTimeout(()=>openSector(sb),0)}
 function spRequestClose(){if(history.state&&history.state.viewer)history.back();else spClose()}
 try{history.scrollRestoration='manual'}catch(e){}
@@ -842,9 +849,9 @@ function setVZ(v){VZ=Math.abs(v-1)<.04?1:Math.min(8,Math.max(.5,v));try{localSto
 function vzScale(orig){const r=orig();if(!r||!r.priceRange||VZ===1)return r;const a=r.priceRange.minValue,b=r.priceRange.maxValue,half=(b-a)/2/VZ,lc=spBars&&spBars.length?spBars[spBars.length-1].close:null,c=VZ>1&&lc!=null?Math.min(b-half,Math.max(a+half,lc)):(a+b)/2;return {priceRange:{minValue:c-half,maxValue:c+half},margins:r.margins}}
 function spDraw(){$$('#spTabs button').forEach(t=>t.setAttribute('aria-selected',t.dataset.sp===curTab));if(chartObj){chartObj.remove();chartObj=null}
  const body=$('#spBody'),r=spCur.r,links=`<div class="row" style="margin-top:14px"><a class="btn sm ghost" href="${esc(tvUrl(r))}" target="_blank" rel="noopener">Open in TradingView ↗</a><a class="btn sm ghost" href="${esc(scUrl(r))}" target="_blank" rel="noopener">Open full Screener page ↗</a></div>`;
- if(curTab==='chart'){body.innerHTML=`<div class="ranges" role="group" aria-label="Candle size">${[['D','Daily'],['W','Weekly'],['M','Monthly']].map(([k,l])=>`<button class="rg" type="button" data-tf="${k}" aria-pressed="${k===curTf}">${l}</button>`).join('')}<span class="tlinks"><a class="btn sm ghost" href="${esc(tvUrl(r))}" target="_blank" rel="noopener">Open in TradingView ↗</a><a class="btn sm ghost" href="${esc(scUrl(r))}" target="_blank" rel="noopener">Open full Screener page ↗</a></span></div>
+ if(curTab==='chart'){body.innerHTML=`<div class="ranges" role="group" aria-label="Candle size">${[['D','Daily'],['W','Weekly'],['M','Monthly']].map(([k,l])=>`<button class="rg" type="button" data-tf="${k}" aria-pressed="${k===curTf}">${l}</button>`).join('')}<span class="tlinks"><a class="btn sm ghost" href="${esc(tvUrl(r))}" target="_blank" rel="noopener"><span class="lg">Open in </span>TradingView ↗</a><a class="btn sm ghost" href="${esc(scUrl(r))}" target="_blank" rel="noopener"><span class="lg">Open full </span>Screener<span class="lg"> page</span> ↗</a></span></div>
  <div class="ranges" role="group" aria-label="Period">${[['3M',63],['6M',126],['1Y',260],['3Y',780],['5Y',1300],['All',0]].map(([l,n])=>`<button class="rg" type="button" data-range="${n}" aria-pressed="${n===curRange}">${l}</button>`).join('')}<span class="vz" role="group" aria-label="Price zoom (up-down)"><button class="rg" type="button" data-vz="out" title="Zoom out up-down (Shift + mouse wheel also works)" aria-label="Zoom out vertically">↕−</button><button class="rg" type="button" data-vz="in" title="Zoom in up-down (Shift + mouse wheel also works)" aria-label="Zoom in vertically">↕+</button><button class="rg" type="button" data-vz="auto" title="Fit prices to the screen again" aria-label="Auto fit prices">Auto</button></span><div class="legend" id="spLegend"></div></div>
- <div class="chartbox" id="chartbox"><p class="mute" style="padding:16px">Loading chart…</p></div><p class="note"><span id="chartsrc"></span> <b>Tip:</b> right-click the chart (long-press on a phone) to set a price alert. Up-down zoom: ↕+ / ↕− buttons, Shift + mouse wheel, or drag the price numbers on the right up / down (double-click them or tap Auto to fit again).</p>`;drawChart()}
+ <div class="chartbox" id="chartbox"><p class="mute" style="padding:16px">Loading chart…</p></div><p class="note spnote"><span id="chartsrc"></span> <b>Tip:</b> right-click the chart (long-press on a phone) to set a price alert. Up-down zoom: ↕+ / ↕− buttons, Shift + mouse wheel, or drag the price numbers on the right up / down (double-click them or tap Auto to fit again).</p>`;fitChart();drawChart()}
  else if(curTab==='fund')body.innerHTML=fundHTML((D.fund||{})[r.symbol])+links;
  else if(curTab==='pos')body.innerHTML=posHTML(r)+links;
  else if(curTab==='alert')body.innerHTML=alertHTML(r)+links;
