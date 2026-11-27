@@ -19,6 +19,11 @@ create table if not exists public.user_data (
   primary key (user_id, key)
 );
 
+-- Let logged-in members use these tables through the website (Row Level Security below still limits each member to their own rows)
+grant usage on schema public to anon, authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.user_data to authenticated;
+
 alter table public.profiles enable row level security;
 alter table public.user_data enable row level security;
 
