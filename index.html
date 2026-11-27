@@ -438,7 +438,9 @@ footer p{max-width:none}
     <div class="panel"><div class="row" style="gap:14px;margin-bottom:6px"><div id="pfAv" style="width:56px;height:56px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-weight:800;font-size:22px;border:3px solid var(--gold)"></div><div><h3 style="margin:0" id="pfHead"></h3><span class="mute small" id="pfSub"></span></div></div>
      <div id="pfF"><h3 style="margin:14px 0 0;font-size:17px">Member details</h3>
       <div class="kv" style="margin-top:10px"><div><span>Email ID</span><b id="pfEmailV" style="white-space:normal;overflow-wrap:anywhere"></b></div><div><span>Mobile number</span><b id="pfMobV"></b></div></div>
-      <div class="row" style="margin-top:12px"><button class="btn sm ghost" type="button" disabled style="opacity:.55;cursor:not-allowed">Change email or mobile</button><span class="small mute">Coming soon</span></div></div></div>
+      <div class="row" style="margin-top:12px"><button class="btn sm ghost" type="button" id="pfMobBtn">Change mobile number</button><span class="small mute">Email ID is your login and cannot be changed.</span></div>
+      <form id="pfMobF" hidden style="margin-top:10px"><label for="pfMobN">New mobile number</label><input id="pfMobN" type="tel" required pattern="[6-9][0-9]{9}" maxlength="10" autocomplete="tel" placeholder="10-digit mobile">
+       <div class="row" style="margin-top:8px"><button class="btn sm" type="submit">Save mobile</button><button class="btn sm ghost" type="button" id="pfMobX">Cancel</button><span class="small" id="pfMobMsg"></span></div></form></div></div>
     <div class="panel"><h3 style="font-size:17px">Alerts and notifications</h3>
      <label for="pfTg">Telegram chat ID</label><input id="pfTg" inputmode="numeric" placeholder="From @userinfobot, e.g. 123456789">
      <label class="chk"><input type="checkbox" id="pfN1" checked>Telegram: every buy and sell</label>
@@ -803,6 +805,9 @@ $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(
 /* profile */
 let PF={};for(const st of ['localStorage','sessionStorage']){try{const v=JSON.parse(window[st].getItem('dy_profile')||'null');if(v&&(v.email||v.mobile)){PF=v;break}}catch(e){}}
 function pfSet(o,fresh){if(fresh)PF={};Object.assign(PF,o);for(const st of ['localStorage','sessionStorage']){try{window[st].setItem('dy_profile',JSON.stringify(PF))}catch(e){}}}
+$('#pfMobBtn').addEventListener('click',()=>{$('#pfMobF').hidden=false;$('#pfMobN').value=PF.mobile||'';$('#pfMobMsg').textContent='';$('#pfMobN').focus()});
+$('#pfMobX').addEventListener('click',()=>{$('#pfMobF').hidden=true});
+$('#pfMobF').addEventListener('submit',e=>{e.preventDefault();const m=$('#pfMobN').value.trim();if(!/^[6-9]\d{9}$/.test(m)){$('#pfMobMsg').innerHTML='<span class="dn">Enter a 10-digit number starting with 6, 7, 8 or 9.</span>';return}if(m===PF.mobile){$('#pfMobF').hidden=true;return}pfSet({mobile:m});$('#pfMobV').textContent=m;$('#pfMobF').hidden=true;$('#pfMobMsg').textContent=''});
 function pfRender(){const nm=PF.name||(PF.email?PF.email.split('@')[0]:'Member');$('#pfAv').textContent=nm.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();$('#pfHead').textContent=nm;$('#pfSub').textContent=PF.email||'Add your email below';
  $('#pfEmailV').textContent=PF.email||'Not added';$('#pfMobV').textContent=PF.mobile||'Not added';$('#pfTg').value=PF.tg||'';['pfN1','pfN3'].forEach((k,i)=>{if(PF.n)$('#'+k).checked=!!PF.n[i]});$('#pf2fa').checked=PF.tfa!==false;
  const on=(AT.length?AT:(D&&D.auto?D.auto.settings:[])).filter(s=>s.on).length;
@@ -1006,6 +1011,8 @@ if(SB){
   $('#mobErr').textContent='Saving…';pfSet({mobile:mob,agreed:todayStr()});const r1=await SB.auth.updateUser({data:{mobile:mob}}),r2=await SB.from('profiles').update({mobile:mob}).eq('id',uid);
   if(r1.error||r2.error){$('#mobErr').innerHTML=`<span class="dn">${esc((r1.error||r2.error).message)}</span>`;return}$('#mobD').close()});
  $('#mobOut').addEventListener('click',async()=>{$('#mobD').close();await SB.auth.signOut();leave();location.hash='#top'});
+ document.addEventListener('submit',async e=>{if(e.target.id!=='pfMobF')return;e.preventDefault();e.stopImmediatePropagation();const m=$('#pfMobN').value.trim(),msg=$('#pfMobMsg');if(!/^[6-9]\d{9}$/.test(m)){msg.innerHTML='<span class="dn">Enter a 10-digit number starting with 6, 7, 8 or 9.</span>';return}if(m===PF.mobile){$('#pfMobF').hidden=true;return}
+  msg.textContent='Saving…';const r1=await SB.auth.updateUser({data:{mobile:m}}),r2=await SB.from('profiles').update({mobile:m}).eq('id',uid);if(r1.error||r2.error){msg.innerHTML=`<span class="dn">${esc((r1.error||r2.error).message)}</span>`;return}pfSet({mobile:m});$('#pfMobV').textContent=m;msg.textContent='';$('#pfMobF').hidden=true},true);
  function leave(){uid=null;entering=null;clearLocal();PF={};ATL={};AT=[];POS={};if(member)setMember(false)}
  // take over the demo handlers (document capture runs first, then stops the demo code)
  document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='loginF'&&f.id!=='signupF')return;e.preventDefault();e.stopImmediatePropagation();
