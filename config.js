@@ -3,6 +3,6 @@
 // To use real accounts, paste your Supabase project URL and "anon public" key here (Supabase → Project Settings → API).
 // The anon key is safe to publish: the database rules in supabase/schema.sql decide what each user can see.
 window.DY_CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: ""
+  supabaseUrl: "https://flmeekrjwmuzffayalya.supabase.co",
+  supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsbWVla3Jqd211emZmYXlhbHlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NjQ1MzUsImV4cCI6MjExMTM0MDUzNX0.YiyJn7A03LhD88zarU_DSYrKzoOcnsHu1-kTbgTTv6o"
 };
