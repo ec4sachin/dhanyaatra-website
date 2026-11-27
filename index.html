@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dhanyaatra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Baloo+2:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion-grade website for a money tool: confident, calm, trustworthy, Hinglish-friendly
+   IDEA   a yaatra (journey) map: wealth as a route climbing through five stations, the TechnoFunda brand in navy and gold
+   PICTURE hero route climbing a dot-grid night sky with the 5 investing stations; live breadth gauges and charts below
+   COLOUR navy #0b1f3a fields, gold #d4a537 accent, white ground; green/red/amber only for market state
+   TYPE   Poppins 800 display + Poppins text, Baloo 2 for धनयात्रा
+   LAYOUT nav; navy hero with title across the top and the route full width beneath; white bands alternate with navy; member terminal opens after login */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#081425);--ink:light-dark(#0f1b2d,#e8edf5);--mute:light-dark(#566275,#9fadc2);--line:light-dark(#e2e6ee,#1d3253);--card:light-dark(#f5f7fb,#0e2039);--gink:light-dark(#8a6810,#e6bd55);--up:light-dark(#08814a,#3ccf86);--dn:light-dark(#c42b2b,#ff7373);--amb:light-dark(#a86c00,#f0b429);--navy:#0b1f3a;--navy2:#132b4f;--gold:#d4a537}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(28px,3.6vw,40px);font-weight:800}
+h3{font-size:20px;font-weight:700}
+p{margin:0 0 .9em;max-width:68ch}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(40px,6vw,80px);padding-inline:max(5vw,16px)}
+.navyb{background:var(--navy);color:#e9eef7;background-image:radial-gradient(rgba(212,165,55,.16) 1px,transparent 1.4px);background-size:22px 22px}
+.navyb .mute{color:#a9b6cb}
+.alt{background:var(--card)}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.gold{color:var(--gold)}
+nav{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;border-bottom:1px solid #1f3a63}
+nav .wrap{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;padding:10px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;text-decoration:none;margin-right:auto}
+.logo svg{width:34px;height:34px}
+nav .links{display:flex;gap:4px 16px;flex-wrap:wrap;align-items:center}
+nav .links a{text-decoration:none;font-size:15px;color:#cfd8e6;padding:8px 2px}
+nav .links a:hover{color:var(--gold)}
+.btn{font:600 15px Poppins,sans-serif;border:0;border-radius:10px;padding:11px 18px;min-height:44px;cursor:pointer;background:var(--gold);color:#0b1f3a;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #4d8dff;outline-offset:2px}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+.btn.sm{padding:7px 12px;min-height:36px;font-size:14px}
+.hero h1{max-width:20ch}
+.dev{font-family:'Baloo 2',Poppins,sans-serif;color:var(--gold);font-weight:700}
+.heroTop{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.heroTop .lead{font-size:18px;color:#c9d3e3}
+.route{position:relative;height:clamp(260px,32vw,380px);margin-top:28px}
+.route svg{position:absolute;inset:0;width:100%;height:100%}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:22px}
+.alt .panel{background:var(--bg)}
+.navyb .panel{background:var(--navy2);border-color:#24406b}
+.k{font-size:clamp(26px,3vw,34px);font-weight:800;line-height:1.1;white-space:nowrap}
+label{display:block;font-size:14px;font-weight:500;margin:10px 0 4px}
+input,select{font:16px Poppins,sans-serif;width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.fig{position:relative;min-height:260px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:Poppins,sans-serif;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;font-size:13px;color:var(--mute)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.bull{background:color-mix(in srgb,var(--up) 16%,transparent);color:var(--up)}
+.side{background:color-mix(in srgb,var(--amb) 18%,transparent);color:var(--amb)}
+.caut{background:color-mix(in srgb,#f28c28 20%,transparent);color:light-dark(#b45309,#ffad5c)}
+.bear{background:color-mix(in srgb,var(--dn) 15%,transparent);color:var(--dn)}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.steps{display:grid;gap:0;margin-top:20px}
+.step{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;position:relative;padding-bottom:26px}
+.step:not(:last-child)::before{content:"";position:absolute;left:27px;top:52px;bottom:0;width:4px;background:var(--gold);opacity:.5}
+.dot{width:56px;height:56px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-weight:800;font-size:22px;border:3px solid var(--gold)}
+.step ul,.panel ul{margin:.3em 0 0;padding-left:1.2em}
+.step li,.panel li{margin:.2em 0}
+.pb{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.pb .arr{color:var(--gold);font-size:24px;text-align:center;font-weight:800}
+.gauges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.gauge{text-align:center}
+.gauge .fig{min-height:150px}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:20px}
+.tabs button{font:600 15px Poppins,sans-serif;background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;min-height:44px;color:var(--mute);cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--gold)}
+.hide{display:none!important}
+.search{position:relative;max-width:520px}
+.res{position:absolute;left:0;right:0;top:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;margin-top:4px;z-index:5;max-height:320px;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.res button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:0;padding:10px 14px;font:15px Poppins,sans-serif;color:var(--ink);cursor:pointer;min-height:44px}
+.res button:hover{background:var(--card)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.sc{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg);cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.sc:hover{border-color:var(--gold)}
+.sc b{display:block;font-size:16px}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold)}
+dialog{border:0;border-radius:16px;padding:0;max-width:min(920px,94vw);width:100%;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.gbtn:hover{background:#f5f7fb!important}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:18px}
+.fst{position:relative;border-radius:14px;padding:18px;background:var(--bg);border:1.5px solid var(--line)}
+.fst.shared{background:var(--navy);color:#e9eef7;border-color:var(--navy)}
+.fst .tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;margin-bottom:8px;background:color-mix(in srgb,var(--up) 16%,transparent);color:var(--up)}
+.fst.shared .tag{background:rgba(212,165,55,.2);color:var(--gold)}
+.fst .num{font-weight:800;font-size:26px;color:var(--gold);line-height:1}
+.fst:not(:last-child)::after{content:"→";position:absolute;right:-24px;top:50%;transform:translateY(-50%);color:var(--gold);font-size:24px;font-weight:800}
+@media(max-width:860px){.flow{grid-template-columns:minmax(0,1fr);gap:30px}.fst:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-29px;transform:translateX(-50%)}}
+#portfolio{padding-block:14px 16px}
+#portfolio h2{font-size:24px}
+#portfolio .search label{display:none}
+#term{padding-top:14px!important}
+#term .tabs{margin-bottom:14px}
+body.mem .hero{padding-block:24px 16px}
+body.mem .hero h1{font-size:clamp(28px,3.4vw,40px)}
+body.mem .hero .lead{font-size:16px}
+body.mem .route{height:clamp(170px,calc(100svh - 400px),300px);margin-top:12px}
+[data-p=pf]{font-size:14px}
+[data-p=pf] .grid2{gap:14px}
+[data-p=pf] .grid2>div[style*="display:grid"]{gap:14px!important}
+[data-p=pf] .panel{padding:14px 16px;border-radius:12px}
+[data-p=pf] h3{font-size:15px!important;margin-bottom:6px}
+[data-p=pf] #pfHead{font-size:17px!important}
+[data-p=pf] #pfAv{width:42px!important;height:42px!important;font-size:16px!important;border-width:2px!important}
+[data-p=pf] label{font-size:13px;margin:6px 0 3px}
+[data-p=pf] input:not([type=checkbox]),[data-p=pf] select{min-height:36px;padding:6px 10px;font-size:15px}
+[data-p=pf] .chk{margin:6px 0;font-size:14px}
+[data-p=pf] .chk input{width:18px;height:18px}
+[data-p=pf] .kv{gap:8px}
+[data-p=pf] .kv div{padding:7px 10px}
+[data-p=pf] .kv span{font-size:12px}
+[data-p=pf] .kv b{font-size:14px}
+[data-p=pf] .kv b span{font-size:inherit}
+[data-p=pf] .btn.sm{min-height:32px;padding:5px 11px;font-size:13px}
+[data-p=pf] .k{font-size:22px}
+[data-p=pf] p,[data-p=pf] li{font-size:13px}
+[data-p=pf] #pfSubs{margin-top:16px!important}
+[data-p=pf] #pfSubs>h3{font-size:17px!important}
+.wlx{display:grid;gap:10px}
+.wrow{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,2fr) minmax(96px,.35fr) auto;gap:10px 18px;align-items:center}
+.wrow.dt{border-left:4px solid var(--dn)}
+.nmline{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+.nmline .nm{appearance:none;background:none;border:0;padding:0;font:700 15px Poppins,sans-serif;color:var(--ink);cursor:pointer;text-align:left}
+.nmline .nm:hover{color:var(--gink);text-decoration:underline}
+.wpx{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wmeta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:3px;color:var(--mute);font-size:12.5px}
+.codes{display:inline-flex;flex-wrap:wrap;gap:4px}
+.xc{font:600 11.5px ui-monospace,Menlo,monospace;padding:1px 6px;border-radius:5px;border:1px solid var(--line);background:var(--card);color:var(--ink);white-space:nowrap}
+.xc em{font-style:normal;color:var(--mute);font-weight:500;margin-right:3px}
+.tgt{font-size:12px;white-space:nowrap}.tgt b{font-weight:700}.tgt.up b{color:var(--up)}.tgt.down b{color:var(--dn)}
+.wcat{appearance:none;display:block;width:100%;min-width:0;text-align:left;font:13px/1.4 Poppins,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+.wcat:hover{border-color:var(--gold)}
+.wcat .ct{display:block;font:700 10.5px Poppins,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--gink);margin-bottom:2px}
+.wcat .cx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wcat.none{cursor:default;color:var(--mute);font-style:italic}
+mark.g{background:color-mix(in srgb,var(--up) 20%,transparent);color:inherit;padding:0 2px;border-radius:3px}
+.nb{font-size:11px;font-weight:700;color:var(--amb);margin-left:4px}
+.wmk{display:flex;flex-direction:column;gap:5px;min-width:0}
+.wmk .top{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--mute)}.wmk .top b{font-size:12.5px;color:var(--ink);white-space:nowrap}
+.wbar{position:relative;height:7px;border-radius:4px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.wbar i{position:absolute;inset:0 auto 0 0;background:var(--gold);border-radius:3px}.wbar.low i{background:var(--dn)}
+.wbar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.55}
+.acts{display:flex;flex-direction:column;gap:6px;align-items:flex-end}.acts .r1,.acts .r2{display:flex;gap:6px}
+.acts .btn{min-height:32px;padding:5px 11px;font-size:13px}
+.acts .bs{width:34px;padding:0;justify-content:center;color:#fff}.bs.buy{background:var(--up)}.bs.sell{background:var(--dn)}
+.wpos{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;border:0;border-top:1px dashed var(--line);background:none;padding:8px 0 0;font:13px Poppins,sans-serif;color:var(--mute);cursor:pointer;text-align:left}
+.wpos b{color:var(--ink)}.wpos .tag{font-weight:700;font-size:11px;text-transform:uppercase;color:var(--gink)}
+.cs{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.cs:first-child{border-top:0;padding-top:0;margin-top:0}
+.cs h4{margin:0 0 6px;font:700 14px Poppins,sans-serif}.cs h4 small{font-weight:500;color:var(--mute);margin-left:6px}
+.cs p{max-width:none;font-size:14px}
+.nv{display:flex;flex-wrap:wrap;gap:6px}.nv span{font-size:13px;padding:3px 8px;border-radius:6px;background:var(--card);border:1px solid var(--line)}
+.nv span.g{background:color-mix(in srgb,var(--up) 14%,transparent)}.nv span.g b{color:var(--up)}.nv span.r b{color:var(--dn)}
+.ptv{font:800 22px Poppins,sans-serif}.ptv.down{color:var(--dn)}.how{font-size:12.5px;color:var(--mute);margin-top:3px}
+.gd{margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.gd h5{margin:0 0 6px;font:700 13px Poppins,sans-serif}.gd h5 small{font-weight:500;color:var(--mute);margin-left:4px}
+.gd .gl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px;font-size:13px;padding:3px 0;border-top:1px dashed var(--line)}
+.gd .gl.inc,.gd .gl.dec{border-radius:6px;padding:4px 6px;margin:2px -6px;border-top-color:transparent}.gd .gl.inc{background:color-mix(in srgb,var(--up) 13%,transparent)}.gd .gl.dec{background:color-mix(in srgb,var(--dn) 12%,transparent)}
+.gd .gk{color:var(--mute)}.gd b.up{color:var(--up)}.gd b.down{color:var(--dn)}.gd .gwarn{margin-top:6px;font-size:12.5px;font-weight:600;color:var(--dn)}
+.mut{color:var(--mute)}
+.ann{margin:0;padding:0;list-style:none;display:grid;gap:4px}.ann li{font-size:13px;padding:4px 6px;border-radius:6px;line-height:1.4}.ann li.nw{background:color-mix(in srgb,var(--amb) 15%,transparent)}
+.ann .ad{font-size:12px;color:var(--mute)}.ann .ak{font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:10px;border:1px solid var(--line)}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+.ck{display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:7px 9px;border-radius:8px;background:var(--card)}
+.ck .ic{font-weight:700;width:16px;flex:none;text-align:center}.ck .ic.up{color:var(--up)}.ck .ic.down{color:var(--dn)}.ck .d{color:var(--mute);font-size:12px}
+.fkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.fkv{background:var(--card);border-radius:8px;padding:8px 10px}.fkv .k{font-size:11.5px;color:var(--mute)}.fkv .v{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.grp{font:700 12px Poppins,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:16px 0 6px}.grp:first-child{margin-top:0}
+.qt table{min-width:520px}.qt td,.qt th{text-align:right;font-size:12.5px;white-space:nowrap}.qt td:first-child,.qt th:first-child{text-align:left}
+.ranges{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;align-items:center}
+.rg{appearance:none;font:600 12.5px Poppins,sans-serif;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--mute);cursor:pointer;min-height:32px}
+.rg[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 8px;margin-left:auto}
+.legend button{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:3px 9px;font:500 12px Poppins,sans-serif;cursor:pointer}
+.legend button[aria-pressed=false]{opacity:.45;text-decoration:line-through}.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.chartbox{position:relative;height:clamp(320px,58vh,640px);background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ohlc{position:absolute;left:8px;top:6px;z-index:3;pointer-events:none;font:500 12.5px/1.45 Poppins,sans-serif;background:color-mix(in srgb,var(--bg) 85%,transparent);padding:2px 6px;border-radius:6px}
+.ohlc .t{color:var(--mute)}.ohlc em{font-style:normal;color:var(--mute);margin:0 2px 0 6px}.ohlc em:first-child{margin-left:0}.ohlc .up{color:var(--up)}.ohlc .down{color:var(--dn)}
+#spD{max-width:min(1200px,96vw)}
+#spD .db{padding-top:14px}
+#spHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#spHead .cnt{font-size:13px;color:#c9d3e3}
+#spTabs{margin:12px 0 12px}
+.otk .fr{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center;margin:8px 0}
+.otk .fr[hidden]{display:none}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px}.seg button{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 12px;font:600 13px Poppins,sans-serif;cursor:pointer}.seg button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+@media(max-width:900px){.wrow{grid-template-columns:minmax(0,1fr) auto}.wrow .wcat{grid-column:1/-1;order:2}.wrow .wmk{grid-column:1/-1;order:3;width:40%;min-width:130px}.wrow .acts{grid-column:1/-1;order:4;flex-direction:row;align-items:center;justify-content:flex-start}}
+.st-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.sx-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+.st-note{background:color-mix(in srgb,var(--amb) 10%,transparent);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;margin-bottom:12px}
+.phs{display:inline-block;font-size:12px;line-height:1.5;padding:1px 8px;border-radius:999px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+.phs.m-good{background:color-mix(in srgb,var(--up) 16%,transparent);border-color:transparent}.phs.m-bad{background:color-mix(in srgb,var(--dn) 15%,transparent);border-color:transparent}
+.phs.m-imp{background:color-mix(in srgb,#4d7cfe 16%,transparent);border-color:transparent}.phs.m-weak{background:color-mix(in srgb,var(--amb) 18%,transparent);border-color:transparent}
+button.phs{font:inherit;font-size:12.5px;color:var(--ink);cursor:pointer;padding:4px 10px}button.phs[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px;font-weight:600}
+.sx-cycle{font-size:13px;margin:0 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;line-height:1.9}.ar{color:var(--mute);margin:0 2px}
+.sx-legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
+.sx-list{display:flex;flex-direction:column;gap:6px}
+.sx{appearance:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1.5fr) repeat(5,minmax(60px,.45fr)) minmax(96px,.7fr);gap:6px 8px;align-items:center}
+.sx:hover{border-color:var(--gold)}.sx-n b{display:block;font-weight:600}.sx-n small{color:var(--mute);font-size:12px}
+.sv{display:flex;flex-direction:column;align-items:flex-end;font-weight:600;font-size:13.5px;padding:3px 6px;border-radius:6px}.sv small{font-weight:500;font-size:10.5px;color:var(--mute)}.sv.sel{outline:1px solid var(--line)}
+.sv.beat,td.beat{background:color-mix(in srgb,var(--up) 14%,transparent)}
+.sx-p{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.sx-p small{font-size:11.5px}
+.secchart{height:260px;border:1px solid var(--line);border-radius:8px;overflow:hidden;position:relative;margin:6px 0}
+.sx-key{display:flex;gap:14px;font-size:12.5px;color:var(--mute);margin-bottom:8px}.sx-key i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+#secD{max-width:min(920px,96vw)}
+@media(max-width:720px){.sx{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 4px}.sx .sv{font-size:12px;padding:3px}.sx-n{grid-column:1/-1}.sx-p{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center}}
+dialog::backdrop{background:rgba(5,14,30,.6)}
+.dh{display:flex;justify-content:space-between;align-items:start;gap:12px;padding:20px 22px;background:var(--navy);color:#fff}
+.db{padding:20px 22px}
+.x{background:none;border:0;color:inherit;font-size:28px;cursor:pointer;min-width:44px;min-height:44px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px}
+.kv div{background:var(--card);border-radius:10px;padding:10px 12px}
+.kv span{display:block;font-size:13px;color:var(--mute)}
+.kv b{white-space:nowrap}
+.kv b span{display:inline;font-size:inherit}
+.kv b span.up{color:var(--up)}
+.kv b span.dn{color:var(--dn)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:4px 16px}
+.chk{display:flex;gap:10px;align-items:center;margin:10px 0;font-size:15px}
+.chk input{width:22px;height:22px;min-height:0}
+.lock{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+footer{background:var(--navy);color:#a9b6cb;font-size:14px}
+footer p{max-width:none}
+.price{font-size:clamp(44px,6vw,64px);font-weight:800;color:var(--gold);line-height:1}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.token{display:none}}
+@media(max-width:900px){.heroTop,.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.grid2,.gauges{grid-template-columns:minmax(0,1fr)}.pb{grid-template-columns:minmax(0,1fr)}.pb .arr{transform:rotate(90deg)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}}
+</style>
+<script src="config.js"></script>
+<script src="supabase-2.45.4.js"></script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="#top"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#132b4f" stroke="#d4a537" stroke-width="2"/><path d="M7 24 L13 18 L17 21 L26 10" fill="none" stroke="#d4a537" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="10" r="2.6" fill="#d4a537"/></svg>Dhanyaatra</a>
+  <div class="links">
+    <a href="#about" class="pub">About</a><a href="#learn" class="pub">Learning</a><a href="#trends" class="pub">Trends</a><a href="#pricing" class="pub">Pricing</a>
+    <a href="#home" class="member hide">Home</a><a href="#portfolio" class="member hide">Portfolio</a><a href="#profile" class="member hide" id="navProfile">Profile</a>
+    <button class="btn sm ghost" id="signupBtn" type="button" style="color:#fff">Sign up</button><button class="btn sm" id="loginBtn" type="button">Log in</button>
+    <button class="btn sm ghost member hide" id="logoutBtn" type="button" style="color:#fff">Log out</button>
+  </div>
+</div></nav>
+
+<header class="band navyb hero" id="top"><div class="wrap">
+  <div class="heroTop">
+    <div>
+      <p class="dev" style="font-size:22px;margin:0 0 6px">धन + यात्रा</p>
+      <h1>Your journey toward wealth creation, on autopilot.</h1>
+    </div>
+    <div>
+      <p class="lead"><b class="gold">Dhan</b> means wealth, <b class="gold">Yaatra</b> means journey. Dhanyaatra teaches the TechnoFunda way to swing and positional trading, then runs the whole system for you: scanning, marking, entry, stop, exit.</p>
+      <div class="row"><a class="btn pub" href="#learn">Learn the system</a><button class="btn ghost" type="button" id="heroLogin">Open my terminal</button></div>
+    </div>
+  </div>
+  <div class="route"><svg id="routeSvg" role="img" aria-label="The five-step journey: radar, what to buy, when to buy, how much, when to sell"></svg></div>
+</div></header>
+
+<section class="band pubsec" id="about"><div class="wrap">
+  <h2>Wealth is what keeps working when you stop working.</h2>
+  <p class="mute" style="font-size:18px">Our motto is simple: help ordinary Indian families build wealth through the stock market, with a system instead of tips.</p>
+  <div class="grid3" style="margin-top:24px">
+    <div class="panel"><h3>What is wealth?</h3><p>Income is what you earn each month. Wealth is what you own that earns for you: shares in growing businesses, property, savings that compound. A salary stops when work stops; wealth keeps paying.</p><p class="mute small">Net worth = what you own − what you owe.</p></div>
+    <div class="panel"><h3>Why create it?</h3><ul><li>Inflation quietly halves the value of money roughly every 12 years at 6% a year.</li><li>Children's education, a home and retirement all cost more each year.</li><li>Freedom: choosing work, not needing it.</li><li>Safety for the family when income stops.</li></ul></div>
+    <div class="panel"><h3>How, through the stock market?</h3><p>A share is a part-ownership of a real business. When its profits grow, its value grows. The market rewards three things: buying good businesses, buying them at the right time, and staying long enough for compounding.</p><p class="mute small">Good business (fundamentals) + right time (technicals) = TechnoFunda.</p></div>
+  </div>
+  <div class="panel" style="margin-top:24px">
+    <div class="grid2" style="align-items:center">
+      <div>
+        <h3>See compounding work</h3>
+        <div class="grid3" style="gap:12px">
+          <div><label for="sipAmt">One time Invested capital (₹)</label><input id="sipAmt" type="number" value="100000" min="1000" step="1000"></div>
+          <div><label for="sipYrs">Years</label><input id="sipYrs" type="number" value="20" min="1" max="40"></div>
+          <div><label for="sipRet">Return % a year</label><input id="sipRet" type="number" value="12" min="1" max="30" step="0.5"></div>
+        </div>
+        <div class="row" style="margin-top:18px;gap:28px">
+          <div><span class="mute small">You invest</span><div class="k" id="sipInv"></div></div>
+          <div><span class="mute small">It grows to</span><div class="k gold" id="sipFv"></div></div>
+        </div>
+        <p class="note">Illustration only. Returns are not guaranteed and markets can fall.</p>
+      </div>
+      <div class="fig" style="min-height:240px"><svg id="sipSvg" role="img" aria-label="Invested amount versus value over the years"></svg></div>
+    </div>
+    <h3 style="margin-top:22px">Year by year</h3><p class="mute small">Each year's return is added to the capital, so the next year's return is earned on a bigger amount.</p><div class="scroll" style="max-height:380px;overflow-y:auto"><table id="sipTab"></table></div>
+  </div>
+</div></section>
+
+<section class="band alt pubsec" id="learn"><div class="wrap">
+  <h2>Learning: the TechnoFunda system, step by step</h2>
+  <div class="grid2" style="margin-top:18px">
+    <div class="panel"><h3>TechnoFunda analysis</h3><p><b>Fundamental analysis</b> tells you <i>what</i> to buy: a business whose sales, profits and cash are growing, with clean balance sheet and honest management.</p><p><b>Technical analysis</b> tells you <i>when</i> to buy and sell: price trend, moving averages, volume and breakouts show when big money is moving in or out.</p><p>Using only one is like driving with one eye closed. TechnoFunda uses both: fundamentals choose the list, technicals choose the moment.</p></div>
+    <div class="panel"><h3>The 11-mark fundamental score</h3>
+      <div class="scroll"><table><thead><tr><th>Area</th><th>What we check</th><th class="n">Marks</th></tr></thead><tbody>
+      <tr><td>Business</td><td>ROE and ROCE holding near their 4-quarter average</td><td class="n">2</td></tr>
+      <tr><td>P&amp;L</td><td>Quarter sales growth, EPS, margins</td><td class="n">3</td></tr>
+      <tr><td>Balance sheet</td><td>Fixed assets growing, receivables under control</td><td class="n">1.5</td></tr>
+      <tr><td>Management</td><td>Promoter holding, cash from operations vs profit</td><td class="n">1</td></tr>
+      <tr><td>Holding pattern</td><td>FII + DII buying, shareholders stable or falling</td><td class="n">1.5</td></tr>
+      <tr><td>Future</td><td>TTM profit growth, PEG, management outlook</td><td class="n">2</td></tr>
+      </tbody></table></div><p class="note">A stock needs 5 or more out of 11 to enter the watchlist.</p></div>
+  </div>
+
+  <h3 style="margin-top:40px;font-size:26px">5 steps for investing</h3>
+  <div class="steps">
+    <div class="step"><div class="dot">1</div><div><h3>How a stock comes on the radar</h3><p>Daily Screener alerts (52-week high, volume scan, TTM profit growth above 30%) bring in fresh names. Each one is scored on the 11 marks; scores of 5+ join the <b>SP</b> list. Stocks that close below the 200-day EMA move to the <b>DT</b> list, and come back when they recover.</p></div></div>
+    <div class="step"><div class="dot">2</div><div><h3>What to buy</h3><p>Only growing businesses with a fundamental trigger (new orders, capacity, margin expansion, new product demand, new catalyst) and a reasonable valuation. Score and relative strength (RS rating) decide the shortlist.</p></div></div>
+    <div class="step"><div class="dot">3</div><div><h3>When to buy</h3><ul><li>Trend aligned: EMA 10 &gt; EMA 20 &gt; EMA 50 &gt; EMA 200.</li><li>A tight base.</li><li>Buy above the base high; skip big gap-ups.</li><li>Price not stretched more than 10% above EMA 10.</li></ul></div></div>
+    <div class="step"><div class="dot">4</div><div><h3>How much to buy</h3><p>Decide the loss you accept first, then the quantity. Stop just below the base, never more than 6–10% away. Keep each position at about 10–13% of capital so no single stock can hurt the portfolio.</p>
+      <div class="panel" style="margin-top:12px"><div class="rules">
+        <div><label for="psCap">Capital (₹)</label><input id="psCap" type="number" value="1000000"></div>
+        <div><label for="psRisk">Risk per trade %</label><input id="psRisk" type="number" value="1" step="0.25"></div>
+        <div><label for="psEn">Entry (₹)</label><input id="psEn" type="number" value="340"></div>
+        <div><label for="psSl">Stop loss (₹)</label><input id="psSl" type="number" value="320"></div>
+        <div><label for="psMax">Max position %</label><input id="psMax" type="number" value="13"></div>
+      </div><p id="psOut" style="margin:14px 0 0;font-size:17px"></p></div>
+    </div></div>
+    <div class="step"><div class="dot">5</div><div><h3>When to sell</h3><ul><li><b>Swing:</b> book 50% at +20%; trail the rest below EMA 10; time stop after 10 days if it is not moving.</li><li><b>Positional:</b> book 50% at +30%; the rest exits after 2 closes below EMA 50.</li><li><b>Always:</b> the stop loss is placed on the day you buy, not later.</li></ul></div></div>
+  </div>
+
+  <div class="grid2" style="margin-top:20px">
+    <div class="panel"><h3>Risk management and mindset</h3><ul>
+      <li>Expectancy beats win rate: winning 40% of trades still makes money when winners are much bigger than losers.</li>
+      <li>Never average down a losing trade; add only to winners.</li>
+      <li>Pause new buys after a 15% fall from the portfolio's peak.</li>
+      <li>Follow the market's trend: fewer, smaller trades when breadth is bearish.</li>
+      <li>A rule followed every time is worth more than a perfect rule followed sometimes.</li></ul>
+      <div class="rules" style="margin-top:10px"><div><label for="exW">Win rate %</label><input id="exW" type="number" value="40"></div><div><label for="exR">Avg win ÷ avg loss (Reward-Risk ratio)</label><input id="exR" type="number" value="3" step="0.5"></div></div>
+      <p id="exOut" style="margin:12px 0 0"></p></div>
+    <div class="panel"><h3 style="display:inline-block;background:var(--gold);color:#0b1f3a;padding:8px 16px;border-radius:10px;font-size:22px;font-weight:800;box-shadow:0 4px 0 #0b1f3a">You have to follow Routines</h3>
+      <p><b>Daily</b></p><ol style="margin:.3em 0 0;padding-left:1.4em"><li>Check different <b>scans</b> with so many stocks.</li><li>Make a watchlist of those stocks and read their fundamental and technical details. <b>Very tedious task.</b></li><li>Decide which stocks are best and make a new watchlist of the best stocks.</li><li>Watch the technical chart of every best stock every day for <b>entry</b>.</li><li>Watch the technical chart of every holding stock every day for <b>selling</b>.</li><li>Check <b>announcements</b> of different companies.</li><li>Make a <b>trading journal</b> for each trade so you can check your performance.</li><li>Check the <b>market condition</b> before you buy.</li></ol><div style="text-align:center;margin-top:18px"><div style="font-size:64px;line-height:1" role="img" aria-label="Sad face">😟</div><p style="margin:8px auto 0;font-weight:600">All this, every single day? <a href="#probs" style="color:var(--gink)">See the solution ↓</a></p></div>
+      </div>
+  </div>
+
+  <div class="pb" style="margin-top:40px;border:0;padding:0 23px 12px;font-size:26px;font-weight:800;line-height:1.2"><div style="text-align:center"><span style="background:#ffd9d9;color:#8f1d1d;padding:4px 14px;border-radius:8px;display:inline-block">Problem</span></div><div class="arr">→</div><div style="text-align:center"><span style="background:#d6f5e3;color:#0b6b3a;padding:4px 14px;border-radius:8px;display:inline-block">Dhanyaatra Solution</span></div></div>
+  <div class="panel" id="probs"></div>
+  <h3 style="margin-top:40px;font-size:26px">How Dhanyaatra handles your trades</h3>
+  <p class="mute">One scan for all members, then everything else is only yours: your settings, your broker, your trades.</p>
+  <div class="flow">
+    <div class="fst shared"><span class="tag">Shared for all members</span><div class="num">1</div><h3 style="margin:6px 0 4px">Robot scan</h3><p class="small" style="margin:0;color:#c9d3e3">At 7:00 AM the robot scores stocks, finds setups and sets the buy-above and stop-loss levels for each strategy.</p></div>
+    <div class="fst"><span class="tag">Only yours</span><div class="num">2</div><h3 style="margin:6px 0 4px">Your settings</h3><p class="small" style="margin:0">The strategies you switched on, your capital and % per trade decide your own quantity. Paper or Live is your choice.</p></div>
+    <div class="fst"><span class="tag">Only yours</span><div class="num">3</div><h3 style="margin:6px 0 4px">Your broker</h3><p class="small" style="margin:0">Orders go from your own demat account through your broker, after your daily broker login with two-step verification.</p></div>
+    <div class="fst"><span class="tag">Only yours</span><div class="num">4</div><h3 style="margin:6px 0 4px">Your trades and fee</h3><p class="small" style="margin:0">Your open and closed trades, profit, Telegram alerts and 6-month fee are kept separately for your login.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:20px">
+    <div class="panel"><h3>Your data stays yours</h3><ul class="small"><li>Every trade, setting and fee record is linked to your login only.</li><li>Other members cannot see your trades, and you cannot see theirs.</li><li>Your broker login token is stored encrypted and never shown on screen.</li><li>Every order is logged with time and broker reply for a full audit trail.</li></ul></div>
+    <div class="panel"><h3>Your broker, your money</h3><ul class="small"><li>Your money never comes to Dhanyaatra; it stays in your own broker account.</li><li>We never ask for your broker password.</li><li>If you skip the daily broker login, your strategy runs in paper mode that day.</li><li>Switch a strategy off any time: no new buys, and open trades keep their stop loss.</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band pubsec" id="trends"><div class="wrap">
+  <h2>Market trends</h2>
+  
+  <h3 style="margin-top:24px">India</h3>
+  <div class="gauges" id="gauges"></div>
+  <p class="note">Index breadth values shown are sample figures until the live NSE data feed is connected.</p>
+  <h3 style="margin-top:36px">Global</h3>
+  <p class="mute small">Eight signals that move Indian markets. Each is scored Positive, Neutral or Negative for Indian stocks.</p>
+  <div class="panel"><div class="scroll"><table class="stack" id="glob"></table></div><p class="note">Readings are sample values until the global data feed is connected.</p></div>
+</div></section>
+
+<section class="band navyb hide" id="portfolio"><div class="wrap">
+  <div class="lock"><div><h2 style="margin:0">Portfolio terminal</h2><p class="mute" id="asof" style="margin:4px 0 0"></p></div>
+    <div class="search" style="flex:1 1 280px"><label for="q" class="small" style="margin-top:0">Search stocks</label><input id="q" placeholder="Name or code, e.g. Delton" autocomplete="off"><div class="res hide" id="qres"></div></div></div>
+</div></section>
+<section class="band hide" id="term" style="padding-top:28px"><div class="wrap">
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" aria-selected="true" data-t="ov">Trades</button>
+    <button role="tab" aria-selected="false" data-t="wl">SP &amp; DT watchlists</button>
+    <button role="tab" aria-selected="false" data-t="st">Strategy</button>
+    <button role="tab" aria-selected="false" data-t="sr">Sector rotation</button>
+  </div>
+  <div data-p="ov"><div class="kv" id="ovK"></div><h3 style="margin-top:24px">Open positions</h3><div class="scroll"><table class="stack" id="ovOpen"></table></div><h3 style="margin-top:24px">Closed trades</h3><div class="scroll"><table class="stack" id="ovClosed"></table></div><p class="note">Paper trades placed by your terminal's strategies. Real orders start once a broker is connected.</p></div>
+  <div data-p="wl" class="hide"><div class="row" style="margin-bottom:12px"><div class="tabs" style="border:0;margin:0" id="wlTabs"><button aria-selected="true" data-w="SP">SP</button><button aria-selected="false" data-w="DT">DT</button></div><select id="wlSort" style="width:auto"><option value="marks">Sort: marks</option><option value="ema">Sort: closest to 200 EMA</option><option value="new">Sort: newest added</option><option value="name">Sort: name</option></select><input id="wlF" placeholder="Filter: name, NSE or BSE code" style="max-width:280px"></div><p class="mute small" id="wlInfo"></p><div class="wlx" id="wlList"></div></div>
+  <div data-p="st" class="hide">
+    <h3>Auto trading</h3><p class="mute small" style="max-width:80ch">Each strategy is run by the Dhanyaatra trading robot. Switch it on, choose the money and risk, and the robot finds the setups, places the buy orders, and manages the stop loss, target and exit for every trade.</p>
+    <div class="panel" style="margin:14px 0 20px"><div class="grid2" style="align-items:start">
+      <div><b>How the robot trades every day</b><ol class="small" style="margin:.4em 0 0;padding-left:1.3em"><li><b>7:00 AM:</b> scans the SP/DT or Growth list and finds tight-base setups.</li><li><b>Before 9:15 AM:</b> places a buy-stop order just above each base high, sized from your % per trade.</li><li><b>During the day:</b> buys only if price crosses the level; skips big gap-ups.</li><li><b>After close:</b> checks every open trade: stop loss, 50% target, trailing EMA exit, time stop.</li><li><b>Telegram:</b> sends you every buy, sell and change.</li></ol></div>
+      <div><b>Broker connection</b><p class="small" style="margin:.4em 0 8px">Paper trading runs now with virtual money. Real orders need your broker connected.</p><div class="row" style="gap:8px"><label for="atBroker" class="small" style="margin:0">Your broker</label><select id="atBroker" style="width:auto"><option>Zerodha</option><option>Angel One</option><option>Upstox</option><option>Dhan</option><option>Fyers</option><option>Groww</option><option>ICICI Direct</option><option>Kotak Neo</option><option>5paisa</option><option>Alice Blue</option><option>Shoonya (Finvasia)</option><option>Motilal Oswal</option><option>IIFL Securities</option></select><button class="btn sm" type="button" id="atConnect">Connect broker</button></div><p class="small" id="atBrokerMsg" style="margin:8px 0 0"></p></div>
+    </div></div>
+    <div id="presets" style="display:grid;gap:18px"></div>
+    <div class="panel" style="margin-top:24px"><h3>Add a strategy and backtest it</h3>
+      <div class="rules">
+        <div><label for="bName">Strategy name</label><input id="bName" value="My breakout"></div>
+        <div><label for="bUni">Backtest on which index?</label><select id="bUni"><option value="">Choose an index</option><option>Nifty Smallcap 250</option><option>Nifty Midcap 150</option><option>Nifty 50</option></select></div>
+        <div><label for="bList">Stocks from</label><select id="bList"><option value="SP,DT">SP + DT</option><option value="SP">SP only</option><option value="DT">DT only</option></select></div>
+      </div>
+      <p style="margin:18px 0 0;font-weight:600">Entry rules</p>
+      <div class="rules">
+        <label class="chk"><input type="checkbox" id="bStack" checked>EMA 10 &gt; 20 &gt; 50 &gt; 200</label>
+        <label class="chk"><input type="checkbox" id="bA200" checked>Close above EMA 200</label>
+        <div><label for="bN">Base candles</label><input id="bN" type="number" value="5" min="2" max="30"></div>
+        <div><label for="bRange">Base range max %</label><input id="bRange" type="number" value="6" step="0.5"></div>
+        <div><label for="bTrig">Buy-stop above base high %</label><input id="bTrig" type="number" value="1" step="0.25"></div>
+        <div><label for="bGap">Max gap-up %</label><input id="bGap" type="number" value="5" step="0.5"></div>
+        <div><label for="bExt">Max % above EMA 10</label><input id="bExt" type="number" value="10"></div>
+      </div>
+      <p style="margin:18px 0 0;font-weight:600">Exit and size rules</p>
+      <div class="rules">
+        <div><label for="bSl">Max stop loss %</label><input id="bSl" type="number" value="6" step="0.5"></div>
+        <div><label for="bTgt">Target %</label><input id="bTgt" type="number" value="20"></div>
+        <div><label for="bBook">Book at target %</label><input id="bBook" type="number" value="50" min="0" max="100"></div>
+        <div><label for="bTrail">Trail rest below EMA</label><input id="bTrail" type="number" value="10" min="3" max="100"></div>
+        <div><label for="bTd">Time stop (days, 0 = off)</label><input id="bTd" type="number" value="10"></div>
+        <div><label for="bSize">Position size % of capital</label><input id="bSize" type="number" value="13"></div>
+        <div><label for="bCap">Capital (₹)</label><input id="bCap" type="number" value="1000000"></div>
+        <div><label for="bCost">Costs % round trip</label><input id="bCost" type="number" value="0.3" step="0.05"></div>
+      </div>
+      <div class="row" style="margin-top:18px"><button class="btn" id="bRun" type="button">Run backtest</button><button class="btn ghost" id="bSave" type="button">Save strategy</button><span id="bMsg" class="mute small"></span></div>
+      <div id="bOut" style="margin-top:20px"></div>
+      <div id="saved" style="margin-top:16px"></div>
+    </div>
+  </div>
+  <div data-p="sr" class="hide"><div id="vSector"></div></div>
+  <div data-p="pf" class="hide"><div class="grid2" style="align-items:start">
+   <div style="display:grid;gap:20px">
+    <div class="panel"><div class="row" style="gap:14px;margin-bottom:6px"><div id="pfAv" style="width:56px;height:56px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-weight:800;font-size:22px;border:3px solid var(--gold)"></div><div><h3 style="margin:0" id="pfHead"></h3><span class="mute small" id="pfSub"></span></div></div>
+     <div id="pfF"><h3 style="margin:14px 0 0;font-size:17px">Member details</h3>
+      <div class="kv" style="margin-top:10px"><div><span>Email ID</span><b id="pfEmailV" style="white-space:normal;overflow-wrap:anywhere"></b></div><div><span>Mobile number</span><b id="pfMobV"></b></div></div>
+      <div class="row" style="margin-top:12px"><button class="btn sm ghost" type="button" disabled style="opacity:.55;cursor:not-allowed">Change email or mobile</button><span class="small mute">Coming soon</span></div></div></div>
+    <div class="panel"><h3 style="font-size:17px">Alerts and notifications</h3>
+     <label for="pfTg">Telegram chat ID</label><input id="pfTg" inputmode="numeric" placeholder="From @userinfobot, e.g. 123456789">
+     <label class="chk"><input type="checkbox" id="pfN1" checked>Telegram: every buy and sell</label>
+     <label class="chk"><input type="checkbox" id="pfN3">Email: monthly performance report</label>
+     <div class="row" style="margin-top:8px"><button class="btn sm" type="button" id="pfNSave">Save alerts</button><span class="small" id="pfNMsg"></span></div></div>
+   </div>
+   <div style="display:grid;gap:20px">
+    <div class="panel"><h3 style="font-size:17px">Account summary</h3><div class="kv" id="pfSum"></div><div class="row" style="margin-top:12px"><button class="btn sm ghost" type="button" id="pfToBroker">Manage broker and strategies</button><button class="btn sm ghost" type="button" id="pfToFee">View fee</button></div></div>
+    <form class="panel" id="pfPwF"><h3 style="font-size:17px">Security</h3>
+     <label for="pfPw0">Current password</label><input id="pfPw0" type="password" autocomplete="current-password" required>
+     <div class="grid2" style="gap:0 16px"><div><label for="pfPw1">New password</label><input id="pfPw1" type="password" autocomplete="new-password" required></div><div><label for="pfPw2">Confirm new password</label><input id="pfPw2" type="password" autocomplete="new-password" required></div></div>
+     <ul id="pfRules" class="small" style="list-style:none;padding:0;margin:8px 0 4px;display:flex;flex-wrap:wrap;gap:4px 18px"><li data-k="len">At least 8 characters</li><li data-k="cap">One capital letter</li><li data-k="dig">One digit</li><li data-k="sym">One symbol</li></ul>
+     <div class="row" style="margin-top:8px"><button class="btn sm" type="submit">Change password</button><span class="small" id="pfPwMsg"></span></div>
+     <label class="chk" style="margin-top:16px"><input type="checkbox" id="pf2fa" checked>Two-step login (OTP on mobile) when signing in</label>
+     <div class="row"><button class="btn sm ghost" type="button" id="pfOutAll">Log out of all devices</button></div></form>
+   </div>
+  </div>  <div id="pfSubs" style="margin-top:28px"><h3 style="font-size:22px;margin-bottom:12px">Subscription</h3><div class="grid2" style="align-items:start">
+    <div class="panel"><h3>Your fee this period</h3>
+      <p class="mute small" id="fPeriod" style="margin:2px 0 0"></p>
+      <div class="row" style="margin-top:18px;gap:30px"><div><span class="mute small">Net profit</span><div class="k" id="fP"></div></div><div><span class="mute small">Fee (5%)</span><div class="k gold" id="fF"></div></div></div><p id="fWhy" class="mute small" style="margin-top:10px"></p></div>
+    <div class="panel"><h3>How billing works</h3><ul><li>Every 6 months we measure your net profit.</li><li>Fee = 5% of that profit. Loss or zero profit: no fee.</li><li>A loss carries forward: you pay again only after it is recovered.</li><li>No fixed monthly charge.</li></ul></div>
+  </div></div>
+      <div class="panel" style="margin-top:14px" id="fHistP"><div class="lock"><div><h3 style="margin:0">Profit, loss and fee history</h3><p class="mute small" style="margin:2px 0 0">Every 6-month period since your first trade, kept for as long as you are a member.</p></div></div>
+     <div class="kv" id="fTot" style="margin-top:10px"></div>
+     <p style="margin:14px 0 4px;font-weight:600">6-month statements</p><div class="scroll"><table class="stack" id="fHist"></table></div>
+     <p style="margin:14px 0 4px;font-weight:600">Month by month</p><div class="scroll"><table class="stack" id="fMon"></table></div>
+     <p class="note" id="fNote"></p></div>
+    <div class="panel" style="margin-top:16px;border-color:color-mix(in srgb,var(--dn) 45%,var(--line))"><h3 style="font-size:17px" class="dn">Delete account</h3><p class="small">Switch off all strategies and close open trades first. Deleting removes your profile, settings and trade history from Dhanyaatra. Your broker account is not affected.</p>
+     <label for="pfDel">Type DELETE to confirm</label><input id="pfDel" autocomplete="off" style="max-width:320px"><div class="row" style="margin-top:10px"><button class="btn sm" type="button" id="pfDelBtn" style="background:var(--dn);color:#fff">Delete my account</button><span class="small" id="pfDelMsg"></span></div></div>
+  <p class="note">Prototype: profile details are kept only in this browser; nothing is sent anywhere.</p></div>
+</div></section>
+
+<section class="band alt pubsec" id="pricing"><div class="wrap">
+  <div class="grid2" style="align-items:center">
+    <div><h2>Pay only when you profit.</h2><p style="font-size:18px">One plan, the full automated system: watchlists, scoring, strategies, alerts, backtests and sector rotation.</p><p class="mute small">Final fee terms will follow the SEBI rules that apply to research analysts and algo providers.</p></div>
+    <div class="panel" style="text-align:center"><div class="price">5%</div><p style="margin:8px auto 4px;font-weight:600">of your net profit over the last 6 months</p><p class="mute" style="margin:0 auto 16px">No profit, no fee.</p><button class="btn" type="button" id="priceLogin">Start your yaatra</button></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap grid3">
+  <div><b style="color:#fff;font-size:18px">Dhanyaatra</b><p>Journey toward wealth creation. Built by the creator of the TechnoFunda channel on YouTube.</p><p>dhanyaatra.com · Gujarat, India</p></div>
+  <div class="pub"><b style="color:#fff">Explore</b><p><a href="#about">About</a><br><a href="#learn">Learning</a><br><a href="#trends">Trends</a><br><a href="#pricing">Pricing</a></p></div>
+  <div><b style="color:#fff">Important</b><p>Investments in the securities market are subject to market risks. Read all related documents carefully before investing. Content on this site is for education; past and backtested results do not guarantee future returns.</p></div>
+</div></footer>
+
+<dialog id="signupD"><div class="dh"><div><h3 style="margin:0">Create your Dhanyaatra account</h3><p class="small" style="margin:4px 0 0;color:#c9d3e3">Prototype: sign-up opens a demo account; no details are stored.</p></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <form class="db" id="signupF"><button type="button" class="gbtn" data-google style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:#1f1f1f;font:600 15px Poppins,sans-serif;cursor:pointer"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Sign up with Google</button><div style="display:flex;align-items:center;gap:12px;margin:16px 0 4px;color:var(--mute);font-size:14px"><span style="flex:1;height:1px;background:var(--line)"></span>or sign up with email<span style="flex:1;height:1px;background:var(--line)"></span></div><div class="grid2" style="gap:0 16px"><div><label for="sName">Full name</label><input id="sName" required autocomplete="name" placeholder="Your name"></div><div><label for="sMob">Mobile number</label><input id="sMob" type="tel" required pattern="[6-9][0-9]{9}" maxlength="10" autocomplete="tel" placeholder="10-digit mobile"></div></div>
+  <label for="sEmail">Email</label><input id="sEmail" type="email" required autocomplete="email" placeholder="you@example.com">
+  <div class="grid2" style="gap:0 16px"><div><label for="sPw">Password</label><input id="sPw" type="password" required minlength="8" autocomplete="new-password" placeholder="e.g. Dhan@2026"></div><div><label for="sPw2">Confirm password</label><input id="sPw2" type="password" required minlength="8" autocomplete="new-password"></div></div>
+  <ul id="sRules" class="small" style="list-style:none;padding:0;margin:8px 0 4px;display:flex;flex-wrap:wrap;gap:4px 18px"><li data-k="len">At least 8 characters</li><li data-k="cap">One capital letter</li><li data-k="dig">One digit</li><li data-k="sym">One symbol (e.g. @ # $ !)</li></ul>
+  <label class="chk"><input type="checkbox" id="sRisk" required>I understand that investments in the securities market are subject to market risks.</label>
+  <label class="chk"><input type="checkbox" id="sTerms" required>I agree to the terms of use and the 5% of 6-month profit fee plan.</label>
+  <p id="sErr" class="small dn" style="min-height:1.4em;margin:4px 0"></p>
+  <div class="row"><button class="btn" type="submit">Sign up</button><span class="small">Already have an account? <button type="button" id="toLogin" style="background:none;border:0;padding:0;font:inherit;color:var(--gink);font-weight:600;text-decoration:underline;cursor:pointer">Log in</button></span></div></form></dialog>
+<dialog id="loginD"><div class="dh"><div><h3 style="margin:0">Log in to your terminal</h3><p class="small" style="margin:4px 0 0;color:#c9d3e3">Prototype: any email and password opens a demo account.</p></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <form class="db" id="loginF"><button type="button" class="gbtn" data-google style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:#1f1f1f;font:600 15px Poppins,sans-serif;cursor:pointer"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button><div style="display:flex;align-items:center;gap:12px;margin:16px 0 4px;color:var(--mute);font-size:14px"><span style="flex:1;height:1px;background:var(--line)"></span>or log in with email<span style="flex:1;height:1px;background:var(--line)"></span></div><label for="lEmail">Email</label><input id="lEmail" type="email" required placeholder="you@example.com"><label for="lPw">Password</label><input id="lPw" type="password" required minlength="4"><div class="row" style="margin-top:18px"><button class="btn" type="submit">Log in</button><span class="small">New here? <button type="button" id="toSignup" style="background:none;border:0;padding:0;font:inherit;color:var(--gink);font-weight:600;text-decoration:underline;cursor:pointer">Create an account</button></span></div></form></dialog>
+<dialog id="bhD"><div class="dh"><div><h3 style="margin:0" id="bhT">Nifty Smallcap 250: breadth history</h3><p id="bhSub" class="small" style="margin:4px 0 0;color:#c9d3e3"><b style="color:#5fe0a0">Green zone</b> above 60% - Bullish, <b style="color:#f0b429">amber</b> for 40–60% - Sideways and <b style="color:#ff8a8a">red</b> below 40% - Bearish.</p></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+<div class="db"><div class="row" style="justify-content:space-between"><div class="row" style="gap:6px" id="bhRanges"><button class="btn sm ghost" data-r="126">6M</button><button class="btn sm ghost" data-r="252">1Y</button><button class="btn sm ghost" data-r="756">3Y</button><button class="btn sm ghost" data-r="1260">5Y</button><button class="btn sm" data-r="0">All</button></div><div class="row" style="gap:6px"><button class="btn sm ghost" id="bhOut" aria-label="Zoom out">−</button><button class="btn sm ghost" id="bhIn" aria-label="Zoom in">+</button></div></div>
+<p class="small" id="bhRead" style="margin:12px 0 4px;min-height:1.6em"></p><div class="fig" style="min-height:min(380px,55vh);touch-action:none;cursor:grab" id="bhBox"><svg id="bhSvg" role="img" aria-label="Breadth history chart"></svg></div><p class="note">Scroll or use + / − to zoom, drag to move left or right, point at the line to read a date.</p></div></dialog>
+<dialog id="secD"><div class="dh"><h3 style="margin:0" id="secT"></h3><div class="row" style="gap:8px"><button class="btn sm ghost" type="button" id="secPrev" style="color:#fff">‹ Prev</button><span class="small" id="secCnt" style="color:#c9d3e3"></span><button class="btn sm ghost" type="button" id="secNext" style="color:#fff">Next ›</button><button class="x" type="button" data-close aria-label="Close">×</button></div></div><div class="db" id="secBody"></div></dialog>
+<dialog id="spD"><div class="dh" id="spHead"><button class="btn sm ghost" type="button" id="spBack" style="color:#fff">← Back to list</button><span style="flex:1"></span><span class="cnt" id="spCnt"></span><button class="btn sm ghost" type="button" id="spPrev" style="color:#fff" aria-label="Previous stock">‹ Prev</button><button class="btn sm ghost" type="button" id="spNext" style="color:#fff" aria-label="Next stock">Next ›</button></div>
+<div class="db"><div id="spRow"></div><div class="tabs" id="spTabs" role="tablist"><button type="button" data-sp="chart">Chart</button><button type="button" data-sp="fund">Screener</button><button type="button" data-sp="marks">Marks</button><button type="button" data-sp="cat">Catalyst and target</button><button type="button" data-sp="pos">My position</button></div><div id="spBody"></div></div></dialog>
+<dialog id="ordD" style="max-width:min(460px,94vw)"></dialog>
+<dialog id="stockD"><div class="dh"><div id="sdHead"></div><button class="x" type="button" data-close aria-label="Close">×</button></div><div class="db" id="sdBody"></div></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=(n,d=0)=>n==null||isNaN(n)?'–':(n<0?'−':'')+'₹'+Math.abs(Number(n)).toLocaleString('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d});
+const big=n=>{const a=Math.abs(n);return (n<0?'−':'')+(a>=1e7?'₹'+(a/1e7).toFixed(2)+' Cr':a>=1e5?'₹'+(a/1e5).toFixed(2)+' L':inr(a))};
+const pc=(n,d=1)=>n==null||isNaN(n)?'–':(n>0?'+':'')+n.toFixed(d)+'%';
+const cls=n=>n>0?'up':n<0?'dn':'';
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const draws=[];const ro=new ResizeObserver(()=>draws.forEach(f=>f()));
+const fig=(svg,f)=>{const s=$(svg);const d=()=>{const W=s.clientWidth,H=s.clientHeight;if(W>0)s.innerHTML=f(W,H)};draws.push(d);ro.observe(s);d();return d};
+function ema(a,p){const k=2/(p+1),r=new Array(a.length);let e=null;for(let i=0;i<a.length;i++){const v=a[i];if(v!=null)e=e==null?v:v*k+e*(1-k);r[i]=e}return r}
+function line(pts,W,H,m,min,max,n){return pts.map((v,i)=>v==null?'':`${i&&pts[i-1]!=null?'L':'M'}${(m.l+i/(n-1)*(W-m.l-m.r)).toFixed(1)},${(m.t+(1-(v-min)/(max-min))*(H-m.t-m.b)).toFixed(1)}`).join('')}
+const state=p=>p>60?['Bullish','bull']:p>=40?['Sideways','side']:['Bearish','bear'];
+
+/* hero route */
+const stations=['Radar','What to buy','When to buy','How much','When to sell'];
+fig('#routeSvg',(W,H)=>{const n=stations.length,xs=stations.map((_,i)=>W*(0.07+i*0.2)),ys=stations.map((_,i)=>H*(0.86-i*0.15));
+ let d=`M0,${H*0.95} C${W*0.03},${H*.92} ${xs[0]-30},${ys[0]+20} ${xs[0]},${ys[0]}`;for(let i=1;i<n;i++){const cx=(xs[i-1]+xs[i])/2;d+=` C${cx},${ys[i-1]} ${cx},${ys[i]} ${xs[i]},${ys[i]}`}d+=` C${W*.97},${ys[n-1]-10} ${W},${H*.17} ${W},${H*.14}`;
+ const hills=`<path d="M0,${H} L0,${H*.78} Q${W*.25},${H*.6} ${W*.45},${H*.72} T${W},${H*.5} L${W},${H}Z" fill="#132b4f"/><path d="M0,${H} L0,${H*.9} Q${W*.3},${H*.8} ${W*.6},${H*.88} T${W},${H*.75} L${W},${H}Z" fill="#183660"/>`;
+ const lab=stations.map((s,i)=>{const up=W<560;return `<g><circle cx="${xs[i]}" cy="${ys[i]}" r="${up?11:15}" fill="#0b1f3a" stroke="#d4a537" stroke-width="4"/><text x="${xs[i]}" y="${ys[i]+5}" text-anchor="middle" fill="#d4a537" font-weight="800" font-size="${up?12:14}">${i+1}</text>${up?'':`<text x="${xs[i]}" y="${ys[i]-28}" text-anchor="middle" fill="#fff" font-weight="600" font-size="15" style="paint-order:stroke;stroke:#0b1f3a;stroke-width:5px">${s}</text>`}</g>`}).join('');
+ return `${hills}<path id="rp" d="${d}" fill="none" stroke="#d4a537" stroke-width="5" stroke-linecap="round" opacity=".95"/><path d="${d}" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="2 10" opacity=".6"/>${lab}<g transform="translate(${W-4},${H*.14}) scale(${H<220?.6:1})"><path d="M0,0 L0,-34 L-22,-26 L0,-18" fill="#d4a537" stroke="#d4a537" stroke-width="2"/></g><text x="${W-32}" y="${H*.14-12}" text-anchor="end" fill="#d4a537" font-weight="700" font-size="14">Wealth</text><circle class="token" r="7" fill="#fff"><animateMotion dur="9s" repeatCount="indefinite" rotate="auto"><mpath href="#rp"/></animateMotion></circle>`});
+
+/* compounding */
+function sip(){const P=+$('#sipAmt').value||0,Y=Math.min(40,+$('#sipYrs').value||1),r=(+$('#sipRet').value||0)/100;const pts=[];for(let y=0;y<=Y;y++){pts.push([P,P*(1+r)**y])}const [inv,fv]=pts.at(-1);$('#sipInv').textContent=big(inv);$('#sipFv').textContent=big(fv);sipPts=pts;sipDraw();const rr=(+$('#sipRet').value||0);$('#sipTab').innerHTML=`<thead><tr><th>Year</th><th class="n">Capital at start</th><th class="n">Return (${rr}%)</th><th class="n">Capital at end</th><th class="n">Total growth</th></tr></thead><tbody>${pts.slice(1).map((p,i)=>`<tr><td>${i+1}</td><td class="n">${inr(pts[i][1])}</td><td class="n up">+${inr(p[1]-pts[i][1])}</td><td class="n"><b>${inr(p[1])}</b></td><td class="n">${P?((p[1]/P-1)*100).toFixed(0)+'%':'–'}</td></tr>`).join('')}</tbody>`}
+let sipPts=[];const sipDraw=fig('#sipSvg',(W,H)=>{if(!sipPts.length)return'';const m={l:8,r:8,t:16,b:26},mx=sipPts.at(-1)[1]*1.05,n=sipPts.length;const L=k=>line(sipPts.map(p=>p[k]),W,H,m,0,mx,n);const base=`L${W-m.r},${H-m.b} L${m.l},${H-m.b}Z`;
+ return `<path d="${L(1)}${base}" fill="${css('--gold')}" opacity=".85"/><path d="${L(0)}${base}" fill="#0b1f3a" opacity=".9"/><text x="${m.l}" y="${H-6}" fill="${css('--mute')}">Year 0</text><text x="${W-m.r}" y="${H-6}" text-anchor="end" fill="${css('--mute')}">Year ${n-1}</text><text x="${m.l+8}" y="${H-m.b-10}" fill="#fff" font-weight="600">Invested</text><text x="${W-m.r-6}" y="${m.t+14}" text-anchor="end" fill="${css('--ink')}" font-weight="700">Gains</text>`});
+['#sipAmt','#sipYrs','#sipRet'].forEach(i=>$(i).addEventListener('input',sip));sip();
+
+/* position size + expectancy */
+function ps(){const C=+$('#psCap').value,R=+$('#psRisk').value/100,E=+$('#psEn').value,S=+$('#psSl').value,M=+$('#psMax').value/100;const o=$('#psOut');if(!(E>S&&S>0)){o.textContent='Stop loss must be below the entry price.';return}let q=Math.floor(C*R/(E-S));const cap=Math.floor(C*M/E);const capped=q>cap;q=Math.min(q,cap);o.innerHTML=`Buy <b class="gold">${q.toLocaleString('en-IN')} shares</b> = ${inr(q*E)} (${(q*E/C*100).toFixed(1)}% of capital). If the stop hits you lose ${inr(q*(E-S))}, stop is ${((E-S)/E*100).toFixed(1)}% away.${capped?' Quantity capped by the max position size.':''}`}
+['#psCap','#psRisk','#psEn','#psSl','#psMax'].forEach(i=>$(i).addEventListener('input',ps));ps();
+function ex(){const w=+$('#exW').value/100,r=+$('#exR').value;const e=w*r-(1-w);const R=10000,W=Math.round(w*10),Lw=10-W,gw=W*r*R,gl=Lw*R,net=gw-gl;$('#exOut').innerHTML=`Expectancy: <b class="${cls(e)}">${e>=0?'+':''}${e.toFixed(2)}R</b> per trade. ${e>0?`Over 50 trades risking ₹10,000 each, that is about ${inr(e*50*10000)}.`:'This system loses money over time.'}<p class="small" style="margin:14px 0 6px"><b>What this means:</b> R is the money you are ready to lose on one trade (entry minus stop loss). Here 1R = ₹10,000. Take 10 trades:</p><div class="scroll"><table><thead><tr><th>Result</th><th class="n">Trades</th><th class="n">Money</th></tr></thead><tbody><tr><td>Wins (${r}R = ${inr(r*R)} each)</td><td class="n">${W}</td><td class="n up">+${inr(gw)}</td></tr><tr><td>Losses (1R = ${inr(R)} each)</td><td class="n">${Lw}</td><td class="n dn">−${inr(gl)}</td></tr><tr><td><b>Net for 10 trades</b></td><td class="n">10</td><td class="n"><b class="${cls(net)}">${net<0?'':'+'}${inr(net)}</b></td></tr></tbody></table></div><p class="small" style="margin:8px 0 0">${inr(Math.abs(net))} ${net>=0?'profit':'loss'} ÷ 10 = ${inr(Math.abs(net)/10)} ${net>=0?'profit':'loss'} per trade on average${net>=0&&W<5?', even though you lose more trades than you win':''}. Cut losers small, let winners run.</p>`}
+['#exW','#exR'].forEach(i=>$(i).addEventListener('input',ex));ex();
+
+/* problems → solutions */
+const PS=[['Trading does not fit with a full-time job','Automates your scans, makes the watchlist, checks the daily update of every stock and removes it if the fundamentals fail.'],['Manual analysis of new stocks every day is tedious','Every alert stock is scored on the 11-mark system automatically.'],['Different mindset at entry and at exit','Entry, stop, target and trailing exit are fixed before the trade is placed.'],['No emotional control','Orders follow the rules; no fear selling, no hope holding.'],['No profit after so much work','Backtested rules, position sizing and a 15% drawdown pause protect capital.']];
+$('#probs').innerHTML=PS.map(([p,s])=>`<div class="pb"><div><b>${p}</b></div><div class="arr">→</div><div>${s}</div></div>`).join('');
+
+/* India gauges (sample) */
+const IND=[['Smallcap','Nifty Smallcap 250',46],['Midcap','Nifty Midcap 150',58],['Largecap','Nifty 50',64]];
+$('#gauges').innerHTML=IND.map((g,i)=>{const [t,c]=state(g[2]);return `<div class="panel gauge"><h3 style="margin-bottom:2px">${g[0]}</h3><p class="mute small" style="margin:0 auto">${g[1]}</p><div class="fig"><svg id="g${i}" role="img" aria-label="${g[1]} breadth ${g[2]}%"></svg></div><div class="k" id="gk${i}">${g[2]}%</div><span class="pill ${c}" id="gp${i}">${t}</span><div><button class="btn sm" type="button" data-bh="${i}" style="margin-top:14px">View history chart</button></div></div>`}).join('');
+IND.forEach((g,i)=>fig('#g'+i,(W,H)=>{const r=Math.min(W/2-10,H-14),cx=W/2,cy=H-6;const pt=p=>{const a=Math.PI*(1-p/100);return [cx+r*Math.cos(a),cy-r*Math.sin(a)]};const arc=(a,b,col)=>{const [x1,y1]=pt(a),[x2,y2]=pt(b);return `<path d="M${x1},${y1} A${r},${r} 0 0 1 ${x2},${y2}" stroke="${col}" stroke-width="16" fill="none"/>`};const [nx,ny]=pt(g[2]);
+ return arc(0,40,css('--dn'))+arc(40,60,css('--amb'))+arc(60,100,css('--up'))+`<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="${css('--ink')}" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="7" fill="${css('--ink')}"/>`}));
+
+/* smallcap 250 breadth history modal (sample, shaped on Smallcap 100) */
+let BH=null,BHS=[],cur=0,va=0,vb=0,hov=null;const CT=[75,75,80],ZT=t=>`<b style="color:#ffad5c">Orange zone</b> above ${t}% - Cautious, <b style="color:#5fe0a0">green</b> for 60–${t}% - Bullish, <b style="color:#f0b429">amber</b> for 40–60% - Sideways and <b style="color:#ff8a8a">red</b> below 40% - Bearish.`;const bst=v=>v>CT[cur]?['Cautious','caut']:state(v);
+function buildBH(){const f=D.idxfull,c=f.map(x=>x[1]),e=ema(c,200);let b=c.map((v,i)=>Math.max(3,Math.min(97,50+(v/e[i]-1)*150)));b=ema(b,8);const k=200,cl=x=>Math.round(Math.max(3,Math.min(97,x))*10)/10;
+ let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647-.5;const n1=ema(b.map(()=>rnd()*40),25),n2=ema(b.map(()=>rnd()*40),30);
+ const mid=b.map((v,i)=>50+(b[Math.max(0,i-5)]-50)*.85+n1[i]),lar=b.map((v,i)=>62+(b[Math.max(0,i-8)]-50)*.6+n2[i]);
+ const d=f.slice(k).map(x=>x[0]);BHS=[b,mid,lar].map(s=>({d,v:s.slice(k).map(cl)}));
+ BHS.forEach((s,i)=>{IND[i][2]=Math.round(s.v.at(-1));const [t,c]=state(IND[i][2]);$('#gk'+i).textContent=IND[i][2]+'%';const p=$('#gp'+i);p.textContent=t;p.className='pill '+c});BH=BHS[0];va=0;vb=BH.v.length-1;draws.forEach(f=>f())}
+const bhM={l:44,r:16,t:12,b:28};
+const bhDraw=fig('#bhSvg',(W,H)=>{if(!BH)return'';const m=bhM,n=vb-va,X=i=>m.l+(i-va)/n*(W-m.l-m.r),Y=p=>m.t+(1-p/100)*(H-m.t-m.b);
+ const band=(a,b,c)=>`<rect x="${m.l}" y="${Y(b)}" width="${W-m.l-m.r}" height="${Y(a)-Y(b)}" fill="${css(c)}" opacity=".09"/>`;
+ const ticks=[0,40,60,CT[cur],100].map(p=>`<text x="${m.l-8}" y="${Y(p)+4}" text-anchor="end" fill="${css('--mute')}">${p}%</text>`).join('');
+ const yr=n>500,lab=[];for(let i=Math.max(1,va);i<=vb;i++){const a=BH.d[i-1],b=BH.d[i];if(yr?a.slice(0,4)!=b.slice(0,4):a.slice(5,7)!=b.slice(5,7))lab.push(i)}const step=Math.ceil(lab.length/(W<560?4:9));
+ const xl=lab.filter((_,k)=>k%step==0).map(i=>`<line x1="${X(i)}" x2="${X(i)}" y1="${m.t}" y2="${H-m.b}" stroke="${css('--line')}"/><text x="${X(i)}" y="${H-8}" text-anchor="middle" fill="${css('--mute')}">${yr?BH.d[i].slice(0,4):new Date(BH.d[i]+'T00:00:00').toLocaleString('en-IN',{month:'short',year:'2-digit'})}</text>`).join('');
+ let path='';for(let i=va;i<=vb;i++)path+=`${i>va?'L':'M'}${X(i).toFixed(1)},${Y(BH.v[i]).toFixed(1)}`;
+ const hv=hov!=null&&hov>=va&&hov<=vb?`<line x1="${X(hov)}" x2="${X(hov)}" y1="${m.t}" y2="${H-m.b}" stroke="${css('--ink')}" stroke-dasharray="3 3"/><circle cx="${X(hov)}" cy="${Y(BH.v[hov])}" r="5" fill="${css('--gold')}" stroke="${css('--ink')}" stroke-width="1.5"/>`:'';
+ return band(60,CT[cur],'--up')+`<rect x="${m.l}" y="${Y(100)}" width="${W-m.l-m.r}" height="${Y(CT[cur])-Y(100)}" fill="#f28c28" opacity=".16"/><line x1="${m.l}" x2="${W-m.r}" y1="${Y(CT[cur])}" y2="${Y(CT[cur])}" stroke="#e07a10" stroke-dasharray="4 4"/>`+band(0,40,'--dn')+band(40,60,'--amb')+xl+`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(60)}" y2="${Y(60)}" stroke="${css('--up')}" stroke-dasharray="4 4"/><line x1="${m.l}" x2="${W-m.r}" y1="${Y(40)}" y2="${Y(40)}" stroke="${css('--dn')}" stroke-dasharray="4 4"/>${ticks}<path d="${path}" fill="none" stroke="${css('--ink')}" stroke-width="${n>800?1.6:2.4}"/>${vb==BH.v.length-1?`<circle cx="${X(vb)}" cy="${Y(BH.v[vb])}" r="5" fill="${css('--gold')}"/>`:''}${hv}`});
+function bhRead(i){if(!BH)return;const v=BH.v[i],[t,c]=bst(v);$('#bhRead').innerHTML=`<b>${esc(new Date(BH.d[i]+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}))}</b>: ${v.toFixed(0)}% <span class="pill ${c}">${t}</span>`}
+function bhSet(a,b){const L=BH.v.length-1,minW=40;let w=Math.max(minW,Math.min(L,b-a));if(a<0){a=0}if(a+w>L){a=L-w}va=Math.round(a);vb=Math.round(a+w);bhDraw()}
+function bhZoom(f,at){const n=vb-va,c=at??(va+vb)/2,w=n*f;bhSet(c-(c-va)*f,c-(c-va)*f+w)}
+$('#gauges').addEventListener('click',e=>{const b=e.target.closest('[data-bh]');if(!b||!BHS.length)return;const i=+b.dataset.bh;cur=i;$('#bhSub').innerHTML=ZT(CT[i]);BH=BHS[i];va=0;vb=BH.v.length-1;hov=null;$('#bhT').textContent=IND[i][1]+': breadth history';$$('#bhRanges button').forEach(x=>x.className='btn sm'+(x.dataset.r=='0'?'':' ghost'));$('#bhD').showModal();requestAnimationFrame(()=>{bhDraw();bhRead(vb)})});
+$('#bhRanges').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!BH)return;const r=+b.dataset.r,L=BH.v.length-1;$$('#bhRanges button').forEach(x=>x.className='btn sm'+(x==b?'':' ghost'));bhSet(r?L-r:0,L);bhRead(L)});
+$('#bhIn').addEventListener('click',()=>bhZoom(.6,vb));$('#bhOut').addEventListener('click',()=>bhZoom(1/.6,vb));
+const bhBox=$('#bhBox');const idxAt=x=>{const W=bhBox.clientWidth;return Math.max(va,Math.min(vb,Math.round(va+(x-bhM.l)/(W-bhM.l-bhM.r)*(vb-va))))};
+bhBox.addEventListener('wheel',e=>{if(!BH)return;e.preventDefault();const r=bhBox.getBoundingClientRect();bhZoom(e.deltaY<0?.8:1.25,idxAt(e.clientX-r.left))},{passive:false});
+let drag=null;bhBox.addEventListener('pointerdown',e=>{drag={x:e.clientX,a:va,b:vb};bhBox.setPointerCapture(e.pointerId);bhBox.style.cursor='grabbing'});
+bhBox.addEventListener('pointermove',e=>{if(!BH)return;const r=bhBox.getBoundingClientRect();if(drag){const per=(drag.b-drag.a)/(r.width-bhM.l-bhM.r),sh=(drag.x-e.clientX)*per;bhSet(drag.a+sh,drag.b+sh)}hov=idxAt(e.clientX-r.left);bhRead(hov);bhDraw()});
+const endDrag=()=>{drag=null;bhBox.style.cursor='grab'};bhBox.addEventListener('pointerup',endDrag);bhBox.addEventListener('pointercancel',endDrag);bhBox.addEventListener('pointerleave',()=>{hov=null;if(BH){bhDraw();bhRead(vb)}});
+/* global (sample) */
+const G=[['S&P 500 breadth','% of stocks above 200-DMA','58%','>60 Positive, 40–60 Neutral, <40 Negative','n'],['Nasdaq-100 trend','Index vs its 200-DMA','+6.2% above','Above = Positive','b'],['US Dollar Index','50-DMA direction','Falling','Falling dollar helps FII flows into India','b'],['US 10-year yield','Change over 3 months','−0.25 pts','Falling yields support equities','b'],['Brent crude','Price vs 200-DMA','−4% below','Below helps India, an oil importer','b'],['VIX fear gauge','Level','17.4','<15 calm, 15–25 normal, >25 fear','n'],['MSCI Emerging Markets','Index vs its 200-DMA','+3% above','Above = money flowing to EM','b'],['FII flows to India','Net, last 20 sessions','−₹8,400 Cr','Positive supports Indian stocks','r']];
+const gs={b:['Positive','bull'],n:['Neutral','side'],r:['Negative','bear']};const sc=G.reduce((a,g)=>a+(g[4]=='b'?1:g[4]=='r'?-1:0),0);
+$('#glob').innerHTML=`<thead><tr><th>Signal</th><th>Measure</th><th class="n">Reading</th><th>Rule</th><th>Status</th></tr></thead><tbody>${G.map(g=>`<tr><td><b>${g[0]}</b></td><td>${g[1]}</td><td class="n">${g[2]}</td><td class="mute">${g[3]}</td><td><span class="pill ${gs[g[4]][1]}">${gs[g[4]][0]}</span></td></tr>`).join('')}<tr><td><b>Overall global mood</b></td><td>Positive minus Negative signals</td><td class="n">${sc>0?'+':''}${sc} of 8</td><td class="mute">≥ +3 Positive, ≤ −3 Negative</td><td><span class="pill ${sc>=3?'bull':sc<=-3?'bear':'side'}">${sc>=3?'Positive':sc<=-3?'Negative':'Neutral'}</span></td></tr></tbody>`;
+
+/* login */
+let D=null,member=false;
+const setMember=v=>{member=v;try{v?sessionStorage.setItem('dy_member','1'):sessionStorage.removeItem('dy_member')}catch(e){}$$('.member').forEach(e=>e.classList.toggle('hide',!v));$$('.pub,.pubsec').forEach(e=>e.classList.toggle('hide',v));document.body.classList.toggle('mem',v);$('#loginBtn').classList.toggle('hide',v);$('#signupBtn').classList.toggle('hide',v);$('#portfolio').classList.toggle('hide',!v);$('#term').classList.toggle('hide',!v);if(v){terminal();memRoute()}else $('#top').classList.remove('hide')};
+function navHL(k){$$('nav .member[href]').forEach(a=>a.style.color=a.getAttribute('href')==k?'var(--gold)':'')}
+function memRoute(){if(!member)return;const home=location.hash=='#home'||location.hash=='#top';$('#top').classList.toggle('hide',!home);$('#portfolio').classList.toggle('hide',home);$('#term').classList.toggle('hide',home);navHL(home?'#home':$('[data-p="pf"]').classList.contains('hide')?'#portfolio':'#profile');requestAnimationFrame(()=>{draws.forEach(f=>f());scrollTo(0,0)})}
+const openLogin=()=>{if(member){location.hash='#portfolio';memRoute()}else $('#loginD').showModal()};
+['#loginBtn','#heroLogin'].forEach(i=>$(i).addEventListener('click',openLogin));
+const openSignup=()=>member?location.hash='#portfolio':$('#signupD').showModal();['#signupBtn','#priceLogin'].forEach(i=>$(i).addEventListener('click',openSignup));
+$$('[data-google]').forEach(b=>b.addEventListener('click',()=>{b.closest('dialog').close();setMember(true);$('#asof').textContent='Google sign-in will connect on the live site; this opened a demo account. '+$('#asof').textContent.replace(/^.*?(Data as of)/,'$1');location.hash='#portfolio';memRoute()}));
+$('#toSignup').addEventListener('click',()=>{$('#loginD').close();$('#signupD').showModal()});$('#toLogin').addEventListener('click',()=>{$('#signupD').close();$('#loginD').showModal()});
+const pwOk=p=>({len:p.length>=8,cap:/[A-Z]/.test(p),dig:/[0-9]/.test(p),sym:/[^A-Za-z0-9\s]/.test(p)});
+const pwShow=()=>{const r=pwOk($('#sPw').value);$$('#sRules li').forEach(li=>{const ok=r[li.dataset.k];li.textContent=(ok?'✓ ':'✗ ')+li.textContent.replace(/^[✓✗] /,'');li.style.color=ok?'var(--up)':'var(--mute)';li.style.fontWeight=ok?'600':'400'})};
+$('#sPw').addEventListener('input',pwShow);pwShow();
+$('#signupF').addEventListener('submit',e=>{e.preventDefault();const er=$('#sErr');const r=pwOk($('#sPw').value);if(!(r.len&&r.cap&&r.dig&&r.sym)){er.textContent='Password needs at least 8 characters, one capital letter, one digit and one symbol.';$('#sPw').focus();return}if($('#sPw').value!==$('#sPw2').value){er.textContent='The two passwords do not match.';$('#sPw2').focus();return}er.textContent='';pfSet({name:$('#sName').value.trim(),email:$('#sEmail').value.trim(),mobile:$('#sMob').value.trim(),since:D?D.asof:''},true);const nm=$('#sName').value.trim().split(' ')[0];$('#sPw').value='';$('#sPw2').value='';$('#signupD').close();setMember(true);$('#asof').textContent=`Welcome, ${nm}! Your demo terminal is ready. `+$('#asof').textContent;location.hash='#portfolio';memRoute()});
+$('#logoutBtn').addEventListener('click',()=>{setMember(false);location.hash='#top';scrollTo(0,0)});
+$('#loginF').addEventListener('submit',e=>{e.preventDefault();if(!PF.email)pfSet({email:$('#lEmail').value.trim()});$('#lPw').value='';$('#loginD').close();setMember(true);location.hash='#portfolio';memRoute()});
+$$('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
+
+/* data-driven parts */
+let P=[];
+const rows=(cols,data)=>`<thead><tr>${cols.map(c=>`<th class="${c[2]||''}">${c[0]}</th>`).join('')}</tr></thead><tbody>${data.map(r=>`<tr>${cols.map(c=>`<td class="${c[2]||''}">${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+let termDone=false;
+function terminal(){if(!D||termDone)return;termDone=true;$('#asof').textContent=`Data as of ${D.asof} · ${D.stocks.length} stocks tracked`;
+ const O=D.open.map(t=>({...t,u:(t.ltp-t.entry)*t.remaining,up:(t.ltp/t.entry-1)*100})),C=D.closed;const inv=O.reduce((a,t)=>a+t.entry*t.remaining,0),un=O.reduce((a,t)=>a+t.u,0),re=C.reduce((a,t)=>a+(t.pnl||0),0),w=C.filter(t=>t.pnl>0).length;
+ $('#ovK').innerHTML=[['Open positions',O.length],['Invested',big(inv)],['Unrealised P&L',`<span class="${cls(un)}">${big(un)}</span>`],['Realised P&L',`<span class="${cls(re)}">${big(re)}</span>`],['Closed trades',`${C.length} (${w} wins)`]].map(k=>`<div><span>${k[0]}</span><b>${k[1]}</b></div>`).join('');
+ const nm=t=>`<button class="sc" style="padding:0;border:0;background:none;text-decoration:underline;width:auto" data-s="${esc(t.symbol)}">${esc(t.name)}</button>`;
+ $('#ovOpen').innerHTML=rows([['Stock',nm],['Strategy',t=>esc(t.strategy_name)],['Entry',t=>`${inr(t.entry,2)}<br><span class="mute small">${esc(t.entry_date)}</span>`,'n'],['LTP',t=>inr(t.ltp,2),'n'],['Stop',t=>inr(t.stop,2),'n'],['Qty',t=>t.remaining,'n'],['P&L',t=>`<span class="${cls(t.u)}">${inr(t.u)}<br>${pc(t.up)}</span>`,'n']],O.sort((a,b)=>b.up-a.up));
+ $('#ovClosed').innerHTML=rows([['Stock',nm],['Strategy',t=>esc(t.strategy_name)],['Entry',t=>`${inr(t.entry,2)}<br><span class="mute small">${esc(t.entry_date)}</span>`,'n'],['Exit reason',t=>esc((t.exits||[]).map(x=>x.reason||x[3]||'').filter(Boolean).at(-1)||'Exit')],['P&L',t=>`<span class="${cls(t.pnl)}">${inr(t.pnl)}</span>`,'n']],C);
+ wl();presets();drawSectors();fee();savedList()}
+
+/* watchlists + stock card */
+/* ===== SP & DT watchlists: stock cards and stock panel, ported from technofunda-watchlist ===== */
+const num=v=>{const x=parseFloat(v);return isFinite(x)?x:null},fmtINR=v=>v==null||!isFinite(v)?'—':'₹'+Number(v).toLocaleString('en-IN',{maximumFractionDigits:2}),fmtN=(v,d=2)=>v==null||!isFinite(v)?'—':Number(v).toLocaleString('en-IN',{maximumFractionDigits:d});
+const W=()=>D.wl||{SP:[],DT:[]},FULL=()=>(D.cfg||{}).full||11,PASS=()=>(D.cfg||{}).pass||5,CATS=()=>D.cat||{},ANNS=()=>D.ann||{};
+const safeUrl=u=>/^https?:\/\//i.test(String(u||''))?String(u):'#';
+const findRow=sym=>{for(const k of ['SP','DT']){const r=W()[k].find(x=>x.symbol===sym);if(r)return [r,k]}return [null,null]};
+const tvUrl=r=>'https://www.tradingview.com/chart/?symbol='+encodeURIComponent(r.nse?'NSE:'+r.nse:/^\d+$/.test(r.symbol)?'BSE:'+r.symbol:'NSE:'+r.symbol);
+const scUrl=r=>'https://www.screener.in/company/'+encodeURIComponent(r.nse||r.symbol)+'/'+(r.consolidated!=='no'?'consolidated/':'');
+function marksOf(r){const m=String(r.fund_result||'').match(/^([\d.]+)\s*\/\s*([\d.]+)/);return m?+m[1]:null}
+function codesHTML(r){const nse=r.nse||(/^\d+$/.test(r.symbol)?'':r.symbol),bse=r.bse||(/^\d+$/.test(r.symbol)?r.symbol:'');return `<span class="codes">${nse?`<span class="xc"><em>NSE</em>${esc(nse)}</span>`:''}${bse?`<span class="xc"><em>BSE</em>${esc(bse)}</span>`:''}</span>`}
+function emaGap(r){const c=num(r.last_close),e=num(r.ema200);return c&&e?(c-e)/e*100:null}
+const newAnn=(sym,k)=>(ANNS()[sym]||[]).filter(x=>!(k&&k.date)||x.d>k.date);
+const hl=t=>esc(t).replace(/==(.+?)==/g,'<mark class="g">$1</mark>');
+const pctTxt=v=>v==null?'—':(v>=0?'+':'−')+Math.abs(v).toFixed(Math.abs(v)>=100?0:1)+'%';
+function qStats(f){const q=f&&f.quarters;if(!q||!q.t||q.t.length<2)return null;const half=+f.result_period_months===6,back=half?2:4,n=q.t.length;
+ const g=(a,b)=>a==null||b==null||b<=0?null:(a-b)/b*100;
+ const one=i=>{const j=i-back;if(i<0)return null;const ok=j>=0;return {t:q.t[i],vs:ok?q.t[j]:'',sales:ok?g(q.sales[i],q.sales[j]):null,profit:ok?g(q.profit[i],q.profit[j]):null,lossToProfit:ok&&q.profit[j]!=null&&q.profit[j]<=0&&q.profit[i]>0,eps:q.eps[i],epsg:ok?g(q.eps[i],q.eps[j]):null,opm:q.opm[i],opmch:ok&&q.opm[i]!=null&&q.opm[j]!=null?q.opm[i]-q.opm[j]:null}};
+ return {half,last:one(n-1),prev:one(n-2),eps2:q.eps.slice(-2)}}
+const PT_RULES={a:'(latest EPS × 4 + previous EPS × 2)',b:'(latest EPS × 4 + previous EPS × 1)',c:'(latest EPS × 4)'};
+function priceTarget(r,f){const st=qStats(f);if(!st)return null;let [P,L]=st.eps2;if(L==null||P==null)return {why:'needs 2 results with EPS'};if(st.half){L/=2;P/=2}
+ const c=num(r.last_close),pe0=num(f.pe),px0=num(f.price),g=num(f.profit_growth_ttm);if(!pe0||pe0<=0)return {L,P,why:'no P/E (the company has losses)'};
+ const pe=c&&px0?pe0*c/px0:pe0;if(g==null)return {L,P,pe,why:'TTM profit growth not known'};const peg=g>0?pe0/g:null,q=num(f.profit_growth_qtr_yoy),qOk=q!=null&&q>35;
+ if(g<20&&!qOk)return {L,P,pe,peg,g,q,avoid:true,slow:true};if(peg==null)return {L,P,pe,peg,g,q,avoid:true,noPeg:true};if(peg>3)return {L,P,pe,peg,g,q,avoid:true};
+ const band=peg<=0.5?'a':peg<=1?'b':'c',eps=band==='a'?L*4+P*2:band==='b'?L*4+P:L*4;if(eps<=0)return {L,P,pe,peg,g,band,why:'latest EPS is not positive'};
+ const price=pe*eps;return {L,P,pe,peg,g,q,qSaved:g<20,band,eps,price,up:c?(price-c)/c*100:null}}
+function tgtChip(r){const f=(D.fund||{})[r.symbol],pt=f&&priceTarget(r,f);if(!pt)return'';
+ if(pt.avoid)return `<span class="tgt down" title="${pt.slow?'TTM profit growth below 20% and latest quarter not above 35%':pt.noPeg?'TTM profit is not growing: no PEG':'TTM PEG above 3'}">Target <b>Don't invest</b></span>`;
+ if(!pt.price)return'';const up=pt.up;return `<span class="tgt ${up==null?'':up>=0?'up':'down'}" title="Price Target Expected: current P/E × ${PT_RULES[pt.band]} · TTM PEG ${pt.peg.toFixed(2)}">Target <b>${fmtINR(Math.round(pt.price))}</b>${up==null?'':` (${pctTxt(up)})`}</span>`}
+function catBox(r){const k=CATS()[r.symbol],f=(D.fund||{})[r.symbol],st=qStats(f);if(!(k&&k.text)&&!(st&&st.last))return `<div class="wcat none">Catalyst and results not available yet</div>`;
+ const L=st&&st.last,body=k&&k.text?hl(k.text):`Latest ${st.half?'half-year':'quarter'} (${esc(L.t)}): sales ${pctTxt(L.sales)} · profit ${L.lossToProfit?'loss → profit':pctTxt(L.profit)} · EPS ₹${esc(L.eps??'—')}`,nn=newAnn(r.symbol,k).length;
+ return `<button class="wcat" data-open="${esc(r.symbol)}" data-tab="cat" aria-label="Catalyst, results and price target of ${esc(r.name||r.symbol)}"><span class="ct">${k&&k.text?'Catalyst':'Results'} · tap for details${nn?` <b class="nb">${nn} new</b>`:''}</span><span class="cx">${body}</span></button>`}
+function lastFY(f){const q=f&&f.quarters;if(!q||!q.t)return null;const half=+f.result_period_months===6;
+ for(let i=q.t.length-1;i>=0;i--){const m=/^Mar (\d{4})$/.exec(q.t[i]||'');if(!m)continue;const y=+m[1],need=half?[`Sep ${y-1}`,`Mar ${y}`]:[`Jun ${y-1}`,`Sep ${y-1}`,`Dec ${y-1}`,`Mar ${y}`];
+  const idx=need.map(t=>q.t.indexOf(t));if(idx.some(j=>j<0))return null;const sum=a=>idx.reduce((s,j)=>s==null||a[j]==null?null:s+a[j],0);const sales=sum(q.sales),profit=sum(q.profit);
+  const ebitda=idx.reduce((s,j)=>s==null||q.sales[j]==null||q.opm[j]==null?null:s+q.sales[j]*q.opm[j]/100,0),opm=sales>0&&ebitda!=null?ebitda/sales*100:num(f.opm_last_year);
+  return {fy:'FY'+String(y).slice(2),y,sales,profit,ebitda,opm,npm:sales>0&&profit!=null?profit/sales*100:null}}return null}
+const rng=(a,fmt)=>!a||!a.length?'':a.length>1&&a[1]!=null&&a[1]!==a[0]?fmt(a[0])+'–'+fmt(a[1]):fmt(a[0]);
+const crTxt=v=>'₹'+Math.round(v).toLocaleString('en-IN')+' cr';
+const pRng=a=>{const f=v=>Math.abs(v).toFixed(Math.abs(v)>=10||v%1===0?0:1),s=v=>v>=0?'+':'−';return a.length>1&&a[1]!=null&&a[1]!==a[0]?(s(a[0])===s(a[1])?s(a[0])+f(a[0])+'–'+f(a[1]):pctTxt(a[0])+' to '+pctTxt(a[1]).slice(0,-1))+'%':s(a[0])+f(a[0])+'%'};
+function guideHTML(G,f,OB){const ly=lastFY(f);if(!G&&OB)G={};if(!G)return `<div class="gd"><h5>Guidance</h5><div class="mut">Not added yet.</div></div>`;
+ const yrs=g=>{const m=/FY(\d{2})/.exec(g.fy||'');return ly&&m?(2000+ +m[1])-ly.y:null},span=g=>{const n=yrs(g);return n&&n>1?` (over ${n} years)`:''};
+ const amount=(g,base)=>{if(!g)return `<span class="mut">Not given by management</span>${base!=null?` <span class="mut">· ${ly.fy} ${crTxt(base)}</span>`:''}`;let main='',vs='';
+  if(g.cr){main=`<b>${rng(g.cr,v=>'₹'+Math.round(v).toLocaleString('en-IN'))} cr</b>`;if(base!=null&&base>0)vs=` = <b class="${g.cr[0]>=base?'up':'down'}">${pRng(g.cr.map(v=>(v-base)/base*100))}</b>${span(g)} vs ${ly.fy} ${crTxt(base)}`}
+  else if(g.pct){main=`<b class="up">${pRng(g.pct)}</b> growth`;if(base!=null&&base>0)vs=` → about ${rng(g.pct.map(p=>base*(1+p/100)),v=>'₹'+Math.round(v).toLocaleString('en-IN'))} cr vs ${ly.fy} ${crTxt(base)}`}
+  return `${main}${vs}${g.text?` <span class="mut">· ${esc(g.text)}</span>`:''}`};
+ const R=G.rev,P=G.profit,M=G.margin,mid=a=>a&&a.length?(a.length>1&&a[1]!=null?(a[0]+a[1])/2:a[0]):null;
+ const dir=(g,base)=>{if(!g)return'';const v=g.cr?(base!=null&&base>0?mid(g.cr)-base:null):g.pct?mid(g.pct):null;return v==null||Math.abs(v)<1e-9?'':v>0?' inc':' dec'};
+ const pk=(P&&P.kind)||'PAT',mk=(M&&M.kind)||'EBITDA',pBase=!ly?null:pk==='EBITDA'?ly.ebitda:ly.profit,mBase=!ly?null:mk==='PAT'?ly.npm:ly.opm;
+ const marginLine=!M?`<span class="mut">Not given by management</span>${mBase!=null?` <span class="mut">· ${ly.fy} ${mBase.toFixed(1)}%</span>`:''}`:`${M.pct?`<b>${rng(M.pct,v=>v.toFixed(v%1?1:0)+'%')}</b>`:''}${M.text?` <span class="mut">${M.pct?'· ':''}${esc(M.text)}</span>`:''}`+(mBase!=null?` vs ${ly.fy} <b>${mBase.toFixed(1)}%</b>${M.pct?` (${M.pct[0]>=mBase?'+':'−'}${Math.abs(M.pct[0]-mBase).toFixed(1)} pts)`:''}`:'');
+ const fy=g=>g&&g.fy?` <small>${esc(g.fy)}</small>`:'';
+ let ob=`<div class="gl"><span class="gk">Order book</span><span class="mut">Not disclosed${ly&&ly.sales?` · ${ly.fy} revenue ${crTxt(ly.sales)}`:''}</span></div>`;
+ if(OB&&OB.cr){const v=mid(OB.cr),pcv=ly&&ly.sales>0?v/ly.sales*100:null;ob=`<div class="gl${pcv!=null&&pcv>=100?' inc':''}"><span class="gk">Order book${OB.asof?` <small>${esc(OB.asof)}</small>`:''}</span><span><b>${rng(OB.cr,v=>'₹'+Math.round(v).toLocaleString('en-IN'))} cr</b>${pcv!=null?` = <b>${Math.round(pcv)}%</b> of ${ly.fy} revenue ${crTxt(ly.sales)} (${(pcv/100).toFixed(1)}× a year of sales)`:''}${OB.text?` <span class="mut">· ${esc(OB.text)}</span>`:''}</span></div>`}
+ let warn='';if(R){let yr=null;if(R.pct)yr=mid(R.pct);else if(R.cr&&ly&&ly.sales>0){const n=yrs(R);if(n>=1)yr=(Math.pow(mid(R.cr)/ly.sales,1/n)-1)*100}if(yr!=null&&yr<20)warn=`<div class="gwarn">Revenue guidance ${pctTxt(yr)} a year is below 20%: removed from SP / DT at the monthly review.</div>`}
+ return `<div class="gd"><h5>Guidance and order book${ly?` <small>last year = ${ly.fy}, from Screener results</small>`:''}</h5>
+  <div class="gl${dir(R,ly&&ly.sales)}"><span class="gk">Revenue${fy(R)}</span><span>${amount(R,ly&&ly.sales)}</span></div>
+  <div class="gl${dir(P,pBase)}"><span class="gk">${esc(pk==='EBITDA'?'EBITDA':'Profit')}${fy(P)}</span><span>${amount(P,pBase)}</span></div>
+  <div class="gl${M&&M.pct&&mBase!=null?(mid(M.pct)>mBase+.05?' inc':mid(M.pct)<mBase-.05?' dec':''):''}"><span class="gk">${esc(mk)} margin${fy(M)}</span><span>${marginLine}</span></div>${ob}${G.note?`<div class="how">${hl(G.note)}</div>`:''}${warn}</div>`}
+function qBlock(title,x,better){if(!x)return'';const cmp=(a,b)=>better&&a!=null&&b!=null&&a>b&&a>0,P=better||{};
+ const item=(label,txt,good,bad)=>`<span class="${good?'g':bad?'r':''}">${label} <b>${txt}</b></span>`;
+ return `<div class="cs"><h4>${title}<small>${esc(x.t)}${x.vs?' vs '+esc(x.vs):''}</small></h4><div class="nv">${item('Sales growth',pctTxt(x.sales),cmp(x.sales,P.sales),x.sales!=null&&x.sales<0)}${item('Profit growth',x.lossToProfit?'loss → profit':pctTxt(x.profit),x.lossToProfit||cmp(x.profit,P.profit),x.profit!=null&&x.profit<0)}${item('EPS growth',pctTxt(x.epsg),cmp(x.epsg,P.epsg),x.epsg!=null&&x.epsg<0)}${item('EPS',x.eps==null?'—':'₹'+x.eps,better&&x.eps!=null&&P.eps!=null&&x.eps>P.eps&&x.eps>0,x.eps!=null&&x.eps<0)}${item('OPM',x.opm==null?'—':x.opm.toFixed(1)+'%'+(x.opmch==null?'':` (${x.opmch>=0?'+':'−'}${Math.abs(x.opmch).toFixed(1)} pts)`),x.opmch!=null&&x.opmch>0&&(!better||P.opmch==null||x.opmch>P.opmch),x.opmch!=null&&x.opmch<0)}</div></div>`}
+function annHTML(sym,k){const a=ANNS()[sym]||[];if(!a.length)return'';const nw=new Set(newAnn(sym,k));
+ return `<div class="cs"><h4>Business announcements<small>last 30 days, from ${esc([...new Set(a.map(x=>x.ex))].join(' / '))}</small></h4><ul class="ann">${a.map(x=>`<li class="${nw.has(x)?'nw':''}"><span class="ad">${esc(x.d)}</span> <span class="ak">${esc(x.k)}</span> <a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.t)}</a>${nw.has(x)?' <b class="nb">new</b>':''}</li>`).join('')}</ul></div>`}
+function catHTML(r){const sym=r.symbol,k=CATS()[sym]||{},f=(D.fund||{})[sym],st=qStats(f),pt=f&&priceTarget(r,f),word=st&&st.half?'Half-year':'Quarter',f2=v=>v==null?'—':v.toFixed(2),pegTxt=!pt?'':pt.peg==null?'not usable':pt.peg.toFixed(2);
+ const src=(k.sources||[]).map(([t,u])=>`<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener">${esc(t)}</a>`).join(' · ');
+ const tgt=!pt?'':`<div class="cs"><h4>Price Target Expected</h4>${pt.avoid?`<div class="ptv down">Don't invest</div><div class="how">${pt.slow?`TTM profit growth ${pctTxt(pt.g)} is below 20%, and the latest quarter's profit growth ${pctTxt(pt.q)} is not above 35%.`:pt.noPeg?`TTM profit growth ${pctTxt(pt.g)}: profit is not growing, so there is no PEG.`:`TTM PEG ${pegTxt} is above 3 (TTM profit growth ${pctTxt(pt.g)}).`}</div>`
+  :pt.price?`<div class="ptv">${fmtINR(Math.round(pt.price))} ${pt.up==null?'':`<small class="${pt.up>=0?'up':'dn'}" style="font-size:13px">${pctTxt(pt.up)} vs ${fmtINR(num(r.last_close))}</small>`}</div><div class="how">= current P/E ${f2(pt.pe)} × ${PT_RULES[pt.band]} = ${f2(pt.pe)} × ₹${f2(pt.eps)}<br>Latest EPS ₹${f2(pt.L)} (${esc(st.last.t)}), previous EPS ₹${f2(pt.P)} (${esc(st.prev?st.prev.t:'')})${st.half?' (half-year EPS ÷ 2)':''} · TTM profit growth ${pctTxt(pt.g)}${pt.qSaved?` (below 20%, but latest quarter +${pt.q.toFixed(0)}% is above 35%)`:''} · TTM PEG ${pegTxt}</div>`
+  :`<div class="mut">Not available: ${esc(pt.why)}</div>`}<div class="how">Rule: PEG ≤ 0.5 → P/E × (latest EPS × 4 + previous × 2) · 0.5–1 → P/E × (latest × 4 + previous × 1) · 1–3 → P/E × (latest × 4) · above 3 → Don't invest. TTM profit growth below 20% → Don't invest, unless the latest quarter's profit growth is above 35%.</div></div>`;
+ return `<div class="cs"><h4>Catalyst</h4>${k.text?`<p>${hl(k.text)}</p>`:'<div class="mut">Not written yet.</div>'}${k.text?guideHTML(k.guide,f,k.ob):''}</div>${annHTML(sym,k)}${st?qBlock(`Latest ${word} Numbers`,st.last,st.prev)+qBlock(`Previous ${word} Numbers`,st.prev,null):''}${tgt}
+ <p class="note">Green = important point, or better than the ${word.toLowerCase()} before. Numbers: Screener ${esc((f&&f.basis)||'')} results${f&&f.as_of?' as read on '+esc(f.as_of):''}. ${k.text?`Catalyst written ${esc(k.date||'')}${src?' · Sources: '+src:''}.`:''} Not investment advice.</p>`}
+/* positions (this browser only) */
+let POS={};try{POS=JSON.parse(localStorage.getItem('dy_pos')||'{}')||{}}catch(e){POS={}}
+const savePos=()=>{try{localStorage.setItem('dy_pos',JSON.stringify(POS));return true}catch(e){return false}};
+function posCalc(r){const p=POS[r.symbol];if(!p||!(p.qty>0)||!(p.avg>0))return null;const ltp=num(r.last_close),inv=p.qty*p.avg,val=ltp?p.qty*ltp:null,pl=val!=null?val-inv:null;return {qty:p.qty,avg:p.avg,inv,val,pl,pct:pl!=null?pl/inv*100:null,ltp}}
+const signed=(v,d=2)=>(v>0?'+':v<0?'−':'')+'₹'+Math.abs(v).toLocaleString('en-IN',{maximumFractionDigits:d});
+function posStrip(r){const p=posCalc(r);if(!p)return'';const c=p.pl==null?'':p.pl>=0?'up':'dn';return `<button class="wpos" data-open="${esc(r.symbol)}" data-tab="pos"><span class="tag">My position</span><span>Qty <b>${fmtN(p.qty,0)}</b></span><span>Avg <b>${fmtINR(p.avg)}</b></span><span>Invested <b>${fmtINR(Math.round(p.inv))}</b></span><span>P&amp;L <b class="${c}">${p.pl==null?'—':signed(p.pl,0)}</b></span><b class="${c}">${p.pct==null?'':(p.pct>=0?'▲ ':'▼ ')+Math.abs(p.pct).toFixed(2)+'%'}</b></button>`}
+function posHTML(r){const p=posCalc(r),have=POS[r.symbol]||{},kv=(k,v,c='')=>`<div class="fkv"><div class="k">${k}</div><div class="v ${c}">${v}</div></div>`,c=p&&p.pl!=null?(p.pl>=0?'up':'dn'):'';
+ return (p?`<div class="fkgrid">${kv('Quantity',fmtN(p.qty,0))}${kv('Avg buy price',fmtINR(p.avg))}${kv('Invested',fmtINR(Math.round(p.inv)))}${kv('Current value',p.val!=null?fmtINR(Math.round(p.val)):'—')}${kv('Profit / Loss',p.pl!=null?signed(p.pl,0):'—',c)}${kv('Gain / Loss %',p.pct!=null?(p.pct>=0?'+':'')+p.pct.toFixed(2)+'%':'—',c)}</div>`:'')+
+ `<div class="row" style="margin-top:14px;align-items:flex-end"><div><label for="p-qty">Quantity</label><input id="p-qty" type="number" inputmode="numeric" min="0" step="1" value="${esc(have.qty||'')}" placeholder="e.g. 50" style="width:140px"></div><div><label for="p-avg">Avg buy price ₹</label><input id="p-avg" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(have.avg||'')}" placeholder="e.g. 285.40" style="width:160px"></div><button class="btn sm" type="button" data-pos-save>Save</button>${p?'<button class="btn sm ghost" type="button" data-pos-del>Remove</button>':''}<span class="small" id="p-msg"></span></div>
+ <p class="note">Copy quantity and average price from your broker holdings. Profit and loss use the last closing price (${p&&p.ltp?fmtINR(p.ltp):'—'}). Saved only in this browser. When your broker is connected, positions fill in automatically.</p>`}
+function stockRow(r,list){const mk=marksOf(r),c=num(r.last_close),pct=mk==null?0:Math.min(100,mk/FULL()*100);
+ return `<article class="wrow ${list==='DT'?'dt':''}"><div><div class="nmline"><button class="nm" data-open="${esc(r.symbol)}" data-tab="chart">${esc(r.name||r.symbol)}</button><span class="wpx">${c?fmtINR(c):'—'}</span></div><div class="wmeta">${codesHTML(r)}${tgtChip(r)}</div></div>
+ ${catBox(r)}
+ <div class="wmk" title="${r.last_fund_check?'Marks checked '+esc(r.last_fund_check):''}"><div class="top"><span>Marks</span><b>${mk==null?'not marked':mk+'/'+FULL()}</b></div><div class="wbar ${mk!=null&&mk<PASS()?'low':''}" role="img" aria-label="${mk==null?'No marks yet':mk+' of '+FULL()+' marks, pass mark '+PASS()}"><i style="width:${pct}%"></i><u style="left:${PASS()/FULL()*100}%"></u></div></div>
+ <div class="acts"><div class="r1"><button class="btn sm" type="button" data-open="${esc(r.symbol)}" data-tab="chart">Chart</button><button class="btn sm ghost" type="button" data-open="${esc(r.symbol)}" data-tab="fund">Screener</button></div><div class="r2"><button class="btn sm bs buy" type="button" data-order="BUY" data-sym="${esc(r.symbol)}" aria-label="Buy ${esc(r.name||r.symbol)}" title="Buy">B</button><button class="btn sm bs sell" type="button" data-order="SELL" data-sym="${esc(r.symbol)}" aria-label="Sell ${esc(r.name||r.symbol)}" title="Sell">S</button></div></div>
+ ${posStrip(r)}</article>`}
+let wlName='SP';
+function listRows(key){const q=$('#wlF').value.trim().toLowerCase();let rows=W()[key].filter(r=>[r.symbol,r.name,r.nse,r.bse].join(' ').toLowerCase().includes(q));const s=$('#wlSort').value;
+ const by={marks:r=>-(marksOf(r)??-1),ema:r=>Math.abs(emaGap(r)??999),new:r=>-Date.parse(r.added_on||0),name:r=>(r.name||r.symbol).toLowerCase()}[s]||(r=>0);rows.sort((a,b)=>{const x=by(a),y=by(b);return x<y?-1:x>y?1:0});return rows}
+function wl(){if(!D||!D.wl)return;const rows=listRows(wlName),q=$('#wlF').value.trim();
+ $('#wlInfo').textContent=`${rows.length} stocks · ${wlName=='SP'?'passed the marks and trade above the 200 EMA':'passed the marks but closed below the 200 EMA; they return to SP when they recover'}`;
+ $('#wlList').innerHTML=rows.length?rows.map(r=>stockRow(r,wlName)).join(''):`<p class="mute">${q?'No stock matches “'+esc(q)+'”.':'This list is empty.'}</p>`}
+$('#wlTabs').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;wlName=b.dataset.w;$$('#wlTabs button').forEach(x=>x.setAttribute('aria-selected',x==b));wl()});
+$('#wlSort').addEventListener('change',wl);$('#wlF').addEventListener('input',wl);
+/* stock panel */
+let spCur=null,curTab='chart',VSEQ=[],VLIST='SP',curTf='D',curRange=260,chartObj=null,lwLoad=null;const chartCache={};let emaOn={10:true,20:true,50:true,200:true};
+try{const v=JSON.parse(localStorage.getItem('dy_view')||'{}');if(['D','W','M'].includes(v.tf))curTf=v.tf;if([63,126,260,780,1300,0].includes(v.range))curRange=v.range;Object.assign(emaOn,v.ema||{})}catch(e){}
+const saveView=()=>{try{localStorage.setItem('dy_view',JSON.stringify({tf:curTf,range:curRange,ema:emaOn}))}catch(e){}};
+function loadLW(){if(window.LightweightCharts)return Promise.resolve();if(!lwLoad)lwLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src='lightweight-charts-4.1.3.js';s.onload=ok;s.onerror=e=>{lwLoad=null;no(e)};document.head.appendChild(s)});return lwLoad}
+function loadChart(sym){if(!(D.charts||[]).includes(sym))return Promise.resolve(null);if(!chartCache[sym])chartCache[sym]=fetch('charts/'+encodeURIComponent(sym)+'.json').then(r=>r.ok?r.json():null).catch(()=>{delete chartCache[sym];return null});return chartCache[sym]}
+function openSP(sym,tab){const [r,list]=findRow(sym);if(!r)return false;if(!spCur||!VSEQ.includes(sym)){VLIST=list;VSEQ=listRows(list).map(x=>x.symbol);if(!VSEQ.includes(sym))VSEQ=W()[list].map(x=>x.symbol)}
+ spCur={r,list};curTab=tab||curTab||'chart';const d=$('#spD');if(!d.open)d.showModal();spHead();spDraw();return true}
+function spHead(){const i=VSEQ.indexOf(spCur.r.symbol),n=VSEQ.length;$('#spCnt').textContent=n?`${i+1} of ${n} · ${VLIST}`:'';$('#spRow').innerHTML=stockRow(spCur.r,spCur.list);$('#spPrev').disabled=$('#spNext').disabled=n<2}
+function spStep(dd){if(!spCur||VSEQ.length<2)return;const i=VSEQ.indexOf(spCur.r.symbol);openSP(VSEQ[(i+dd+VSEQ.length)%VSEQ.length],curTab)}
+function spClose(){if(chartObj){chartObj.remove();chartObj=null}spCur=null;$('#spD').close()}
+function spDraw(){$$('#spTabs button').forEach(t=>t.setAttribute('aria-selected',t.dataset.sp===curTab));if(chartObj){chartObj.remove();chartObj=null}
+ const body=$('#spBody'),r=spCur.r,links=`<div class="row" style="margin-top:14px"><a class="btn sm ghost" href="${esc(tvUrl(r))}" target="_blank" rel="noopener">Open in TradingView ↗</a><a class="btn sm ghost" href="${esc(scUrl(r))}" target="_blank" rel="noopener">Open full Screener page ↗</a></div>`;
+ if(curTab==='chart'){body.innerHTML=`<div class="ranges">${[['D','Daily'],['W','Weekly'],['M','Monthly']].map(([k,l])=>`<button class="rg" type="button" data-tf="${k}" aria-pressed="${k===curTf}">${l}</button>`).join('')}<span style="width:8px"></span>${[['3M',63],['6M',126],['1Y',260],['3Y',780],['5Y',1300],['All',0]].map(([l,n])=>`<button class="rg" type="button" data-range="${n}" aria-pressed="${n===curRange}">${l}</button>`).join('')}<div class="legend" id="spLegend"></div></div><div class="chartbox" id="chartbox"><p class="mute" style="padding:16px">Loading chart…</p></div><p class="note" id="chartsrc"></p>${links}`;drawChart()}
+ else if(curTab==='fund')body.innerHTML=fundHTML((D.fund||{})[r.symbol])+links;
+ else if(curTab==='pos')body.innerHTML=posHTML(r)+links;
+ else if(curTab==='cat')body.innerHTML=catHTML(r)+links;
+ else{let checks=[];try{checks=JSON.parse(r.marks_detail||'[]')}catch(e){}body.innerHTML=(checks.length?`<div class="checks">${checks.map(([l,g,o,d])=>`<div class="ck"><span class="ic ${+g>0?'up':'down'}">${+g>0?'✓':'✕'}</span><div><div>${esc(l)} <span class="mut">${esc(g)}/${esc(o)}</span></div>${d?`<div class="d">${esc(d)}</div>`:''}</div></div>`).join('')}</div><p class="note">Marks ${esc(r.fund_result||'')} · checked ${esc(r.last_fund_check||'—')} · pass mark ${PASS()} / ${FULL()}</p>`:'<p class="mute">Not marked yet. Marks appear after the next robot run.</p>')+links}}
+function fundHTML(f){if(!f)return '<p class="mute">Screener numbers appear after the next robot run.</p>';const pcv=v=>v==null?'—':fmtN(v,1)+'%',kv=(k,v)=>`<div class="fkv"><div class="k">${k}</div><div class="v">${v}</div></div>`,grp=(t,it)=>`<div class="grp">${t}</div><div class="fkgrid">${it.join('')}</div>`,half=f.result_period_months===6;
+ let h=grp('Price and valuation',[kv('Market cap',f.market_cap!=null?'₹'+fmtN(f.market_cap,0)+' Cr':'—'),kv('Current price',fmtINR(f.price)),kv('52W high / low',f.high_52w!=null?fmtN(f.high_52w,0)+' / '+fmtN(f.low_52w,0):'—'),kv('Stock P/E',fmtN(f.pe,1)),kv('Book value',fmtINR(f.book_value)),kv('Dividend yield',pcv(f.dividend_yield))])+
+ grp('Returns',[kv('ROCE',pcv(f.roce)),kv('ROE',pcv(f.roe)),kv('ROE 3 years',pcv(f.roe_3y))])+
+ grp('Growth',[kv('Sales TTM',pcv(f.sales_growth_ttm)),kv('Sales 3 years',pcv(f.sales_growth_3y)),kv('Sales 5 years',pcv(f.sales_growth_5y)),kv('Profit TTM',pcv(f.profit_growth_ttm)),kv('Profit 3 years',pcv(f.profit_growth_3y)),kv('Profit 5 years',pcv(f.profit_growth_5y)),kv(half?'Sales, latest half vs LY':'Sales, latest qtr vs LY',pcv(f.sales_growth_qtr_yoy)),kv(half?'Profit, latest half vs LY':'Profit, latest qtr vs LY',pcv(f.profit_growth_qtr_yoy))])+
+ grp('Health',[kv('Debt / Equity',fmtN(f.debt_to_equity)),kv('Interest cover',f.interest_coverage==null?'—':f.interest_coverage>=999?'No interest':fmtN(f.interest_coverage,1)+'×'),kv('CFO / Profit 5Y',fmtN(f.cfo_to_profit_5y)),kv('Debtor days',fmtN(f.debtor_days,0)),kv('Working cap. days',fmtN(f.working_capital_days,0)),kv('OPM latest '+(half?'half':'qtr'),pcv(f.opm_latest_qtr)),kv('OPM last year',pcv(f.opm_last_year)),kv('Net profit TTM',f.net_profit_ttm!=null?'₹'+fmtN(f.net_profit_ttm,1)+' Cr':'—')])+
+ grp('Shareholding',[kv('Promoters',pcv(f.promoter_holding)),kv('Promoter change 1Y',f.promoter_change_1y!=null?(f.promoter_change_1y>0?'+':'')+fmtN(f.promoter_change_1y)+' pts':'—'),kv('FII + DII',pcv(f.fii_dii_latest)),kv('Shareholders',fmtN(f.shareholders_latest,0))]);
+ const q=f.quarters;if(q&&q.t&&q.t.length){const row=(lab,arr,suf='')=>`<tr><td>${lab}</td>${q.t.map((_,i)=>`<td>${arr&&arr[i]!=null?fmtN(arr[i],2)+suf:'—'}</td>`).join('')}</tr>`;h+=`<div class="grp">${half?'Half-yearly':'Quarterly'} results (₹ Cr)</div><div class="scroll qt"><table><thead><tr><th></th>${q.t.map(t=>`<th>${esc(t)}</th>`).join('')}</tr></thead><tbody>${row('Sales',q.sales)}${row('Net profit',q.profit)}${row('OPM',q.opm,'%')}${row('EPS (₹)',q.eps)}</tbody></table></div>`}
+ return h+`<p class="note">From Screener.in · ${esc(f.basis||'')} figures · updated ${esc(f.as_of||'—')}</p>`}
+function resample(h,tf){const n=h.t.length,out=[],key=t=>{if(tf==='M')return t.slice(0,7);const d=new Date(t+'T00:00:00Z'),day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day);return d.toISOString().slice(0,10)};let prev=null;
+ for(let i=0;i<n;i++){const c=h.c[i];if(c==null)continue;const o=h.o&&h.o[i]!=null?h.o[i]:(prev??c),hi=h.h&&h.h[i]!=null?h.h[i]:Math.max(o,c),lo=h.l&&h.l[i]!=null?h.l[i]:Math.min(o,c);prev=c;
+  const v=h.v?(h.v[i]||0):0,k=tf==='D'?h.t[i]:key(h.t[i]),last=out[out.length-1];if(last&&last.k===k){last.high=Math.max(last.high,hi);last.low=Math.min(last.low,lo);last.close=c;last.v+=v;last.end=h.t[i]}else out.push({k,time:h.t[i],open:o,high:hi,low:lo,close:c,v,end:h.t[i]})}return out}
+function emaP(vals,span){const a=2/(span+1);let nm=0,dn=0;return vals.map(v=>{nm=v+(1-a)*nm;dn=1+(1-a)*dn;return nm/dn})}
+const ECOL={10:'#16A34A',20:'#DC2626',50:'#2563EB',200:'#EA580C'};
+async function drawChart(){const box=$('#chartbox'),sym=spCur.r.symbol;let h;try{h=await loadChart(sym);await loadLW()}catch(e){box.innerHTML='<p class="mute" style="padding:16px">The chart could not load. Use Open in TradingView below.</p>';return}
+ if(!spCur||spCur.r.symbol!==sym||curTab!=='chart')return;if(chartObj){chartObj.remove();chartObj=null}
+ if(!h||!h.t||!h.t.length){box.innerHTML='<p class="mute" style="padding:16px">Chart appears after the next robot run.</p>';return}box.innerHTML='';
+ const rc=v=>{const s=document.createElement('span');s.style.color=`var(${v})`;document.body.appendChild(s);const c=getComputedStyle(s).color;s.remove();return c},al=(c,x)=>c.replace(/^rgb\(([^)]+)\)$/,`rgba($1,${x})`),bars=resample(h,curTf),up=rc('--up'),dn=rc('--dn'),ink=rc('--mute'),line=al(rc('--line'),.7),bg=getComputedStyle(document.body).backgroundColor;
+ chartObj=LightweightCharts.createChart(box,{autoSize:true,layout:{background:{type:'solid',color:bg},textColor:ink,fontFamily:'Poppins, sans-serif',fontSize:11},grid:{vertLines:{color:line},horzLines:{color:line}},rightPriceScale:{borderColor:line,scaleMargins:{top:.14,bottom:.24}},timeScale:{borderColor:line},localization:{priceFormatter:p=>p<0?'':'₹'+Number(p).toLocaleString('en-IN',{maximumFractionDigits:2})},handleScroll:{vertTouchDrag:false}});
+ const main=chartObj.addCandlestickSeries({upColor:up,downColor:dn,borderVisible:false,wickUpColor:up,wickDownColor:dn,priceLineVisible:false});main.setData(bars.map(b=>({time:b.time,open:b.open,high:b.high,low:b.low,close:b.close})));
+ if(h.v){const vol=chartObj.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'',lastValueVisible:false,priceLineVisible:false});vol.priceScale().applyOptions({scaleMargins:{top:.8,bottom:0}});vol.setData(bars.map(b=>({time:b.time,value:b.v,color:al(b.close>=b.open?up:dn,.35)})))}
+ const closes=bars.map(b=>b.close),chips=[];for(const p of [10,20,50,200]){const ok=bars.length>=p,on=emaOn[p]!==false;chips.push(`<button type="button" data-ema="${p}" aria-pressed="${on}" ${ok?'':'disabled title="Needs '+p+' candles"'}><i style="background:${ECOL[p]}"></i>EMA ${p}</button>`);if(!ok||!on)continue;const e=emaP(closes,p);chartObj.addLineSeries({color:ECOL[p],lineWidth:p===200?2.5:1.5,priceLineVisible:false,lastValueVisible:p===200,crosshairMarkerVisible:false}).setData(bars.map((b,i)=>({time:b.time,value:e[i]})))}
+ $('#spLegend').innerHTML=chips.join('');
+ const ov=document.createElement('div');ov.className='ohlc';box.appendChild(ov);const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],dy=t=>{const [y,m,d]=t.split('-');return `${+d} ${M[+m-1]} ${y}`},when=b=>curTf==='M'?`${M[+b.end.slice(5,7)-1]} ${b.end.slice(0,4)}`:curTf==='W'?`Week ${dy(b.time)} – ${dy(b.end)}`:dy(b.time),f=v=>Number(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const show=(i,price)=>{const b=bars[i];if(!b)return;const pc=i>0?bars[i-1].close:b.open,ch=pc?(b.close-pc)/pc*100:0,cl=ch>=0?'up':'down';ov.innerHTML=`<div class="t">${when(b)}${price!=null?` · ₹${f(price)}`:''}</div><div><em>O</em>${f(b.open)} <em>H</em>${f(b.high)} <em>L</em>${f(b.low)} <em>C</em><span class="${cl}">${f(b.close)}</span> <span class="${cl}">${ch>=0?'+':''}${ch.toFixed(2)}%</span></div>`};
+ show(bars.length-1,null);chartObj.subscribeCrosshairMove(p=>{if(!p||!p.point||p.logical==null){show(bars.length-1,null);return}show(Math.max(0,Math.min(bars.length-1,Math.round(p.logical))),main.coordinateToPrice(p.point.y))});
+ $('#chartsrc').textContent=`Candles from ${h.t[0]} to ${h.t[h.t.length-1]} (${{D:'daily',W:'weekly',M:'monthly'}[curTf]}).${bars.length<200?' EMA 200 appears once there are 200 candles.':''} Scroll or pinch to zoom, drag to move.`;
+ let k=bars.length;if(curRange){const lastDay=new Date(bars[bars.length-1].end+'T00:00:00Z'),from=new Date(lastDay);from.setUTCDate(from.getUTCDate()-Math.round(curRange*7/5));const fs=from.toISOString().slice(0,10),i=bars.findIndex(x=>x.end>=fs);k=bars.length-Math.max(0,i)}
+ const wdt=Math.max(k,5)/0.8,last=bars.length-0.5;chartObj.timeScale().setVisibleLogicalRange({from:last-wdt*0.8,to:last+wdt*0.2})}
+/* order ticket (broker not connected yet) */
+const ORD={side:'BUY',type:'MARKET',product:'CNC',qty:1,price:''};try{Object.assign(ORD,JSON.parse(localStorage.getItem('dy_order')||'{}'))}catch(e){}
+function openOrder(sym,side){const [r]=findRow(sym);if(!r)return;Object.assign(ORD,{side,sym,price:''});if(side==='SELL'&&POS[sym]&&POS[sym].qty>0)ORD.qty=POS[sym].qty;drawOrder(r);$('#ordD').showModal()}
+function drawOrder(r){const c=num(r.last_close),buy=ORD.side==='BUY',seg=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button type="button" data-oset="${key}" data-val="${v}" aria-pressed="${ORD[key]===v}">${l}</button>`).join('')}</div>`;
+ $('#ordD').innerHTML=`<div class="dh" style="background:${buy?'var(--up)':'var(--dn)'}"><div><h3 style="margin:0">${buy?'BUY':'SELL'} · ${esc(r.name||r.symbol)}</h3><p class="small" style="margin:2px 0 0;opacity:.9">${esc(r.symbol)} · last close ${c?fmtINR(c):'—'}</p></div><button class="x" type="button" data-oclose aria-label="Close">×</button></div>
+ <div class="db otk"><div class="fr"><label>Broker</label><select id="o-broker">${[...$('#atBroker').options].map(o=>`<option>${esc(o.value)}</option>`).join('')}</select></div><div class="fr"><label>Product</label>${seg('product',[['CNC','Delivery'],['MIS','Intraday']])}</div><div class="fr"><label>Order type</label>${seg('type',[['MARKET','Market'],['LIMIT','Limit']])}</div>
+ <div class="fr"><label for="o-qty">Quantity</label><input id="o-qty" type="number" inputmode="numeric" min="1" step="1" value="${esc(ORD.qty)}"></div><div class="fr" ${ORD.type==='LIMIT'?'':'hidden'}><label for="o-price">Limit price ₹</label><input id="o-price" type="number" inputmode="decimal" min="0" step="0.05" value="${esc(ORD.price||(c||''))}"></div>
+ <div class="row" style="justify-content:space-between;margin:12px 0"><span class="mute">Approx. value</span><b id="o-est">—</b></div><button class="btn" type="button" disabled style="width:100%;justify-content:center;opacity:.55;cursor:not-allowed;background:${buy?'var(--up)':'var(--dn)'};color:#fff">${buy?'Place BUY order':'Place SELL order'}</button><p class="note">No broker is connected yet, so no order can be placed from here. This button will work once your broker is connected. Your choices above are remembered.</p></div>`;
+ const est=()=>{const q=+$('#o-qty').value||0,pi=$('#o-price'),pr=ORD.type==='LIMIT'?(+pi.value||0):(c||0);ORD.qty=q>0?q:ORD.qty;if(ORD.type==='LIMIT')ORD.price=pi.value;$('#o-est').textContent=q&&pr?fmtINR(Math.round(q*pr*100)/100):'—';try{localStorage.setItem('dy_order',JSON.stringify({type:ORD.type,product:ORD.product,qty:ORD.qty}))}catch(e){}};
+ $('#o-qty').addEventListener('input',est);$('#o-price').addEventListener('input',est);est()}
+$('#ordD').addEventListener('click',e=>{if(e.target.closest('[data-oclose]')){$('#ordD').close();return}const s=e.target.closest('[data-oset]');if(s){ORD[s.dataset.oset]=s.dataset.val;const [r]=findRow(ORD.sym);if(r)drawOrder(r)}});
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){if(openSP(o.dataset.open,o.dataset.tab))return}
+ const ob=e.target.closest('[data-order]');if(ob){openOrder(ob.dataset.sym,ob.dataset.order);return}
+ if(!spCur)return;const t=e.target.closest('#spTabs [data-sp]');if(t){curTab=t.dataset.sp;spDraw();return}
+ const tf=e.target.closest('[data-tf]');if(tf){curTf=tf.dataset.tf;saveView();spDraw();return}const rg=e.target.closest('[data-range]');if(rg){curRange=+rg.dataset.range;saveView();spDraw();return}
+ const em=e.target.closest('[data-ema]');if(em){emaOn[em.dataset.ema]=!(emaOn[em.dataset.ema]!==false);saveView();spDraw();return}
+ if(e.target.closest('[data-pos-save]')){const q=+$('#p-qty').value,a=+$('#p-avg').value;if(!(q>0)||!(a>0)){$('#p-msg').innerHTML='<span class="dn">Enter both quantity and average price.</span>';return}POS[spCur.r.symbol]={qty:q,avg:a,updated:D.asof};savePos();spHead();spDraw();wl();return}
+ if(e.target.closest('[data-pos-del]')){delete POS[spCur.r.symbol];savePos();spHead();spDraw();wl();return}});
+$('#spPrev').addEventListener('click',()=>spStep(-1));$('#spNext').addEventListener('click',()=>spStep(1));$('#spBack').addEventListener('click',spClose);
+$('#spD').addEventListener('close',()=>{if(chartObj){chartObj.remove();chartObj=null}spCur=null});
+$('#spD').addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!e.target.closest('input,select')){e.preventDefault();spStep(e.key==='ArrowLeft'?-1:1)}});
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b&&D&&!openSP(b.dataset.s))card(b.dataset.s)});
+function card(code){const s=D.stocks.find(x=>x.s==code)||D.stocks.find(x=>x.nse==code)||D.stocks.find(x=>x.n.toLowerCase().includes(String(code).toLowerCase()));if(!s){return}$('#qres').classList.add('hide');
+ const d=dist(s),tv=/^\d+$/.test(s.s)?'BSE:'+s.s:'NSE:'+s.s,f=s.f||{};
+ $('#sdHead').innerHTML=`<h3 style="margin:0">${esc(s.n)}</h3><p class="small" style="margin:4px 0 0;color:#c9d3e3">${esc(s.s)} · ${esc(s.sec)}${s.sub?' · '+esc(s.sub):''} · <span class="pill ${s.l=='SP'?'bull':'bear'}">${s.l}</span></p>`;
+ const mk=s.md.map(m=>`<tr><td>${esc(m[0])}</td><td class="mute small">${esc(m[3])}</td><td class="n">${esc(m[1])} / ${esc(m[2])}</td></tr>`).join('');
+ $('#sdBody').innerHTML=`<div class="kv"><div><span>Close</span><b>${inr(s.c,2)}</b></div><div><span>200 EMA</span><b>${inr(s.e,2)}</b></div><div><span>vs 200 EMA</span><b class="${cls(d)}">${pc(d)}</b></div><div><span>Marks</span><b>${esc(s.m)}</b></div><div><span>P/E</span><b>${esc(f.pe??'–')}</b></div><div><span>ROCE</span><b>${f.roce!=null?esc(f.roce)+'%':'–'}</b></div><div><span>Profit growth TTM</span><b>${f.profit_growth_ttm!=null?esc(f.profit_growth_ttm)+'%':'–'}</b></div><div><span>Market cap</span><b>${f.market_cap!=null?'₹'+esc(Math.round(f.market_cap).toLocaleString('en-IN'))+' Cr':'–'}</b></div></div>
+ ${s.cl?'<div class="fig" style="min-height:240px;margin-top:16px"><svg id="sdSvg" role="img" aria-label="Price chart with EMA 50 and 200"></svg></div>':'<p class="note">No price history stored for this stock yet.</p>'}
+ <div class="row" style="margin-top:12px"><a class="btn sm" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tv)}" target="_blank" rel="noopener">Chart on TradingView</a><a class="btn sm ghost" href="https://www.screener.in/company/${encodeURIComponent(s.nse||s.s)}/" target="_blank" rel="noopener">Screener</a><span class="mute small">Added ${esc(s.a)} · ${esc(s.src)}</span></div>
+ ${mk?`<h3 style="margin-top:18px">Marks detail</h3><div class="scroll"><table><tbody>${mk}</tbody></table></div>`:''}`;
+ $('#stockD').showModal();
+ if(s.cl){const sv=$('#sdSvg'),c=s.cl,e5=ema(c,50),e2=ema(c,200),n=c.length;const W=sv.clientWidth,H=sv.clientHeight,m={l:6,r:64,t:10,b:22},all=c.concat(e5.slice(50),e2.slice(100)).filter(v=>v),mn=Math.min(...all)*.97,mx=Math.max(...all)*1.03,y=v=>m.t+(1-(v-mn)/(mx-mn))*(H-m.t-m.b);
+  sv.innerHTML=`<path d="${line(e2.map((v,i)=>i<100?null:v),W,H,m,mn,mx,n)}" stroke="${css('--dn')}" stroke-width="2" fill="none"/><path d="${line(e5.map((v,i)=>i<30?null:v),W,H,m,mn,mx,n)}" stroke="${css('--gold')}" stroke-width="2" fill="none"/><path d="${line(c,W,H,m,mn,mx,n)}" stroke="${css('--ink')}" stroke-width="1.8" fill="none"/><text x="${W-m.r+6}" y="${y(c.at(-1))+4}" font-weight="700" fill="${css('--ink')}">${inr(c.at(-1),0)}</text><text x="${W-m.r+6}" y="${y(e2.at(-1))+16}" fill="${css('--dn')}">EMA 200</text><text x="${m.l}" y="${H-5}" fill="${css('--mute')}">${esc(D.dates[s.o].slice(0,7))}</text><text x="${W-m.r}" y="${H-5}" text-anchor="end" fill="${css('--mute')}">${esc(D.asof)}</text>`}}
+
+/* search */
+$('#q').addEventListener('input',()=>{const v=$('#q').value.trim().toLowerCase(),r=$('#qres');if(!v||!D){r.classList.add('hide');return}const L=D.stocks.filter(s=>(s.n+' '+s.s+' '+s.nse).toLowerCase().includes(v)).slice(0,8);r.innerHTML=L.map(s=>`<button data-s="${esc(s.s)}"><span>${esc(s.n)}</span><span class="pill ${s.l=='SP'?'bull':'bear'}">${s.l}</span></button>`).join('')||'<p class="mute" style="padding:10px 14px;margin:0">Not in SP or DT.</p>';r.classList.remove('hide')});
+$('#q').addEventListener('keydown',e=>{if(e.key=='Enter'){const b=$('#qres button');if(b)card(b.dataset.s)}});
+
+/* tabs */
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;navHL('#portfolio');if(b.dataset.t=='pf')pfRender();$$('#tabs button').forEach(x=>x.setAttribute('aria-selected',x==b));$$('[data-p]').forEach(p=>p.classList.toggle('hide',p.dataset.p!=b.dataset.t));requestAnimationFrame(()=>draws.forEach(f=>f()))});
+
+
+/* profile */
+let PF={};for(const st of ['localStorage','sessionStorage']){try{const v=JSON.parse(window[st].getItem('dy_profile')||'null');if(v&&(v.email||v.mobile)){PF=v;break}}catch(e){}}
+function pfSet(o,fresh){if(fresh)PF={};Object.assign(PF,o);for(const st of ['localStorage','sessionStorage']){try{window[st].setItem('dy_profile',JSON.stringify(PF))}catch(e){}}}
+function pfRender(){const nm=PF.name||(PF.email?PF.email.split('@')[0]:'Member');$('#pfAv').textContent=nm.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();$('#pfHead').textContent=nm;$('#pfSub').textContent=PF.email||'Add your email below';
+ $('#pfEmailV').textContent=PF.email||'Not added';$('#pfMobV').textContent=PF.mobile||'Not added';$('#pfTg').value=PF.tg||'';['pfN1','pfN3'].forEach((k,i)=>{if(PF.n)$('#'+k).checked=!!PF.n[i]});$('#pf2fa').checked=PF.tfa!==false;
+ const on=(AT.length?AT:(D&&D.auto?D.auto.settings:[])).filter(s=>s.on).length;
+ $('#pfSum').innerHTML=[['Member since',esc(PF.since||(D?D.asof:'–'))],['Fee plan','5% of profit'],['Broker','Not connected'],['Strategies ON',on+' of 4'],['Mode','Paper trading']].map(k=>`<div><span>${k[0]}</span><b>${k[1]}</b></div>`).join('')}
+$('#pfNSave').addEventListener('click',()=>{const tg=$('#pfTg').value.trim();if(tg&&!/^-?\d{5,15}$/.test(tg)){$('#pfNMsg').innerHTML='<span class="dn">Telegram chat ID should be numbers only.</span>';return}pfSet({tg,n:['pfN1','pfN3'].map(k=>$('#'+k).checked)});$('#pfNMsg').innerHTML='<span class="up">Alert choices saved.</span>'});
+const pfRules=()=>{const r=pwOk($('#pfPw1').value);$$('#pfRules li').forEach(li=>{const ok=r[li.dataset.k];li.textContent=(ok?'✓ ':'✗ ')+li.textContent.replace(/^[✓✗] /,'');li.style.color=ok?'var(--up)':'var(--mute)';li.style.fontWeight=ok?'600':'400'})};
+$('#pfPw1').addEventListener('input',pfRules);pfRules();
+$('#pfPwF').addEventListener('submit',e=>{e.preventDefault();const m=$('#pfPwMsg'),r=pwOk($('#pfPw1').value);if(!(r.len&&r.cap&&r.dig&&r.sym)){m.innerHTML='<span class="dn">New password needs 8+ characters, a capital letter, a digit and a symbol.</span>';return}if($('#pfPw1').value!==$('#pfPw2').value){m.innerHTML='<span class="dn">The new passwords do not match.</span>';return}['#pfPw0','#pfPw1','#pfPw2'].forEach(i=>$(i).value='');pfRules();m.innerHTML='<span class="up">Password changed (demo: nothing is stored).</span>'});
+$('#pf2fa').addEventListener('change',()=>pfSet({tfa:$('#pf2fa').checked}));
+$('#pfOutAll').addEventListener('click',()=>{setMember(false);location.hash='#top'});
+const goTab=t=>{if(location.hash!='#portfolio')location.hash='#portfolio';memRoute();$('#tabs').classList.toggle('hide',t=='pf');const tb=$('#tabs [data-t="'+t+'"]');if(tb){tb.click();return}$$('#tabs button').forEach(x=>x.setAttribute('aria-selected','false'));$$('[data-p]').forEach(p=>p.classList.toggle('hide',p.dataset.p!=t));if(t=='pf'){pfRender();navHL('#profile')}requestAnimationFrame(()=>draws.forEach(f=>f()))};
+$('#pfToBroker').addEventListener('click',()=>goTab('st'));$('#pfToFee').addEventListener('click',()=>$('#pfSubs').scrollIntoView({behavior:'smooth'}));
+$('#navProfile').addEventListener('click',e=>{e.preventDefault();goTab('pf')});
+$('nav a[href="#portfolio"]').addEventListener('click',()=>{if(!$('[data-p="pf"]').classList.contains('hide'))goTab('ov')});
+$('#pfDelBtn').addEventListener('click',()=>{if($('#pfDel').value.trim()!=='DELETE'){$('#pfDelMsg').innerHTML='<span class="dn">Type DELETE in capitals to confirm.</span>';return}try{['dy_profile','dy_auto','dy_strategies'].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('dy_profile')}catch(e){}PF={};$('#pfDel').value='';setMember(false);location.hash='#top'});
+/* strategies */
+const PRE=[['Swing Strategy','SP list · 13% per trade',['Entry: EMA 10 > 20 > 50 > 200','Tight 5-candle base, range ≤ 6%','Buy-stop 1% above base high; skip gaps > 5%','Stop: 1% below base low, max 6%','Book 50% at +20%','Trail rest: break of low of a close below EMA 10','Time stop: 10 days below +3%'],{tgt:20,book:50,trail:10,td:10,size:13}],['Positional Trading','SP list · 12% per trade',['Same entry as Swing','Stop: 1% below base low, max 6%','Book 50% at +30%','Rest exits on 2 closes below EMA 50'],{tgt:30,book:50,trail:50,td:0,size:12}],['Smart Switch','SP list · 12% per trade',['Same entry as Swing','Smallcap 100 above its EMA 50 → Positional exits','Smallcap 100 below its EMA 50 → Swing exits','No new buys after a 15% fall from peak'],{tgt:20,book:50,trail:10,td:10,size:12}],['Smart Switch · Growth list','Growth list · 8% per trade',['Same entry and exits as Smart Switch','Runs on your growth stock list','Only liquid stocks: ₹50 lakh+ daily turnover, price ₹20+','Buy-stop 0.5% above base high; skip gaps > 3%'],{tgt:20,book:50,trail:10,td:10,size:8}]];
+const AID=['swing','positional','switch','growth_switch'],RANKS={alpha:'A to Z (stock name)',tight:'Tightest base first',strength:'Strongest 6-month rise first',near_high:'Closest to 52-week high first',trend:'Furthest above EMA 50 first',low_risk:'Smallest stop-loss distance first',volume:'Volume rising most first'},ALISTS={SP:'SP',DT:'DT',BOTH:'SP + DT',GROWTH:'Growth list'};
+let AT=[],ATL={};try{ATL=JSON.parse(localStorage.getItem('dy_auto')||'{}')||{}}catch(e){ATL={}}
+const atSave=()=>{try{localStorage.setItem('dy_auto',JSON.stringify(ATL))}catch(e){}};
+const opts=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${k}"${k==v?' selected':''}>${t}</option>`).join('');
+function ready(cl){const n=cl.length,w=cl.filter(t=>t.pnl>0),gw=w.reduce((a,t)=>a+t.pnl,0),gl=-cl.filter(t=>t.pnl<=0).reduce((a,t)=>a+t.pnl,0),pf=gl?gw/gl:null,tot=gw-gl;const ck=(ok,t)=>`<li class="${ok?'up':'mute'}">${ok?'✓':'○'} ${t}</li>`;
+ return `<ul class="small" style="list-style:none;padding:0;margin:6px 0">${ck(n>=30,`At least 30 closed paper trades <b>(${n} of 30)</b>`)}${ck(pf!=null&&pf>=1.5&&n>=10,`Profit factor 1.5 or more <b>(${pf==null?'–':pf.toFixed(2)})</b>`)}${ck(tot>0&&n>=10,`Total paper P&amp;L positive <b>(${inr(tot)})</b>`)}${ck(n>=10&&tot>0,`Worst fall smaller than total profit`)}</ul><p class="note" style="margin:0">Common checks before switching a strategy to real money; not a guarantee.</p>`}
+function atCard(i){const s=AT[i],id=s.id,A=D.auto,cap=A.capital[id]||{},g=A.guard[id]||{},m=A.mood[id],su=(A.setups[id]||[]),op=D.open.filter(t=>t.strategy==id),cl=D.closed.filter(t=>t.strategy==id),wins=cl.filter(t=>t.pnl>0).length,eq=g.equity??cap.equity,start=s.capital,pl=eq-start,fall=g.fall_pct||0,p=PRE[i];
+ const sw=`<button type="button" role="switch" aria-checked="${s.on}" data-at-on="${i}" style="display:inline-flex;align-items:center;gap:10px;background:none;border:0;cursor:pointer;font:600 15px Poppins,sans-serif;color:var(--ink);min-height:44px"><span style="width:52px;height:30px;border-radius:99px;background:${s.on?'var(--up)':'var(--line)'};position:relative;transition:background .2s"><span style="position:absolute;top:3px;left:${s.on?25:3}px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s"></span></span>Auto trading ${s.on?'ON':'OFF'}</button>`;
+ const mood=m?`<p class="small" style="margin:10px 0 0">Market switch: Smallcap 100 ${inr(m.close).slice(1)} is <b>${m.above?'above':'below'}</b> its EMA 50 (${inr(m.ema50).slice(1)}), so new trades use <b>${esc(m.rules)}</b> exits.</p>`:'';
+ const orders=su.length?`<div class="scroll"><table class="stack"><thead><tr><th>Stock</th><th class="n">Buy above</th><th class="n">Skip if opens above</th><th class="n">Stop loss</th><th class="n">Qty</th><th class="n">Amount</th><th class="n">Risk</th></tr></thead><tbody>${su.map(o=>`<tr><td><button class="sc" style="padding:0;border:0;background:none;text-decoration:underline;width:auto" data-s="${esc(o.symbol)}">${esc(o.name)}</button>${o.add?' <span class="pill side">Add-on</span>':''}</td><td class="n">${inr(o.buy_above,2)}</td><td class="n">${inr(o.max_open,2)}</td><td class="n dn">${inr(o.stop,2)}</td><td class="n">${o.qty}</td><td class="n">${inr(o.amount)}</td><td class="n">${o.risk_pct}%</td></tr>`).join('')}</tbody></table></div>`:'<p class="mute small">No setups for the next session.</p>';
+ const trades=op.length?`<div class="scroll"><table class="stack"><thead><tr><th>Stock</th><th class="n">Entry</th><th class="n">Now</th><th class="n">Stop</th><th class="n">Target</th><th class="n">P&amp;L</th></tr></thead><tbody>${op.map(t=>{const u=(t.ltp-t.entry)*t.remaining+(t.pnl||0);return `<tr><td><button class="sc" style="padding:0;border:0;background:none;text-decoration:underline;width:auto" data-s="${esc(t.symbol)}">${esc(t.name)}</button><br><span class="mute small">${esc(t.entry_date)} · ${t.remaining} sh</span></td><td class="n">${inr(t.entry,2)}</td><td class="n">${inr(t.ltp,2)}</td><td class="n">${inr(t.stop,2)}</td><td class="n">${t.booked?'50% booked':inr(t.target,2)}</td><td class="n ${cls(u)}">${inr(u)}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="mute small">No open trades.</p>';
+ return `<div class="panel"><div class="lock"><div><h3 style="margin:0">${esc(s.name)}</h3><p class="mute small" style="margin:2px 0 0">${esc(s.note)}</p></div><div style="text-align:right">${sw}<div><span class="pill ${s.on?'bull':'side'}">${s.on?'Running':'Stopped'} · ${s.mode=='live'?'Live':'Paper'}</span>${s.on&&s.on_since?` <span class="mute small">since ${esc(s.on_since)}</span>`:''}</div></div></div>
+ <p class="small" id="atMsg${i}" style="margin:8px 0 0;min-height:1.2em"></p>
+ <div class="kv" style="margin-top:8px"><div><span>Money now</span><b>${big(eq)}</b></div><div><span>Profit / loss</span><b class="${cls(pl)}">${big(pl)} (${pc(pl/start*100)})</b></div><div><span>Invested</span><b>${big(cap.invested||0)}</b></div><div><span>Free cash</span><b>${big(cap.cash||0)}</b></div><div><span>Open trades</span><b>${op.length}</b></div><div><span>Closed trades</span><b>${cl.length} (${wins} wins)</b></div></div>
+ <div style="margin-top:12px"><div class="row" style="justify-content:space-between"><span class="small">Fall from peak: <b>${fall.toFixed(1)}%</b></span><span class="small mute">New buys pause at 15%</span></div><div class="bar" style="margin-top:4px"><i style="width:${Math.min(100,fall/15*100)}%;background:${fall>=10?'var(--dn)':'var(--gold)'}"></i></div></div>${mood}
+ <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600;min-height:32px">Settings and rules</summary><div class="rules" style="margin-top:6px">
+  <div><label>Mode</label><div class="row" style="gap:6px"><button type="button" class="btn sm${s.mode=='live'?' ghost':''}" data-at-mode="${i}:paper">Paper</button><button type="button" class="btn sm ghost" data-at-mode="${i}:live">Live</button></div></div>
+  <div><label for="atL${i}">Stock list</label><select id="atL${i}">${opts(ALISTS,s.list)}</select></div>
+  <div><label for="atC${i}">Capital (₹)</label><input id="atC${i}" type="number" min="10000" step="10000" value="${s.capital}"></div>
+  <div><label for="atP${i}">% of capital per trade</label><input id="atP${i}" type="number" min="1" max="100" step="0.5" value="${s.pct}"></div>
+  <div><label for="atR${i}">When many signals come together, buy</label><select id="atR${i}">${opts(RANKS,s.rank)}</select></div></div>
+  <div class="row" style="margin-top:12px"><button type="button" class="btn sm" data-at-save="${i}">Save settings</button><button class="btn sm ghost" type="button" data-pre="${i}">Copy rules to strategy builder</button></div>
+  <p style="margin:12px 0 0;font-weight:600">Rules</p><ul class="small">${p[2].map(r=>`<li>${r}</li>`).join('')}</ul></details>
+ <details style="margin-top:6px"${su.length?' open':''}><summary style="cursor:pointer;font-weight:600;min-height:32px">Buy orders for the next session (${su.length})</summary>${orders}</details>
+ <details style="margin-top:6px"><summary style="cursor:pointer;font-weight:600;min-height:32px">Open trades (${op.length})</summary>${trades}</details>
+ <details style="margin-top:6px"><summary style="cursor:pointer;font-weight:600;min-height:32px">Ready for real money?</summary>${ready(cl)}</details></div>`}
+function presets(){if(!AT.length)AT=AID.map(id=>Object.assign({mode:'paper'},(D.auto.settings||[]).find(x=>x.id==id)||{id,name:id,on:false,capital:1e6,pct:10,list:'SP',rank:'low_risk',note:''},ATL[id]||{}));$('#presets').innerHTML=AT.map((_,i)=>atCard(i)).join('')}
+const atMsg=(i,t)=>{const el=$('#atMsg'+i);if(el)el.innerHTML=t};
+$('#presets').addEventListener('click',e=>{const on=e.target.closest('[data-at-on]'),mo=e.target.closest('[data-at-mode]'),sv=e.target.closest('[data-at-save]'),b=e.target.closest('[data-pre]');
+ if(on){const i=+on.dataset.atOn,s=AT[i];s.on=!s.on;if(s.on)s.on_since=D.asof;ATL[s.id]=Object.assign(ATL[s.id]||{},{on:s.on,on_since:s.on_since});atSave();$('#presets').innerHTML=AT.map((_,k)=>atCard(k)).join('');atMsg(i,s.on?'Auto trading is ON. The robot will place buy orders from the next session.':'Auto trading is OFF. No new buys; open trades keep their stop loss and exits until they close.');return}
+ if(mo){const [i,m]=mo.dataset.atMode.split(':');if(m=='live'){atMsg(+i,'<span class="dn">Live mode needs a connected broker. Connect your broker first; until then the strategy stays in Paper mode.</span>');return}atMsg(+i,'Paper mode: trades use virtual money.');return}
+ if(sv){const i=+sv.dataset.atSave,s=AT[i],c=Math.min(1e9,Math.max(1e4,+$('#atC'+i).value||s.capital)),p=Math.min(100,Math.max(1,+$('#atP'+i).value||s.pct));Object.assign(s,{list:$('#atL'+i).value,capital:c,pct:p,rank:$('#atR'+i).value});ATL[s.id]=Object.assign(ATL[s.id]||{},{list:s.list,capital:c,pct:p,rank:s.rank});atSave();atMsg(i,`Saved: ${ALISTS[s.list]}, ${big(c)} capital, ${p}% per trade (${big(c*p/100)} per trade). The robot uses it from the next run.`);return}
+ if(!b)return;const p=PRE[b.dataset.pre];const v=p[3];$('#bName').value=p[0]+' (my copy)';$('#bTgt').value=v.tgt;$('#bBook').value=v.book;$('#bTrail').value=v.trail;$('#bTd').value=v.td;$('#bSize').value=v.size;$('#bStack').checked=true;$('#bA200').checked=true;$('#bN').value=5;$('#bRange').value=6;$('#bTrig').value=1;$('#bGap').value=5;$('#bSl').value=6;$('#bMsg').textContent='Rules copied. Change any rule, then run the backtest.';$('#bName').scrollIntoView({block:'center'})});
+$('#atConnect').addEventListener('click',()=>{$('#atBrokerMsg').innerHTML=`Connecting ${esc($('#atBroker').value)} is not available in this prototype. On the live site you log in to your broker once a day, and orders go out through SEBI-approved broker APIs with two-step login.`});
+const cfgIds={name:'bName',uni:'bUni',lists:'bList',stack:'bStack',a200:'bA200',n:'bN',range:'bRange',trig:'bTrig',gap:'bGap',ext:'bExt',sl:'bSl',tgt:'bTgt',book:'bBook',trail:'bTrail',td:'bTd',size:'bSize',capital:'bCap',cost:'bCost'};
+const readCfg=()=>{const c={};for(const k in cfgIds){const el=$('#'+cfgIds[k]);c[k]=el.type=='checkbox'?el.checked:el.type=='number'?+el.value:el.value}return c};
+const writeCfg=c=>{for(const k in cfgIds){const el=$('#'+cfgIds[k]);if(c[k]==null)continue;el.type=='checkbox'?el.checked=c[k]:el.value=c[k]}};
+
+function backtest(c){const T=D.dates.length,lists=c.lists.split(','),S=P.filter(s=>lists.includes(s.l)),cost=c.cost/200,warm=Math.max(60,c.n+1);let cash=c.capital;const pos={},trades=[],eq=[c.capital];
+ const E={};for(const s of S)E[s.s]={a:ema(s.cl,10),b:ema(s.cl,20),c:ema(s.cl,50),d:ema(s.cl,200),t:ema(s.cl,Math.max(2,c.trail))};
+ for(let t=1;t<T;t++){
+  for(const k in pos){const p=pos[k],s=p.st,i=t-s.o,O=s.op[i],H=s.h[i],L=s.lo[i],C=s.cl[i];p.days++;
+   const sell=(q,px,why)=>{const v=q*px*(1-cost);cash+=v;p.rem-=q;p.got+=v;p.why=why};
+   if(L<=p.stop)sell(p.rem,Math.min(O,p.stop),'Stop loss');
+   else{if(!p.booked&&c.book>0&&H>=p.tgt){const q=Math.floor(p.qty*Math.min(100,c.book)/100);if(q>0)sell(q,Math.max(O,p.tgt),'Target');p.booked=true}
+    if(p.rem>0&&(p.booked||c.book<=0)&&C<E[k].t[i])sell(p.rem,C,'Trailing EMA '+c.trail);
+    else if(p.rem>0&&!p.booked&&c.td>0&&p.days>=c.td&&C<p.entry*1.03)sell(p.rem,C,'Time stop')}
+   if(p.rem<=0){const pnl=p.got-p.cost;trades.push({n:s.n,s:s.s,a:D.dates[p.t0],b:D.dates[t],en:p.entry,pnl,pct:pnl/p.cost*100,why:p.why,days:p.days});delete pos[k]}}
+  const eqPrev=eq.at(-1),cand=[];
+  for(const s of S){if(pos[s.s])continue;const i=t-s.o;if(i<warm)continue;const j=i-1,e=E[s.s];
+   if(c.stack&&!(e.a[j]>e.b[j]&&e.b[j]>e.c[j]&&e.c[j]>e.d[j]))continue;if(c.a200&&!(s.cl[j]>e.d[j]))continue;
+   let hi=-1e12,lo=1e12;for(let q=i-c.n;q<i;q++){if(s.h[q]>hi)hi=s.h[q];if(s.lo[q]<lo)lo=s.lo[q]}const rng=(hi-lo)/s.cl[j];if(rng>c.range/100)continue;
+   if(c.ext>0&&s.h[j]>e.a[j]*(1+c.ext/100))continue;const B=hi*(1+c.trig/100),O=s.op[i];let px=null;if(O>B){if(O<=hi*(1+c.gap/100))px=O}else if(s.h[i]>=B)px=B;if(px)cand.push({s,px,lo,rng})}
+  cand.sort((a,b)=>a.rng-b.rng);
+  for(const x of cand){const q=Math.floor(Math.min(cash,eqPrev*c.size/100)/(x.px*(1+cost)));if(q<1)continue;const v=q*x.px*(1+cost);cash-=v;pos[x.s.s]={st:x.s,t0:t,entry:x.px,qty:q,rem:q,stop:Math.max(x.lo*.99,x.px*(1-c.sl/100)),tgt:x.px*(1+c.tgt/100),booked:false,days:0,cost:v,got:0}}
+  let mv=0;for(const k in pos){const p=pos[k];mv+=p.rem*p.st.cl[t-p.st.o]}eq.push(cash+mv)}
+ let pk=0,dd=0;for(const v of eq){pk=Math.max(pk,v);dd=Math.max(dd,(pk-v)/pk)}
+ const ix=[];let lastI=null;for(const v of D.idx){if(v!=null)lastI=v;ix.push(lastI)}const i0=ix.findIndex(v=>v!=null);
+ const W=trades.filter(t=>t.pnl>0),Lo=trades.filter(t=>t.pnl<=0),gw=W.reduce((a,t)=>a+t.pnl,0),gl=-Lo.reduce((a,t)=>a+t.pnl,0);
+ return {eq,ix,i0,trades,open:Object.keys(pos).length,ret:(eq.at(-1)/c.capital-1)*100,dd:dd*100,win:trades.length?W.length/trades.length*100:0,aw:W.length?W.reduce((a,t)=>a+t.pct,0)/W.length:0,al:Lo.length?Lo.reduce((a,t)=>a+t.pct,0)/Lo.length:0,pf:gl?gw/gl:null,ir:(ix.at(-1)/ix[i0]-1)*100,stocks:S.length}}
+
+$('#bUni').addEventListener('change',()=>$('#bMsg').textContent='');
+$('#bRun').addEventListener('click',()=>{const c=readCfg();if(!c.uni){$('#bMsg').textContent='First choose the index to backtest on.';$('#bUni').focus();return}if(!D)return;$('#bMsg').textContent='Running…';setTimeout(()=>{const r=backtest(c);$('#bMsg').textContent='';showBt(c,r)},20)});
+let btDraw=null;
+function showBt(c,r){$('#bOut').innerHTML=`<p class="small" style="background:var(--card);padding:10px 14px;border-radius:10px">Requested universe: <b>${esc(c.uni)}</b>. This prototype runs on the ${r.stocks} ${esc(c.lists.replace(',',' + '))} stocks that have daily prices stored (${D.dates[0]} to ${D.asof}). These are stocks that are on the lists today because they already did well, so this demo overstates returns. The live version runs on every member of the chosen index at each past date, including stocks that later fell out of it.</p>
+ <div class="kv"><div><span>Return</span><b class="${cls(r.ret)}">${pc(r.ret)}</b></div><div><span>Smallcap 100, same period</span><b class="${cls(r.ir)}">${pc(r.ir)}</b></div><div><span>Max drawdown</span><b class="dn">−${r.dd.toFixed(1)}%</b></div><div><span>Closed trades</span><b>${r.trades.length}</b></div><div><span>Win rate</span><b>${r.win.toFixed(0)}%</b></div><div><span>Average win</span><b class="up">${pc(r.aw)}</b></div><div><span>Average loss</span><b class="dn">${pc(r.al)}</b></div><div><span>Profit factor</span><b>${r.pf?r.pf.toFixed(2):'–'}</b></div><div><span>Still open</span><b>${r.open}</b></div></div>
+ <div class="fig" style="min-height:260px;margin-top:16px"><svg id="btSvg" role="img" aria-label="Strategy equity versus Smallcap 100"></svg></div>
+ <h3 style="margin-top:16px">Last 15 trades</h3><div class="scroll"><table class="stack">${rows([['Stock',t=>`<button class="sc" style="padding:0;border:0;background:none;text-decoration:underline;width:auto" data-s="${esc(t.s)}">${esc(t.n)}</button>`],['Bought',t=>esc(t.a),'n'],['Sold',t=>esc(t.b),'n'],['Days',t=>t.days,'n'],['Exit',t=>esc(t.why)],['P&L',t=>`<span class="${cls(t.pnl)}">${inr(t.pnl)} (${pc(t.pct)})</span>`,'n']],r.trades.slice(-15).reverse())}</table></div>
+ <p class="note">Backtest results are hypothetical, include the costs entered above, and do not guarantee future returns.</p>`;
+ const n=r.eq.length,A=r.eq.map(v=>v/c.capital*100),B=r.ix.map(v=>v==null?null:v/r.ix[r.i0]*100);
+ if(btDraw){const k=draws.indexOf(btDraw);if(k>=0)draws.splice(k,1)}
+ btDraw=fig('#btSvg',(W,H)=>{const m={l:40,r:100,t:12,b:24},all=A.concat(B).filter(v=>v!=null),mn=Math.min(...all)*.97,mx=Math.max(...all)*1.03,y=v=>m.t+(1-(v-mn)/(mx-mn))*(H-m.t-m.b);
+  return `<line x1="${m.l}" x2="${W-m.r}" y1="${y(100)}" y2="${y(100)}" stroke="${css('--line')}" stroke-width="1.5"/><text x="${m.l-6}" y="${y(100)+4}" text-anchor="end" fill="${css('--mute')}">100</text><path d="${line(B,W,H,m,mn,mx,n)}" stroke="${css('--mute')}" stroke-width="1.8" fill="none"/><path d="${line(A,W,H,m,mn,mx,n)}" stroke="${css('--gold')}" stroke-width="3" fill="none"/><text x="${W-m.r+6}" y="${y(A.at(-1))+4}" fill="${css('--gink')}" font-weight="700">${esc(c.name.slice(0,14))}</text><text x="${W-m.r+6}" y="${y(B.at(-1))+(Math.abs(y(A.at(-1))-y(B.at(-1)))<18?18:4)}" fill="${css('--mute')}">Smallcap 100</text><text x="${m.l}" y="${H-5}" fill="${css('--mute')}">${esc(D.dates[0].slice(0,7))}</text><text x="${W-m.r}" y="${H-5}" text-anchor="end" fill="${css('--mute')}">${esc(D.asof)}</text>`})}
+const SK='dy_strategies';const getSaved=()=>{try{return JSON.parse(localStorage.getItem(SK)||'[]')}catch(e){return[]}};
+let svAsk=null;
+function savedList(){const L=getSaved();$('#saved').innerHTML=L.length?`<p style="font-weight:600;margin-bottom:6px">Saved strategies</p><div class="row" style="gap:10px">${L.map((c,i)=>svAsk===i?`<span class="row" style="gap:6px;border:1.5px solid var(--dn);border-radius:10px;padding:4px 6px 4px 12px"><span class="small">Remove <b>${esc(c.name)}</b>?</span><button class="btn sm" type="button" data-sv-yes="${i}" style="background:var(--dn);color:#fff">Remove</button><button class="btn sm ghost" type="button" data-sv-no>Cancel</button></span>`:`<span class="row" style="gap:0"><button class="btn sm ghost" type="button" data-sv="${i}" style="border-radius:10px 0 0 10px">${esc(c.name)}</button><button class="btn sm ghost" type="button" data-sv-del="${i}" aria-label="Remove ${esc(c.name)}" title="Remove strategy" style="border-radius:0 10px 10px 0;border-left:0;padding:7px 12px;color:var(--dn);border-color:var(--ink);font-size:18px">×</button></span>`).join('')}</div><p class="note">Click a name to load it, or × to remove it.</p>`:''}
+$('#bSave').addEventListener('click',()=>{const c=readCfg();const L=getSaved().filter(x=>x.name!=c.name);L.push(c);svAsk=null;try{localStorage.setItem(SK,JSON.stringify(L.slice(-12)));$('#bMsg').textContent='Saved in this browser.'}catch(e){$('#bMsg').textContent='Could not save in this browser.'}savedList()});
+$('#saved').addEventListener('click',e=>{const d=e.target.closest('[data-sv-del]'),y=e.target.closest('[data-sv-yes]'),n=e.target.closest('[data-sv-no]');
+ if(d){svAsk=+d.dataset.svDel;savedList();return}if(n){svAsk=null;savedList();return}
+ if(y){const L=getSaved(),i=+y.dataset.svYes,nm=(L[i]||{}).name;L.splice(i,1);try{localStorage.setItem(SK,JSON.stringify(L));$('#bMsg').textContent=`Removed "${nm}".`}catch(err){$('#bMsg').textContent='Could not remove in this browser.'}svAsk=null;savedList();return}
+ const b=e.target.closest('[data-sv]');if(!b)return;writeCfg(getSaved()[b.dataset.sv]);$('#bMsg').textContent='Loaded. Run the backtest to see results.'});
+
+/* sector rotation */
+/* ===== Sector Rotation, ported from technofunda-watchlist ===== */
+let SEC=null,secLoad=null,secChart=null,secCur=null,secPeriod='1M',secSector='',secPhase='',SEC_ORDER=[];
+try{const p=localStorage.getItem('dy_secp');if(['1W','1M','3M','6M','1Y'].includes(p))secPeriod=p;secSector=localStorage.getItem('dy_secs')||'';secPhase=localStorage.getItem('dy_secph')||''}catch(e){}
+const SEC_DAYS={'1W':5,'1M':21,'3M':63,'6M':126,'1Y':252},SEC_P=Object.keys(SEC_DAYS),SEC_NAME={'1W':'1 week','1M':'1 month','3M':'3 months','6M':'6 months','1Y':'1 year'};
+const PHASE={Improving:['m-imp','Improving','behind the index over 3 months, but beating it over the last 1 month'],Leading:['m-good','Leading','beating the index over 3 months and 1 month'],Weakening:['m-weak','Weakening','ahead over 3 months, but behind over the last 1 month'],Lagging:['m-bad','Lagging','behind the index over 3 months and 1 month']};
+function loadSectors(){if(!secLoad)secLoad=fetch('sectors.json').then(r=>r.ok?r.json():null).catch(()=>null).then(d=>(SEC=d));return secLoad}
+const spc=v=>v==null?'<span class="mut">—</span>':`<span class="${v>=0?'up':'dn'}">${v>=0?'+':'−'}${Math.abs(v).toFixed(1)}%</span>`;
+async function drawSectors(){const v=$('#vSector');if(!SEC){v.innerHTML='<p class="mute">Loading sector data…</p>';await loadSectors()}if(!SEC||!SEC.subs){v.innerHTML='<p class="mute">Sector Rotation appears after the next robot run.</p>';return}
+ const P=secPeriod,ix=SEC.index.perf,sectorsAll=[...new Set(SEC.subs.map(x=>x.sector))].sort();if(secSector&&!sectorsAll.includes(secSector))secSector='';if(secPhase&&!PHASE[secPhase])secPhase='';
+ const inSector=SEC.subs.filter(x=>!secSector||x.sector===secSector),subs=inSector.filter(x=>!secPhase||x.phase===secPhase).sort((a,b)=>(b.perf[P]??-1e9)-(a.perf[P]??-1e9));SEC_ORDER=subs.map(x=>SEC.subs.indexOf(x));
+ const nStocks=s_=>SEC.subs.filter(x=>x.sector===s_).reduce((t,x)=>t+x.n,0),cnt={};inSector.forEach(x=>{cnt[x.phase]=(cnt[x.phase]||0)+1});
+ const cell=(x,k)=>`<div class="sv ${x.rel[k]!=null&&x.rel[k]>0?'beat':''}${k===P?' sel':''}"><small>${k}</small>${spc(x.perf[k])}</div>`;
+ v.innerHTML=`<div class="st-head"><div><h3 style="margin:0;font-size:22px">Sector Rotation <span class="pill side">${subs.length}</span></h3><div class="mute small">${SEC.total-SEC.unclassified} of ${SEC.total} SP + DT stocks in ${SEC.subs.length} sub-sectors${secSector||secPhase?` · showing ${[secPhase,secSector].filter(Boolean).map(esc).join(' · ')} (${subs.length})`:''} · prices of ${esc(SEC.as_of)}</div></div>
+ <div class="sx-tools"><select id="sec-filter" aria-label="Show sector" style="width:auto;max-width:100%"><option value="">All sectors (${sectorsAll.length})</option>${sectorsAll.map(s_=>`<option value="${esc(s_)}"${s_===secSector?' selected':''}>${esc(s_)} · ${SEC.subs.filter(x=>x.sector===s_).length} sub-sectors, ${nStocks(s_)} stocks</option>`).join('')}</select><div class="ranges" style="margin:0">${SEC_P.map(k=>`<button class="rg" type="button" data-secp="${k}" aria-pressed="${k===P}">${k}</button>`).join('')}</div></div></div>
+ <div class="st-note"><b>Nifty Smallcap 100</b> &nbsp; ${SEC_P.map(k=>`${k} ${spc(ix[k])}`).join(' · ')}<br><small class="mute">Sorted by ${P} performance. Green box = beating the Smallcap 100 over that period. Tap a sub-sector for its chart and stocks.</small></div>
+ ${SEC.unclassified?`<div class="st-note">${SEC.unclassified} stock(s) not sorted into a sub-sector yet; the robot reads up to 60 Screener pages a day, so all are in within a few days.</div>`:''}
+ <div class="sx-cycle"><b>Rotation cycle:</b> ${Object.keys(PHASE).map(k=>`<span class="phs ${PHASE[k][0]}">${k}</span>`).join(' <span class="ar">→</span> ')} <span class="ar">→</span> <small class="mute">back to Improving</small><br><small class="mute">Improving = behind over 3 months but ahead over 1 month (early turn up) · Leading = ahead on both · Weakening = ahead over 3 months but behind over 1 month (slowing) · Lagging = behind on both. Compared with the Nifty Smallcap 100.</small></div>
+ <div class="sx-legend">${Object.keys(PHASE).map(k=>`<button type="button" class="phs ${PHASE[k][0]}" data-secph="${k}" aria-pressed="${k===secPhase}" title="Show only ${k}: ${PHASE[k][2]}">${k} <b>${cnt[k]||0}</b></button>`).join('<span class="ar">→</span>')}${secPhase?'<button type="button" class="phs" data-secph="">✕ Show all</button>':'<small class="mute">Tap a label to show only those sub-sectors</small>'}</div>
+ <div class="sx-list">${subs.length?'':`<p class="mute">No ${esc(secPhase)} sub-sectors${secSector?' in '+esc(secSector):''} right now.</p>`}${subs.map(x=>`<button type="button" class="sx" data-sec="${SEC.subs.indexOf(x)}"><div class="sx-n"><b>${esc(x.name)}</b><small>${esc(x.sector)} · ${x.n} stock${x.n>1?'s':''}</small></div>${SEC_P.map(k=>cell(x,k)).join('')}<div class="sx-p">${x.phase?`<span class="phs ${PHASE[x.phase][0]}">${x.phase}</span>`:''}<small class="mute">${x.rel[P]==null?'':(x.rel[P]>=0?'+':'−')+Math.abs(x.rel[P]).toFixed(1)+' vs index'}</small></div></button>`).join('')}</div>
+ <p class="note">Sub-sectors are a specific grouping made for your list (stocks not yet grouped use Screener's industry). Each sub-sector line is an equal-weight average of its SP + DT stocks. 1W = 5, 1M = 21, 3M = 63, 6M = 126, 1Y = 252 trading days. Sub-sectors with only 1–2 stocks move with those stocks; read them with care. Not investment advice.</p>`;
+ $('#sec-filter').addEventListener('change',e=>{secSector=e.target.value;try{localStorage.setItem('dy_secs',secSector)}catch(x){}drawSectors()})}
+function openSector(i){if(!SEC||!SEC.subs[i])return;secCur=SEC.subs[i];const ord=SEC_ORDER.includes(i)?SEC_ORDER:SEC.subs.map((_,k)=>k),at=ord.indexOf(i),n=ord.length;
+ $('#secT').textContent=secCur.name;$('#secCnt').textContent=n>1?`${at+1} of ${n}`:'';$('#secPrev').disabled=$('#secNext').disabled=n<2;const d=$('#secD');if(!d.open)d.showModal();secWin()}
+function secStep(dd){if(!SEC||!secCur)return;const i=SEC.subs.indexOf(secCur),ord=SEC_ORDER.includes(i)?SEC_ORDER:SEC.subs.map((_,k)=>k);if(ord.length<2)return;openSector(ord[(ord.indexOf(i)+dd+ord.length)%ord.length])}
+async function secWin(){const x=secCur,P=secPeriod,body=$('#secBody');if(!x||!body)return;const ix=SEC.index.perf,stocks=x.stocks.slice().sort((a,b)=>(b[P]??-1e9)-(a[P]??-1e9));
+ body.innerHTML=`<div class="small mute">${esc(x.sector)} · ${x.n} stock${x.n>1?'s':''}${x.phase?` · <span class="phs ${PHASE[x.phase][0]}">${x.phase}</span> <small>${PHASE[x.phase][2]}</small>`:''}</div>
+ <div class="ranges" style="margin-top:10px">${SEC_P.map(k=>`<button class="rg" type="button" data-secp="${k}" aria-pressed="${k===P}">${k}</button>`).join('')}</div>
+ <div class="secchart" id="secchart"></div><div class="sx-key"><span><i style="background:#d4a537"></i>${esc(x.name)}</span><span><i style="background:#8a96a8"></i>Nifty Smallcap 100</span></div>
+ <div class="scroll"><table><thead><tr><th></th>${SEC_P.map(k=>`<th class="n" title="${SEC_NAME[k]}">${k}</th>`).join('')}</tr></thead><tbody><tr><td><b>${esc(x.name)}</b></td>${SEC_P.map(k=>`<td class="n${x.rel[k]>0?' beat':''}">${spc(x.perf[k])}</td>`).join('')}</tr><tr><td>Nifty Smallcap 100</td>${SEC_P.map(k=>`<td class="n">${spc(ix[k])}</td>`).join('')}</tr><tr><td class="mute">Difference</td>${SEC_P.map(k=>`<td class="n">${x.rel[k]==null?'—':(x.rel[k]>=0?'+':'−')+Math.abs(x.rel[k]).toFixed(1)}</td>`).join('')}</tr></tbody></table></div>
+ <h4 style="margin:14px 0 4px">Stocks <small class="mute">(sorted by ${P}, tap to open)</small></h4><div class="scroll"><table><thead><tr><th>Stock</th>${SEC_P.map(k=>`<th class="n">${k}</th>`).join('')}</tr></thead><tbody>${stocks.map(t=>`<tr><td><button type="button" class="sc" style="padding:0;border:0;background:none;text-decoration:underline;width:auto" data-sec-open="${esc(t.s)}">${esc(t.n)}</button> <span class="xc">${esc(t.l)}</span></td>${SEC_P.map(k=>`<td class="n">${spc(t[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+ try{await loadLW()}catch(e){$('#secchart').innerHTML='<p class="mute" style="padding:12px">The chart could not load.</p>';return}
+ if(secChart){secChart.remove();secChart=null}const box=$('#secchart');if(!box)return;const n=SEC_DAYS[P],d=SEC.dates,from=Math.max(0,d.length-1-n);
+ const line=arr=>{const b0=arr[from];return d.slice(from).map((t,k)=>({time:t,value:arr[from+k]!=null&&b0?+(arr[from+k]/b0*100).toFixed(2):null})).filter(p=>p.value!=null)};
+ const rc=v=>{const s=document.createElement('span');s.style.color=`var(${v})`;document.body.appendChild(s);const c=getComputedStyle(s).color;s.remove();return c};
+ secChart=LightweightCharts.createChart(box,{width:box.clientWidth,height:box.clientHeight||260,layout:{background:{type:'solid',color:getComputedStyle(document.body).backgroundColor},textColor:rc('--mute'),fontFamily:'Poppins, sans-serif',fontSize:11},grid:{vertLines:{color:rc('--line')},horzLines:{color:rc('--line')}},rightPriceScale:{borderColor:rc('--line')},timeScale:{borderColor:rc('--line')},handleScroll:false,handleScale:false,localization:{priceFormatter:p=>(p-100>=0?'+':'')+(p-100).toFixed(1)+'%'}});
+ secChart.addLineSeries({color:'#8a96a8',lineWidth:2,lineStyle:2,priceLineVisible:false,lastValueVisible:true}).setData(line(SEC.index.series));
+ secChart.addLineSeries({color:'#d4a537',lineWidth:3,priceLineVisible:false,lastValueVisible:true}).setData(line(x.series));
+ const fit=()=>{if(!secChart||!box.isConnected)return;secChart.applyOptions({width:box.clientWidth,height:box.clientHeight||260});secChart.timeScale().fitContent()};fit();requestAnimationFrame(fit);setTimeout(fit,250)}
+document.addEventListener('click',e=>{const sx=e.target.closest('[data-sec]');if(sx){openSector(+sx.dataset.sec);return}
+ const ph=e.target.closest('[data-secph]');if(ph){secPhase=ph.dataset.secph===secPhase?'':ph.dataset.secph;try{localStorage.setItem('dy_secph',secPhase)}catch(x){}drawSectors();return}
+ const sp=e.target.closest('[data-secp]');if(sp){secPeriod=sp.dataset.secp;try{localStorage.setItem('dy_secp',secPeriod)}catch(x){}drawSectors();if($('#secD').open)secWin();return}
+ const so=e.target.closest('[data-sec-open]');if(so){$('#secD').close();openSP(so.dataset.secOpen,'chart')}});
+$('#secPrev').addEventListener('click',()=>secStep(-1));$('#secNext').addEventListener('click',()=>secStep(1));
+$('#secD').addEventListener('close',()=>{if(secChart){secChart.remove();secChart=null}secCur=null});
+$('#secD').addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!e.target.closest('input,select')){e.preventDefault();secStep(e.key==='ArrowLeft'?-1:1)}});
+
+/* fee */
+
+function feeHist(){const all=D.open.concat(D.closed),cap=(D.auto.settings||[]).reduce((a,s)=>a+(+s.capital||0),0)||1,first=all.map(t=>t.entry_date).sort()[0]||D.asof;
+ const ymd=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`,addM=(d,m)=>{const [y,mo,da]=d.split('-').map(Number);return ymd(new Date(y,mo-1+m,da))},dayBefore=d=>{const [y,mo,da]=d.split('-').map(Number);return ymd(new Date(y,mo-1,da-1))};
+ const ex=[];all.forEach(t=>(t.exits||[]).forEach(x=>ex.push({d:x.date,p:+x.pnl||0})));const unr=D.open.reduce((a,t)=>a+(t.ltp-t.entry)*t.remaining,0);
+ const P=[];for(let s=first;s<=D.asof;s=addM(s,6)){const e=dayBefore(addM(s,6)),cur=D.asof<=e,re=ex.filter(x=>x.d>=s&&x.d<=e).reduce((a,x)=>a+x.p,0),op=cur?unr:0,net=re+op,f=net>0?net*.05:0;P.push({s,e,cur,re,op,net,f,paid:cur?0:f})}
+ const tot=P.reduce((a,p)=>a+p.net,0),paid=P.reduce((a,p)=>a+p.paid,0),due=P.filter(p=>p.cur).reduce((a,p)=>a+p.f,0);
+ $('#fTot').innerHTML=[['Trading since',esc(first)],['Total profit / loss',`<span class="${cls(tot)}">${big(tot)} (${pc(tot/cap*100)})</span>`],['Total fee paid',inr(paid)],['Fee building this period',inr(due)],['Your profit after fees',`<span class="${cls(tot-paid-due)}">${big(tot-paid-due)}</span>`]].map(k=>`<div><span>${k[0]}</span><b>${k[1]}</b></div>`).join('');
+ $('#fHist').innerHTML=rows([['Period',p=>`${esc(p.s)} to ${esc(p.e)}`],['Status',p=>p.cur?'<span class="pill side">Running</span>':'<span class="pill bull">Billed</span>'],['Booked P&amp;L',p=>`<span class="${cls(p.re)}">${inr(p.re)}</span>`,'n'],['Open P&amp;L',p=>p.cur?`<span class="${cls(p.op)}">${inr(p.op)}</span>`:'–','n'],['Net P&amp;L',p=>`<b class="${cls(p.net)}">${inr(p.net)} (${pc(p.net/cap*100)})</b>`,'n'],['Fee (5%)',p=>p.net>0?inr(p.f):'No fee','n'],['Fee paid',p=>p.cur?`<span class="mute">Due ${esc(p.e)}</span>`:inr(p.paid),'n']],P.slice().reverse());
+ const M={};ex.forEach(x=>{const k=x.d.slice(0,7);(M[k]=M[k]||{b:0,n:0}).b+=x.p;M[k].n++});const ck=D.asof.slice(0,7);(M[ck]=M[ck]||{b:0,n:0}).o=unr;
+ const ms=Object.keys(M).sort().reverse(),mn=k=>new Date(k+'-01T00:00:00').toLocaleString('en-IN',{month:'long',year:'numeric'});
+ $('#fMon').innerHTML=rows([['Month',k=>esc(mn(k))],['Sells',k=>M[k].n,'n'],['Booked P&amp;L',k=>`<span class="${cls(M[k].b)}">${inr(M[k].b)}</span>`,'n'],['Open P&amp;L',k=>M[k].o!=null?`<span class="${cls(M[k].o)}">${inr(M[k].o)}</span>`:'–','n'],['Total',k=>{const t=M[k].b+(M[k].o||0);return `<b class="${cls(t)}">${inr(t)}</b>`},'n']],ms);
+ $('#fNote').textContent=`Returns are on ${big(cap)} paper capital across your 4 strategies, after brokerage and taxes. A period is billed on its last day; the first one ends on ${P[0].e}.`}
+function fee(){const st=D.open.map(t=>t.entry_date).concat(D.closed.map(t=>t.entry_date)).sort()[0]||D.asof,re=D.closed.reduce((a,t)=>a+(t.pnl||0),0),un=D.open.reduce((a,t)=>a+(t.ltp-t.entry)*t.remaining+(t.pnl||0),0),p=re+un,f=p>0?p*.05:0;$('#fPeriod').textContent=`Current period: ${st} to ${D.asof} · all your strategies, closed and open trades`;$('#fP').innerHTML=`<span class="${cls(p)}">${big(p)}</span>`;$('#fF').textContent=inr(f);$('#fWhy').textContent=p<=0?'Loss this period: no fee.':`5% of ${big(p)} profit. Final fee is worked out at the end of the 6 months.`;feeHist()}
+
+
+/* ===== Real accounts (Supabase). Runs only when config.js has a project URL and key; otherwise the site stays in demo mode. ===== */
+const CFG=window.DY_CONFIG||{},SB=CFG.supabaseUrl&&CFG.supabaseAnonKey&&window.supabase?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey):null;
+if(SB){
+ const SYNC=['dy_profile','dy_auto','dy_strategies','dy_pos'],origSet=Storage.prototype.setItem,origRem=Storage.prototype.removeItem;let uid=null,loading=false;const timers={};
+ Storage.prototype.setItem=function(k,v){origSet.call(this,k,v);if(this===localStorage&&uid&&!loading&&SYNC.includes(k)){clearTimeout(timers[k]);timers[k]=setTimeout(()=>{let val=null;try{val=JSON.parse(v)}catch(e){}SB.from('user_data').upsert({user_id:uid,key:k,value:val,updated_at:new Date().toISOString()}).then(({error})=>{if(error)console.warn('save failed',k,error.message)})},400)}};
+ const clearLocal=()=>SYNC.forEach(k=>{try{origRem.call(localStorage,k);origRem.call(sessionStorage,k)}catch(e){}});
+ $$('#loginD .dh p.small')[0].textContent='Log in with your Dhanyaatra account.';$$('#signupD .dh p.small')[0].textContent='Your account, settings and trades are saved securely.';
+ $('#loginF').insertAdjacentHTML('beforeend','<p id="lErr" class="small" style="margin:10px 0 0;min-height:1.2em"></p>');
+ const lErr=t=>{$('#lErr').innerHTML=t},sErr=t=>{$('#sErr').innerHTML=t};
+ async function enter(user){if(uid===user.id)return;uid=user.id;loading=true;clearLocal();
+  const {data,error}=await SB.from('user_data').select('key,value').eq('user_id',uid);if(error)console.warn(error.message);
+  const got={};(data||[]).forEach(r=>{got[r.key]=r.value;try{origSet.call(localStorage,r.key,JSON.stringify(r.value))}catch(e){}});
+  const md=user.user_metadata||{};PF=Object.assign({name:md.name||md.full_name||'',email:user.email||'',mobile:md.mobile||'',since:(user.created_at||'').slice(0,10)},got.dy_profile||{});PF.email=user.email||PF.email;
+  ATL=got.dy_auto||{};AT=[];POS=got.dy_pos||{};loading=false;pfSet({});
+  if(!member)setMember(true);try{presets();wl();savedList()}catch(e){}$('#asof').textContent=`Logged in as ${user.email}. Data as of ${D?D.asof:''}`;}
+ function leave(){uid=null;clearLocal();PF={};ATL={};AT=[];POS={};if(member)setMember(false)}
+ // take over the demo handlers (document capture runs first, then stops the demo code)
+ document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='loginF'&&f.id!=='signupF')return;e.preventDefault();e.stopImmediatePropagation();
+  if(f.id==='loginF'){lErr('Logging in…');const {data,error}=await SB.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lPw').value});$('#lPw').value='';
+   if(error){lErr(`<span class="dn">${esc(error.message)}</span>`);return}lErr('');$('#loginD').close();await enter(data.user);location.hash='#portfolio';memRoute();return}
+  const r=pwOk($('#sPw').value);if(!(r.len&&r.cap&&r.dig&&r.sym)){sErr('Password needs at least 8 characters, one capital letter, one digit and one symbol.');return}
+  if($('#sPw').value!==$('#sPw2').value){sErr('The two passwords do not match.');return}
+  sErr('<span class="mute">Creating your account…</span>');
+  const {data,error}=await SB.auth.signUp({email:$('#sEmail').value.trim(),password:$('#sPw').value,options:{data:{name:$('#sName').value.trim(),mobile:$('#sMob').value.trim()},emailRedirectTo:location.origin+location.pathname}});
+  $('#sPw').value='';$('#sPw2').value='';if(error){sErr(esc(error.message));return}
+  if(!data.session){sErr('<span class="up">Account created. Open the link we emailed you to confirm it, then log in.</span>');return}
+  sErr('');$('#signupD').close();await enter(data.user);location.hash='#portfolio';memRoute()},true);
+ document.addEventListener('click',async e=>{const g=e.target.closest('[data-google]'),out=e.target.closest('#logoutBtn,#pfOutAll'),del=e.target.closest('#pfDelBtn');
+  if(g){e.preventDefault();e.stopImmediatePropagation();const {error}=await SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)(g.closest('#loginD')?lErr:sErr)(`<span class="dn">${esc(error.message)}</span>`);return}
+  if(out){e.preventDefault();e.stopImmediatePropagation();await SB.auth.signOut({scope:out.id==='pfOutAll'?'global':'local'});leave();location.hash='#top';scrollTo(0,0);return}
+  if(del){e.preventDefault();e.stopImmediatePropagation();if($('#pfDel').value.trim()!=='DELETE'){$('#pfDelMsg').innerHTML='<span class="dn">Type DELETE in capitals to confirm.</span>';return}
+   const {error}=await SB.rpc('delete_my_account');if(error){$('#pfDelMsg').innerHTML=`<span class="dn">${esc(error.message)}</span>`;return}await SB.auth.signOut();leave();location.hash='#top'}},true);
+ document.addEventListener('submit',async e=>{if(e.target.id!=='pfPwF')return;e.preventDefault();e.stopImmediatePropagation();const m=$('#pfPwMsg'),r=pwOk($('#pfPw1').value);
+  if(!(r.len&&r.cap&&r.dig&&r.sym)){m.innerHTML='<span class="dn">New password needs 8+ characters, a capital letter, a digit and a symbol.</span>';return}if($('#pfPw1').value!==$('#pfPw2').value){m.innerHTML='<span class="dn">The new passwords do not match.</span>';return}
+  m.textContent='Checking…';const {error:e1}=await SB.auth.signInWithPassword({email:PF.email,password:$('#pfPw0').value});if(e1){m.innerHTML='<span class="dn">Current password is not correct.</span>';return}
+  const {error}=await SB.auth.updateUser({password:$('#pfPw1').value});['#pfPw0','#pfPw1','#pfPw2'].forEach(i=>$(i).value='');pfRules();m.innerHTML=error?`<span class="dn">${esc(error.message)}</span>`:'<span class="up">Password changed.</span>'},true);
+ SB.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_OUT')leave();if(ev==='SIGNED_IN'&&session&&uid!==session.user.id&&D)enter(session.user).then(()=>{if(!/#(home|portfolio)/.test(location.hash)){location.hash='#portfolio'}memRoute()})});
+ window.__dyCloud=async()=>{const {data}=await SB.auth.getSession();if(data.session)await enter(data.session.user);else{try{sessionStorage.removeItem('dy_member')}catch(e){}if(member)leave()}};
+}
+fetch('data.json').then(r=>r.json()).then(j=>{D=j;P=D.stocks.filter(s=>s.cl);buildBH();if(window.__dyCloud){window.__dyCloud();return}let m=false;try{m=sessionStorage.getItem('dy_member')=='1'}catch(e){}if(m||location.hash=='#portfolio')setMember(true)}).catch(()=>{});
+addEventListener('hashchange',()=>{if(location.hash=='#portfolio'&&!member)$('#loginD').showModal();memRoute()});
+}
+</script>
+</body>
+</html>

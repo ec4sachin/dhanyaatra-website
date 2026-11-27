@@ -1,0 +1,98 @@
+"""Build the website's data files from a checkout of the technofunda-watchlist robot.
+
+Usage:  python scripts/build_data.py <path-to-technofunda-watchlist> <path-to-this-website>
+Writes: data.json, sectors.json and charts/*.json in the website folder.
+"""
+import csv, json, os, shutil, sys
+
+SRC, OUT = sys.argv[1], sys.argv[2]
+R = os.path.join(SRC, "data") + "/"
+
+
+def num(x):
+    try:
+        return round(float(x), 2)
+    except (TypeError, ValueError):
+        return None
+
+
+def load(name, default=None):
+    try:
+        return json.load(open(R + name))
+    except FileNotFoundError:
+        return default
+
+
+sub, fund = load("subsectors.json", {}), load("fundamentals.json", {})
+# 1-2 years of daily OHLC used by the backtester and sector math
+dates, oh = set(), {}
+for f in os.listdir(R + "ohlc"):
+    rows = {r["date"]: r for r in csv.DictReader(open(R + "ohlc/" + f))}
+    oh[f[:-4]] = rows
+    dates |= set(rows)
+dates = sorted(dates)
+ix = {r["date"]: float(r["close"]) for r in csv.DictReader(open(R + "index_smallcap100.csv"))}
+stocks, wl = [], {}
+keep = ["symbol", "name", "added_on", "source", "last_close", "ema200", "last_fund_check", "fund_result",
+        "marks_detail", "nse", "bse", "ema_basis", "consolidated"]
+for L in ("SP", "DT"):
+    rows = list(csv.DictReader(open(R + L + ".csv")))
+    wl[L] = [{k: r.get(k, "") for k in keep} for r in rows]
+    for r in rows:
+        c, fd = r["symbol"], fund.get(r["symbol"], {})
+        try:
+            md = json.loads(r["marks_detail"]) if r["marks_detail"] else []
+        except ValueError:
+            md = []
+        s = {"s": c, "n": r["name"], "l": L, "a": r["added_on"], "src": r["source"], "c": num(r["last_close"]),
+             "e": num(r["ema200"]), "m": r["fund_result"], "md": [x[:4] for x in md], "sec": sub.get(c, ["", ""])[0],
+             "sub": sub.get(c, ["", ""])[1], "nse": r.get("nse", ""),
+             "f": {k: fd.get(k) for k in ("market_cap", "pe", "roce", "roe", "sales_growth_ttm", "profit_growth_ttm",
+                                          "debt_to_equity", "promoter_holding", "high_52w", "low_52w")}}
+        if c in oh:
+            d = oh[c]
+            first = next(i for i, x in enumerate(dates) if x in d)
+            O, H, Lo, C, last = [], [], [], [], None
+            for x in dates[first:]:
+                last = d.get(x, last)
+                O.append(num(last["open"])); H.append(num(last["high"])); Lo.append(num(last["low"])); C.append(num(last["close"]))
+            s.update(o=first, op=O, h=H, lo=Lo, cl=C)
+        stocks.append(s)
+syms = {r["symbol"] for L in wl for r in wl[L]}
+t, st = load("strategy_trades.json", {}), load("strategies.json", {"strategies": []})
+tk = ("strategy", "strategy_name", "symbol", "name", "entry_date", "entry", "qty", "remaining", "stop", "target", "pnl",
+      "status", "ltp", "exits", "money", "booked", "signal_low", "days")
+sk = ("symbol", "name", "buy_above", "max_open", "stop", "qty", "amount", "range_pct", "risk_pct", "as_of", "add")
+ann = load("announcements.json", {}).get("items", {})
+cat = load("catalysts.json", {})
+data = {
+    "dates": dates, "idx": [ix.get(d) for d in dates], "asof": dates[-1],
+    "idxhist": [[d, c] for d, c in ix.items() if d >= "2023-11-01"],
+    "idxfull": [[d, round(c, 1)] for d, c in ix.items()],
+    "stocks": stocks, "wl": wl, "cfg": {"full": 11, "pass": 5},
+    "open": [{k: x.get(k) for k in tk} for x in t.get("open", [])],
+    "closed": [{k: x.get(k) for k in tk} for x in t.get("closed", [])],
+    "auto": {"settings": st["strategies"],
+             "setups": {k: [{kk: x.get(kk) for kk in sk} for x in v] for k, v in t.get("setups", {}).items()},
+             "capital": t.get("capital", {}), "guard": t.get("guard", {}), "mood": t.get("mood", {}),
+             "realized": t.get("realized", {})},
+    "fund": {k: {kk: vv for kk, vv in v.items() if kk != "sector_path"} for k, v in fund.items() if k in syms},
+    "cat": {k: v for k, v in cat.items() if k in syms},
+    "ann": {k: v for k, v in ann.items() if k in syms},
+}
+# stock charts (one file per stock) and sector rotation, as published by the robot's dashboard
+cdir = os.path.join(OUT, "charts")
+os.makedirs(cdir, exist_ok=True)
+src_charts = os.path.join(SRC, "docs", "charts")
+have = set()
+for f in os.listdir(src_charts):
+    if f[:-5] in syms:
+        shutil.copyfile(os.path.join(src_charts, f), os.path.join(cdir, f))
+        have.add(f[:-5])
+for f in os.listdir(cdir):
+    if f[:-5] not in syms:
+        os.remove(os.path.join(cdir, f))
+data["charts"] = sorted(have)
+shutil.copyfile(os.path.join(SRC, "docs", "sectors.json"), os.path.join(OUT, "sectors.json"))
+json.dump(data, open(os.path.join(OUT, "data.json"), "w"), separators=(",", ":"))
+print(f"data.json: {len(wl['SP'])} SP, {len(wl['DT'])} DT, {len(have)} charts, as of {data['asof']}")
