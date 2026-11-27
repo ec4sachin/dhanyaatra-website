@@ -248,6 +248,60 @@ footer p{max-width:none}
 @media(max-width:900px){.heroTop,.grid3{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.grid2,.gauges{grid-template-columns:minmax(0,1fr)}.pb{grid-template-columns:minmax(0,1fr)}.pb .arr{transform:rotate(90deg)}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}}
+
+/* COMPACT: smaller type and spacing so more fits on one screen */
+body{font-size:14.5px;line-height:1.5}
+h1{font-size:clamp(28px,4vw,42px)}
+h2{font-size:clamp(22px,2.8vw,30px)}
+h3{font-size:17px}
+p{margin-bottom:.7em}
+.small{font-size:13px}
+.band{padding-block:clamp(26px,3.6vw,48px)}
+nav .wrap{padding-block:6px}
+.logo{font-size:18px}.logo svg{width:28px;height:28px}
+nav .links a{font-size:14px;padding:6px 2px}
+.btn{font-size:14px;padding:8px 14px;min-height:38px;border-radius:9px}
+.btn.sm{padding:5px 10px;min-height:32px;font-size:13px}
+.heroTop .lead{font-size:16px}
+.route{height:clamp(200px,24vw,290px);margin-top:16px}
+.grid2,.grid3{gap:16px}
+.panel{padding:14px 16px;border-radius:12px}
+.k{font-size:clamp(22px,2.4vw,28px)}
+label{font-size:13px;margin:7px 0 3px}
+input,select{font-size:14.5px;padding:6px 10px;min-height:36px;border-radius:8px}
+.fig{min-height:210px}
+table{font-size:13.5px}
+th,td{padding:6px 8px}
+th{font-size:12px}
+.pill{font-size:12px;padding:1px 8px}
+.steps{margin-top:12px}
+.step{grid-template-columns:44px minmax(0,1fr);gap:12px;padding-bottom:16px}
+.step:not(:last-child)::before{left:21px;top:42px}
+.dot{width:44px;height:44px;font-size:18px}
+.pb{padding:9px 0}
+.gauge .fig{min-height:130px}
+.tabs{margin-bottom:12px}
+.tabs button{font-size:14px;padding:7px 12px;min-height:38px}
+.cards{gap:10px}
+.sc{padding:10px 12px}
+.wlx{gap:7px}
+.wrow{padding:8px 12px;gap:6px 14px}
+.flow{gap:22px;margin-top:12px}
+.fst{padding:12px 14px}
+.dh{padding:14px 18px}
+.db{padding:14px 18px}
+.kv{gap:8px}.kv div{padding:7px 10px}.kv span{font-size:12px}.kv b{font-size:15px}
+.chartbox{height:clamp(280px,52vh,560px)}
+.secchart{height:220px}
+.sx{padding:7px 10px}
+.sx-list{gap:5px}
+details summary{min-height:28px!important}
+#presets{gap:12px!important}
+#portfolio h2{font-size:21px}
+.wrap{max-width:1360px}
+.acts{flex-direction:row;align-items:center;gap:6px}
+.acts .btn{min-height:30px;padding:4px 10px;font-size:12.5px}.acts .bs{width:30px}
+.wcat{padding:5px 8px}
 </style>
 <script src="config.js"></script>
 <script src="supabase-2.45.4.js"></script>
