@@ -280,7 +280,9 @@ def main():
             continue
         name, sym = str(a.get("name") or a["sym"]), a["sym"]
         word = "at or above" if a.get("op") == "above" else "at or below"
-        arrow = "🔺" if a.get("op") == "above" else "🔻"
+        up = a.get("op") == "above"
+        arrow = "🟢⬆️" if up else "🔴⬇️"   # green for an up move, red for a down move
+        col = "#08814a" if up else "#c42b2b"
         extra = f" (touched ₹{touched:g})" if abs(touched - p) > 1e-9 else ""
         channels = []
         if v.get("alTg", True) and chats.get(uid) and TG:
@@ -288,12 +290,13 @@ def main():
                                    f"Price now: <b>₹{p:g}</b>  ·  <a href=\"{chart_link(sym)}\">📈 Chart</a>  ·  <a href=\"{SITE}\">Dhanyaatra</a>"):
                 channels.append("telegram")
         if v.get("alMail", True) and emails.get(uid):
-            body = (f"<p>🔔 <b>Price alert</b> {arrow}</p><p><b>{html.escape(name)}</b> ({sym}) is {word} ₹{target:g}{extra}.<br>"
+            body = (f"<p>🔔 <b>Price alert</b> <span style=\"color:{col};font-weight:700\">{'▲ UP' if up else '▼ DOWN'}</span></p>"
+                    f"<p><b>{html.escape(name)}</b> ({sym}) is <span style=\"color:{col};font-weight:700\">{word} ₹{target:g}</span>{extra}.<br>"
                     f"Price now: <b>₹{p:g}</b> · {now.strftime('%d %b %Y, %I:%M %p')} IST</p>"
                     f"<p><a href=\"{chart_link(sym)}\">Open chart</a> · <a href=\"{SITE}\">Open Dhanyaatra</a></p>"
                     "<p style=\"color:#667;font-size:12px\">You set this alert on Dhanyaatra. Investments in the securities market "
                     "are subject to market risks. To stop email alerts: Profile → Alerts and notifications.</p>")
-            if send_mail(emails[uid], f"🔔 {name} {word} ₹{target:g} — now ₹{p:g}", body):
+            if send_mail(emails[uid], f"🔔 {'🟢' if up else '🔴'} {name} {word} ₹{target:g} — now ₹{p:g}", body):
                 channels.append("email")
         if not channels:
             continue  # nothing delivered: try again on the next run
