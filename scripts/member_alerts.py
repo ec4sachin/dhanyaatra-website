@@ -156,8 +156,8 @@ def tickers():
             d = json.load(f)
         for lst in (d.get("wl") or {}).values():
             for r in lst:
-                s = str(r.get("symbol") or "")
-                out[s] = r.get("yahoo_override") or (f"{s}.BO" if s.isdigit() else f"{s}.NS")
+                s, nse = str(r.get("symbol") or ""), str(r.get("nse") or "").strip()
+                out[s] = r.get("yahoo_override") or (f"{nse}.NS" if nse else f"{s}.BO" if s.isdigit() else f"{s}.NS")
     except (OSError, ValueError) as e:
         log("data.json not readable:", e)
     return out
@@ -192,7 +192,36 @@ def live_prices(symbols, now, test=False):
                       "bars": [(ts.to_pydatetime(), float(h), float(l)) for ts, h, l in zip(idx, df["High"], df["Low"])]}
         except (KeyError, TypeError, ValueError, AttributeError):
             pass
+    # Stocks Yahoo has no 1-minute bars for (many BSE-only small caps): use the price on the Screener page
+    # (from 9:20 AM, when Screener shows today's price; any time in a test run)
+    if test or now.hour * 60 + now.minute >= 9 * 60 + 20:
+        import time
+        sess, start = requests.Session(), time.time()
+        for s in symbols:
+            if s in out:
+                continue
+            if time.time() - start > 150:
+                log("Screener price lookups stopped (time limit); the rest are checked next run")
+                break
+            p = screener_price(sess, s)
+            if p:
+                out[s] = {"price": p, "bars": []}
+            time.sleep(1)
     return out
+
+
+def screener_price(sess, sym):
+    import re
+    try:
+        r = sess.get(f"https://www.screener.in/company/{sym}/", timeout=30, headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36",
+            "Accept-Language": "en-IN,en;q=0.9"})
+        if r.status_code != 200:
+            return None
+        m = re.search(r"Current Price\s*</span>.{0,400}?<span class=\"number\">([\d,.]+)</span>", r.text, re.S)
+        return round(float(m.group(1).replace(",", "")), 2) if m else None
+    except (requests.RequestException, ValueError):
+        return None
 
 
 def since(a):
