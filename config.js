@@ -8,5 +8,5 @@ window.DY_CONFIG = {
   // Set to true after Google sign-in is switched on in Supabase (Authentication → Sign In / Providers → Google)
   googleSignIn: true,
   // Username of your Telegram bot from @BotFather, without the @ (e.g. "DhanyaatraAlertsBot"). Leave empty until the bot is made.
-  telegramBot: ""
+  telegramBot: "DhanyaatraAlertsBot"
 };
