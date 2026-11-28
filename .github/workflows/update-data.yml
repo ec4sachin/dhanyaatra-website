@@ -1,9 +1,9 @@
 name: Update data from the robot
-# Every weekday morning (after the technofunda-watchlist robot has run) copy its latest lists, trades,
+# Every morning (after the technofunda-watchlist robot has run) copy its latest lists, trades,
 # charts and sector rotation into this website. Can also be started by hand from the Actions tab.
 on:
   schedule:
-    - cron: "15 3 * * 1-5"   # 08:45 IST
+    - cron: "15 3 * * *"   # every day 08:45 IST
   workflow_dispatch:
 permissions:
   contents: write
