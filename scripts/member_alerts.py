@@ -1,0 +1,269 @@
+"""Dhanyaatra member alerts robot (runs every 5 minutes from .github/workflows/member-alerts.yml).
+
+1. Telegram linking: a member presses "Connect Telegram" on the website, which opens the bot with a one-time code
+   (t.me/<bot>?start=<code>). Here we read the bot's new messages, find the member whose profile has that code,
+   and save their chat in the tg_links table.
+2. Price alerts (market hours only): read every member's alerts from Supabase, get live prices (Yahoo 1-minute
+   bars, including the high/low since the alert was made, so a quick touch is not missed), and send each alert
+   that is reached by Telegram and/or email. Sent alerts are written to alert_log so they are never sent twice.
+
+Secrets (GitHub → Settings → Secrets and variables → Actions):
+  SUPABASE_URL, SUPABASE_SERVICE_KEY      required (service_role key: never put it in the website)
+  TELEGRAM_BOT_TOKEN                      for Telegram (from @BotFather)
+  SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM   for email (for Gmail: smtp.gmail.com, 465, an App Password)
+"""
+import html
+import json
+import os
+import smtplib
+import ssl
+import sys
+from datetime import datetime, timedelta, timezone
+from email.mime.text import MIMEText
+from email.utils import formataddr
+
+import requests
+
+IST = timezone(timedelta(hours=5, minutes=30))
+ROOT = os.path.join(os.path.dirname(__file__), "..")
+SITE = os.getenv("SITE_URL", "https://ec4sachin.github.io/dhanyaatra-website/")
+
+SB_URL = (os.getenv("SUPABASE_URL") or "").rstrip("/")
+SB_KEY = os.getenv("SUPABASE_SERVICE_KEY") or ""
+TG = os.getenv("TELEGRAM_BOT_TOKEN") or ""
+SMTP = {k: os.getenv("SMTP_" + k.upper()) or "" for k in ("host", "port", "user", "pass", "from")}
+
+
+def log(*a):
+    msg = " ".join(str(x) for x in a)
+    for secret in (SB_KEY, TG, SMTP["pass"]):
+        if secret:
+            msg = msg.replace(secret, "***")
+    print(msg, flush=True)
+
+
+# ---------------------------------------------------------------- Supabase (service key, server side only)
+def sb(method, path, **kw):
+    h = {"apikey": SB_KEY, "Authorization": f"Bearer {SB_KEY}", "Content-Type": "application/json"}
+    h.update(kw.pop("headers", {}))
+    r = requests.request(method, f"{SB_URL}/rest/v1/{path}", headers=h, timeout=30, **kw)
+    if r.status_code >= 300:
+        raise RuntimeError(f"Supabase {method} {path.split('?')[0]}: {r.status_code} {r.text[:200]}")
+    return r.json() if r.text else None
+
+
+def sb_all(path):
+    out, start = [], 0
+    while True:
+        rows = sb("GET", path, headers={"Range-Unit": "items", "Range": f"{start}-{start + 999}"})
+        out += rows or []
+        if not rows or len(rows) < 1000:
+            return out
+        start += 1000
+
+
+# ---------------------------------------------------------------- Telegram
+def tg_call(method, **data):
+    try:
+        r = requests.post(f"https://api.telegram.org/bot{TG}/{method}", json=data, timeout=30).json()
+        if not r.get("ok"):
+            log(f"Telegram {method} error:", str(r)[:200])
+        return r
+    except (requests.RequestException, ValueError) as e:
+        log(f"Telegram {method} failed:", e)
+        return {"ok": False}
+
+
+def tg_send(chat_id, text):
+    return bool(tg_call("sendMessage", chat_id=chat_id, text=text, parse_mode="HTML",
+                        disable_web_page_preview=True).get("ok"))
+
+
+def link_telegram(profiles):
+    """Read /start <code> messages and connect each member's Telegram chat."""
+    if not TG:
+        return
+    upd = tg_call("getUpdates", timeout=0, allowed_updates=["message"])
+    items = upd.get("result") or []
+    if not items:
+        return
+    by_code = {}
+    for p in profiles:
+        code = str((p.get("value") or {}).get("tg_code") or "")
+        if len(code) >= 8:
+            by_code[code] = p["user_id"]
+    for u in items:
+        m = u.get("message") or {}
+        chat, text = m.get("chat") or {}, (m.get("text") or "").strip()
+        if chat.get("type") != "private":
+            continue
+        if text.startswith("/start"):
+            code = text[6:].strip()
+            uid = by_code.get(code)
+            if uid:
+                sb("POST", "tg_links?on_conflict=user_id", json={"user_id": uid, "chat_id": chat["id"],
+                   "username": (m.get("from") or {}).get("username"), "linked_at": datetime.now(timezone.utc).isoformat()},
+                   headers={"Prefer": "resolution=merge-duplicates,return=minimal"})
+                tg_send(chat["id"], "✅ <b>Dhanyaatra connected.</b>\nYour price alerts will come here. "
+                                    "To stop, use Profile → Alerts and notifications → Disconnect on the website.")
+                log("Linked a Telegram chat")
+            else:
+                tg_send(chat["id"], "Namaste 🙏 To get your Dhanyaatra alerts here, log in at "
+                                    f"<a href=\"{SITE}\">Dhanyaatra</a> → Profile → <b>Connect Telegram</b>.")
+        elif text:
+            tg_send(chat["id"], "This bot only sends your Dhanyaatra price alerts. Set alerts on the website: "
+                                f"<a href=\"{SITE}\">Dhanyaatra</a>.")
+    tg_call("getUpdates", offset=items[-1]["update_id"] + 1, timeout=0)  # mark these messages as read
+
+
+# ---------------------------------------------------------------- email
+def send_mail(to, subject, body_html):
+    if not (SMTP["host"] and SMTP["user"] and SMTP["pass"] and to):
+        return False
+    msg = MIMEText(body_html, "html", "utf-8")
+    msg["Subject"], msg["To"] = subject, to
+    msg["From"] = formataddr(("Dhanyaatra Alerts", SMTP["from"] or SMTP["user"]))
+    try:
+        port = int(SMTP["port"] or 465)
+        if port == 465:
+            with smtplib.SMTP_SSL(SMTP["host"], port, context=ssl.create_default_context(), timeout=30) as s:
+                s.login(SMTP["user"], SMTP["pass"])
+                s.send_message(msg)
+        else:
+            with smtplib.SMTP(SMTP["host"], port, timeout=30) as s:
+                s.starttls(context=ssl.create_default_context())
+                s.login(SMTP["user"], SMTP["pass"])
+                s.send_message(msg)
+        return True
+    except (smtplib.SMTPException, OSError) as e:
+        log("Email failed:", e)
+        return False
+
+
+# ---------------------------------------------------------------- prices
+def market_open(now):
+    t = now.hour * 60 + now.minute
+    return now.weekday() < 5 and 9 * 60 + 15 <= t <= 15 * 60 + 35
+
+
+def tickers():
+    """symbol -> Yahoo ticker, from the website's watchlist data."""
+    out = {}
+    try:
+        with open(os.path.join(ROOT, "data.json"), encoding="utf-8") as f:
+            d = json.load(f)
+        for lst in (d.get("wl") or {}).values():
+            for r in lst:
+                s = str(r.get("symbol") or "")
+                out[s] = r.get("yahoo_override") or (f"{s}.BO" if s.isdigit() else f"{s}.NS")
+    except (OSError, ValueError) as e:
+        log("data.json not readable:", e)
+    return out
+
+
+def live_prices(symbols, now):
+    """{symbol: {"price": last, "bars": [(time, high, low), ...]}} from today's Yahoo 1-minute bars.
+    Only fresh prices count (newest bar under 20 minutes old), so yesterday's close never sends an alert."""
+    import pandas as pd
+    import yfinance as yf
+    tick = tickers()
+    tk = {s: tick.get(s) or (f"{s}.BO" if s.isdigit() else f"{s}.NS") for s in symbols}
+    out = {}
+    if not tk:
+        return out
+    data = yf.download(sorted(set(tk.values())), period="1d", interval="1m", auto_adjust=False,
+                       group_by="ticker", progress=False, threads=True)
+    for s, t in tk.items():
+        try:
+            df = data[t] if isinstance(data.columns, pd.MultiIndex) else data
+            df = df.dropna(subset=["Close"])
+            if df.empty:
+                continue
+            idx = pd.DatetimeIndex(df.index)
+            idx = (idx.tz_localize("UTC") if idx.tz is None else idx).tz_convert(IST)
+            if idx[-1].date() != now.date() or now - idx[-1].to_pydatetime() > timedelta(minutes=20):
+                continue
+            out[s] = {"price": round(float(df["Close"].iloc[-1]), 2),
+                      "bars": [(ts.to_pydatetime(), float(h), float(l)) for ts, h, l in zip(idx, df["High"], df["Low"])]}
+        except (KeyError, TypeError, ValueError, AttributeError):
+            pass
+    return out
+
+
+def since(a):
+    try:
+        t = datetime.fromisoformat(str(a.get("created_ts")).replace("Z", "+00:00"))
+        return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
+def chart_link(sym):
+    return f"https://www.screener.in/company/{sym}/#chart" if sym.isdigit() else \
+        f"https://www.tradingview.com/chart/?symbol=NSE%3A{sym}"
+
+
+# ---------------------------------------------------------------- main
+def main():
+    if not SB_URL or not SB_KEY:
+        log("Supabase is not set up (SUPABASE_URL / SUPABASE_SERVICE_KEY secrets). Nothing to do.")
+        return
+    now = datetime.now(IST)
+    profiles = sb_all("user_data?key=eq.dy_profile&select=user_id,value")
+    link_telegram(profiles)
+    if not (market_open(now) or "--force" in sys.argv):
+        log("Market closed: Telegram links checked, prices not checked.")
+        return
+    sent = {(r["user_id"], r["alert_id"]) for r in sb_all("alert_log?select=user_id,alert_id")}
+    chats = {r["user_id"]: r["chat_id"] for r in sb_all("tg_links?select=user_id,chat_id")}
+    emails = {r["id"]: r.get("email") for r in sb_all("profiles?select=id,email")}
+    todo = []
+    for p in profiles:
+        v = p.get("value") or {}
+        for a in v.get("alerts") or []:
+            if a.get("status") == "active" and a.get("id") and a.get("sym") and (p["user_id"], a["id"]) not in sent:
+                todo.append((p["user_id"], v, a))
+    if not todo:
+        log("No active alerts.")
+        return
+    px = live_prices(sorted({a["sym"] for _, _, a in todo}), now)
+    fired = 0
+    for uid, v, a in todo:
+        info = px.get(a["sym"])
+        if not info:
+            continue
+        p, t0 = info["price"], since(a)
+        bars = [b for b in info["bars"] if b[0] > t0] if t0 else info["bars"][-1:]
+        hi, lo = max([b[1] for b in bars] + [p]), min([b[2] for b in bars] + [p])
+        touched = hi if a.get("op") == "above" else lo
+        target = float(a.get("price") or 0)
+        if not ((a.get("op") == "above" and touched >= target) or (a.get("op") == "below" and touched <= target)):
+            continue
+        name, sym = str(a.get("name") or a["sym"]), a["sym"]
+        word = "at or above" if a.get("op") == "above" else "at or below"
+        arrow = "🔺" if a.get("op") == "above" else "🔻"
+        extra = f" (touched ₹{touched:g})" if abs(touched - p) > 1e-9 else ""
+        channels = []
+        if v.get("alTg", True) and chats.get(uid) and TG:
+            if tg_send(chats[uid], f"🔔 <b>PRICE ALERT</b> {arrow}\n<b>{html.escape(name)}</b> ({sym}) is {word} ₹{target:g}{extra}\n"
+                                   f"Price now: <b>₹{p:g}</b>  ·  <a href=\"{chart_link(sym)}\">📈 Chart</a>  ·  <a href=\"{SITE}\">Dhanyaatra</a>"):
+                channels.append("telegram")
+        if v.get("alMail", True) and emails.get(uid):
+            body = (f"<p>🔔 <b>Price alert</b> {arrow}</p><p><b>{html.escape(name)}</b> ({sym}) is {word} ₹{target:g}{extra}.<br>"
+                    f"Price now: <b>₹{p:g}</b> · {now.strftime('%d %b %Y, %I:%M %p')} IST</p>"
+                    f"<p><a href=\"{chart_link(sym)}\">Open chart</a> · <a href=\"{SITE}\">Open Dhanyaatra</a></p>"
+                    "<p style=\"color:#667;font-size:12px\">You set this alert on Dhanyaatra. Investments in the securities market "
+                    "are subject to market risks. To stop email alerts: Profile → Alerts and notifications.</p>")
+            if send_mail(emails[uid], f"🔔 {name} {word} ₹{target:g} — now ₹{p:g}", body):
+                channels.append("email")
+        if not channels:
+            continue  # nothing delivered: try again on the next run
+        sb("POST", "alert_log", json={"user_id": uid, "alert_id": a["id"], "symbol": sym, "name": name, "op": a.get("op"),
+                                       "price": target, "hit_price": p, "channels": ",".join(channels)},
+           headers={"Prefer": "resolution=ignore-duplicates,return=minimal"})
+        fired += 1
+    log(f"Checked {len(todo)} alert(s), sent {fired}.")
+
+
+if __name__ == "__main__":
+    main()

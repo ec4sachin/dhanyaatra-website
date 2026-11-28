@@ -1,0 +1,38 @@
+name: Member price alerts
+# Every 5 minutes: connect members who pressed Start on the Telegram bot, and during market hours
+# (Mon-Fri 9:15 AM - 3:35 PM India time) send members' price alerts by Telegram and email.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Check prices now even if the market is closed"
+        type: boolean
+        default: false
+concurrency:
+  group: member-alerts
+  cancel-in-progress: false
+jobs:
+  alerts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/requirements-alerts.txt
+      - run: pip install -q -r scripts/requirements-alerts.txt
+      - name: Send alerts
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+        run: python scripts/member_alerts.py ${{ github.event.inputs.force == 'true' && '--force' || '' }}

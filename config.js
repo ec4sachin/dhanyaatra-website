@@ -6,5 +6,7 @@ window.DY_CONFIG = {
   supabaseUrl: "https://flmeekrjwmuzffayalya.supabase.co",
   supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsbWVla3Jqd211emZmYXlhbHlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NjQ1MzUsImV4cCI6MjExMTM0MDUzNX0.YiyJn7A03LhD88zarU_DSYrKzoOcnsHu1-kTbgTTv6o",
   // Set to true after Google sign-in is switched on in Supabase (Authentication → Sign In / Providers → Google)
-  googleSignIn: true
+  googleSignIn: true,
+  // Username of your Telegram bot from @BotFather, without the @ (e.g. "DhanyaatraAlertsBot"). Leave empty until the bot is made.
+  telegramBot: ""
 };

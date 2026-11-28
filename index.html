@@ -341,6 +341,7 @@ details summary{min-height:28px!important}
 .spnote{font-size:11px;margin-top:3px}
 #spV .fkv .v{font-size:14px}
 .sx-n b.sx-cnt{display:inline-block;width:auto;font-size:11.5px;background:var(--navy);color:var(--gold);border-radius:99px;padding:0 8px;font-weight:700}
+.btn[hidden]{display:none!important}
 </style>
 <script src="config.js"></script>
 <script src="supabase-2.45.4.js"></script>
@@ -541,10 +542,14 @@ details summary{min-height:28px!important}
       <form id="pfMobF" hidden style="margin-top:10px"><label for="pfMobN">New mobile number</label><input id="pfMobN" type="tel" required pattern="[6-9][0-9]{9}" maxlength="10" autocomplete="tel" placeholder="10-digit mobile">
        <div class="row" style="margin-top:8px"><button class="btn sm" type="submit">Save mobile</button><button class="btn sm ghost" type="button" id="pfMobX">Cancel</button><span class="small" id="pfMobMsg"></span></div></form></div></div>
     <div class="panel"><h3 style="font-size:17px">Alerts and notifications</h3>
-     <label for="pfTg">Telegram chat ID</label><input id="pfTg" inputmode="numeric" placeholder="From @userinfobot, e.g. 123456789">
+     <div class="row" style="justify-content:space-between;gap:8px"><span>Telegram: <b id="pfTgS">Not connected</b></span><span class="row" style="gap:6px"><button class="btn sm" type="button" id="pfTgC">Connect Telegram</button><button class="btn sm ghost" type="button" id="pfTgD" hidden>Disconnect</button></span></div>
+     <p class="note" id="pfTgN" style="margin:4px 0 6px"></p>
+     <label class="chk"><input type="checkbox" id="pfAlTg" checked>Send my price alerts on Telegram</label>
+     <label class="chk"><input type="checkbox" id="pfAlMail" checked>Send my price alerts by email</label>
      <label class="chk"><input type="checkbox" id="pfN1" checked>Telegram: every buy and sell</label>
      <label class="chk"><input type="checkbox" id="pfN3">Email: monthly performance report</label>
-     <div class="row" style="margin-top:8px"><button class="btn sm" type="button" id="pfNSave">Save alerts</button><span class="small" id="pfNMsg"></span></div></div>
+     <div class="row" style="margin-top:8px"><button class="btn sm" type="button" id="pfNSave">Save alerts</button><span class="small" id="pfNMsg"></span></div>
+     <p class="note">Price alerts are checked every 5 minutes on market days (9:15 AM – 3:35 PM). Set them on any stock: Chart → right-click, or the 🔔 Alert tab.</p></div>
    </div>
    <div style="display:grid;gap:20px">
     <div class="panel"><h3 style="font-size:17px">Account summary</h3><div class="kv" id="pfSum"></div><div class="row" style="margin-top:12px"><button class="btn sm ghost" type="button" id="pfToBroker">Manage broker and strategies</button><button class="btn sm ghost" type="button" id="pfToFee">View fee</button></div></div>
@@ -843,15 +848,15 @@ $('#catD').addEventListener('click',e=>{if(e.target.closest('[data-catclose]')||
 function toast(t){const el=$('#toast');el.innerHTML=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,4200)}
 /* price alerts: saved to the member's account (inside the profile) */
 const ALS=()=>Array.isArray(PF.alerts)?PF.alerts:[];
-function addAlert(r,op,price){price=Math.round(+price*100)/100;if(!(price>0)){toast('Enter a price above ₹0.');return false}const a=ALS().slice();a.push({id:Date.now().toString(36),sym:r.symbol,name:r.name||r.symbol,op,price,created:D.asof,status:'active'});pfSet({alerts:a});toast(`🔔 Alert set: ${esc(r.name||r.symbol)} ${op==='above'?'at or above':'at or below'} ${fmtINR(price)}`);if(spCur&&curTab==='alert')spDraw();return true}
+function addAlert(r,op,price){price=Math.round(+price*100)/100;if(!(price>0)){toast('Enter a price above ₹0.');return false}const a=ALS().slice();a.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),sym:r.symbol,name:r.name||r.symbol,op,price,created:todayStr(),created_ts:new Date().toISOString(),status:'active'});pfSet({alerts:a});toast(`🔔 Alert set: ${esc(r.name||r.symbol)} ${op==='above'?'at or above':'at or below'} ${fmtINR(price)}`);if(spCur&&curTab==='alert')spDraw();return true}
 function delAlert(id){pfSet({alerts:ALS().filter(a=>a.id!==id)});if(spCur&&curTab==='alert')spDraw()}
-function checkAlerts(){if(!D)return;let hits=[];const a=ALS().map(x=>{if(x.status!=='active')return x;const [r]=findRow(x.sym),c=r?num(r.last_close):null;if(c&&((x.op==='above'&&c>=x.price)||(x.op==='below'&&c<=x.price))){const y={...x,status:'hit',hit_on:D.asof,hit_px:c};hits.push(y);return y}return x});
+function checkAlerts(){if(!D||PERMEM)return;let hits=[];const a=ALS().map(x=>{if(x.status!=='active')return x;const [r]=findRow(x.sym),c=r?num(r.last_close):null;if(c&&((x.op==='above'&&c>=x.price)||(x.op==='below'&&c<=x.price))){const y={...x,status:'hit',hit_on:D.asof,hit_px:c};hits.push(y);return y}return x});
  if(hits.length){pfSet({alerts:a});toast(`🔔 ${hits.length} price alert${hits.length>1?'s':''} reached: `+hits.map(x=>`${esc(x.name)} ${fmtINR(x.hit_px)}`).join(', '))}}
 function alertHTML(r){const c=num(r.last_close),mine=ALS().filter(a=>a.sym===r.symbol);
  return `<div class="aform"><label for="a-op">Alert me when the price is</label><select id="a-op"><option value="above">at or above</option><option value="below">at or below</option></select><span>₹</span><input id="a-price" type="number" inputmode="decimal" step="0.05" min="0" placeholder="${c?Math.round(c):'price'}" aria-label="Alert price" style="width:130px"><button class="btn sm" type="button" data-save-alert>🔔 Set alert</button></div>
  <p class="note">Tip: you can also right-click on the chart (long-press on a phone) and pick a price.</p>
- ${mine.length?`<h3 style="margin-top:14px">Alerts for this stock (${mine.length})</h3>${mine.map(a=>`<div class="alr"><span>${a.op==='above'?'At or above':'At or below'} <b>${fmtINR(a.price)}</b> <span class="mute small">· set ${esc(a.created)}</span>${a.status==='hit'?` <span class="pill bull">Reached ${esc(a.hit_on)} at ${fmtINR(a.hit_px)}</span>`:' <span class="pill side">Active</span>'}</span><button class="btn sm ghost" type="button" data-del-alert="${esc(a.id)}">Delete</button></div>`).join('')}`:''}
- <p class="note">Alerts are checked against each day's closing price and saved to your account, so they show on every device. Last close ${c?fmtINR(c):'—'}.</p>`}
+ ${mine.length?`<h3 style="margin-top:14px">Alerts for this stock (${mine.length})</h3>${mine.map(a=>`<div class="alr"><span>${a.op==='above'?'At or above':'At or below'} <b>${fmtINR(a.price)}</b> <span class="mute small">· set ${esc(a.created)}</span>${a.status==='hit'?` <span class="pill bull">Reached ${esc(a.hit_on)} at ${fmtINR(a.hit_px)}</span>${a.sent?` <span class="mute small">sent by ${esc(a.sent.replace(',',' and '))}</span>`:''}`:' <span class="pill side">Active</span>'}</span><button class="btn sm ghost" type="button" data-del-alert="${esc(a.id)}">Delete</button></div>`).join('')}`:''}
+ <p class="note">${PERMEM?`Checked every 5 minutes on market days (9:15 AM – 3:35 PM) and sent to you by ${[PF.alTg!==false&&TGL?'Telegram':'',PF.alMail!==false?'email':''].filter(Boolean).join(' and ')||'— nothing (switch on Telegram or email in Profile)'}${TGL?'':'. Connect Telegram in Profile → Alerts and notifications'}.`:'Demo: alerts are checked with the daily closing price.'} Last close ${c?fmtINR(c):'—'}.</p>`}
 function closeCtx(){const m=$('#ctx');if(m)m.hidden=true}
 function openCtx(x,y,price){if(!spCur)return;const m=$('#ctx'),c=num(spCur.r.last_close),up=!c||price>=c,it=(op,l)=>`<button type="button" role="menuitem" data-ctx-op="${op}" data-ctx-price="${price}">🔔 ${l} ${fmtINR(price)}</button>`;
  m.innerHTML=`<div class="hd">${esc(spCur.r.name||spCur.r.symbol)} · ${fmtINR(price)}${c?' · last close '+fmtINR(c):''}</div>`+(up?it('above','Alert when price goes above')+it('below','Alert when price falls below'):it('below','Alert when price falls below')+it('above','Alert when price goes above'))+`<button type="button" role="menuitem" data-ctx-custom="${price}">✏️ Alert at a different price…</button>`;
@@ -955,11 +960,15 @@ function pfSet(o,fresh){if(fresh)PF={};Object.assign(PF,o);for(const st of ['loc
 $('#pfMobBtn').addEventListener('click',()=>{$('#pfMobF').hidden=false;$('#pfMobN').value=PF.mobile||'';$('#pfMobMsg').textContent='';$('#pfMobN').focus()});
 $('#pfMobX').addEventListener('click',()=>{$('#pfMobF').hidden=true});
 $('#pfMobF').addEventListener('submit',e=>{e.preventDefault();const m=$('#pfMobN').value.trim();if(!/^[6-9]\d{9}$/.test(m)){$('#pfMobMsg').innerHTML='<span class="dn">Enter a 10-digit number starting with 6, 7, 8 or 9.</span>';return}if(m===PF.mobile){$('#pfMobF').hidden=true;return}pfSet({mobile:m});$('#pfMobV').textContent=m;$('#pfMobF').hidden=true;$('#pfMobMsg').textContent=''});
+let TGL=null,ALOG={};const TGBOT=(window.DY_CONFIG||{}).telegramBot||'';
+function tgRender(){const s=$('#pfTgS');if(!s)return;const on=!!TGL;s.textContent=on?('Connected'+(TGL.username?' (@'+TGL.username+')':'')):'Not connected';s.className=on?'up':'';$('#pfTgC').hidden=on;$('#pfTgD').hidden=!on;
+ $('#pfTgN').textContent=on?'Price alerts come to this Telegram chat.':(PF.tg_code&&TGL===false?'Pressed Start in Telegram? It connects within 5 minutes; refresh this page to see it.':'Opens the Dhanyaatra bot in Telegram. Press Start there, and your alerts come to Telegram.')}
+$('#pfTgC').addEventListener('click',()=>{$('#pfTgN').innerHTML='<span class="dn">Telegram alerts work with a real Dhanyaatra account (not the demo).</span>'});
 function pfRender(){const nm=PF.name||(PF.email?PF.email.split('@')[0]:'Member');$('#pfAv').textContent=nm.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();$('#pfHead').textContent=nm;$('#pfSub').textContent=PF.email||'Add your email below';
- $('#pfEmailV').textContent=PF.email||'Not added';$('#pfMobV').textContent=PF.mobile||'Not added';$('#pfTg').value=PF.tg||'';['pfN1','pfN3'].forEach((k,i)=>{if(PF.n)$('#'+k).checked=!!PF.n[i]});$('#pf2fa').checked=PF.tfa!==false;
+ $('#pfEmailV').textContent=PF.email||'Not added';$('#pfMobV').textContent=PF.mobile||'Not added';$('#pfAlTg').checked=PF.alTg!==false;$('#pfAlMail').checked=PF.alMail!==false;tgRender();['pfN1','pfN3'].forEach((k,i)=>{if(PF.n)$('#'+k).checked=!!PF.n[i]});$('#pf2fa').checked=PF.tfa!==false;
  const on=(AT.length?AT:(D&&D.auto?D.auto.settings:[])).filter(s=>s.on).length;
  $('#pfSum').innerHTML=[['Member since',esc(PF.since||(D?D.asof:'–'))],['Fee plan','5% of profit'],['Broker','Not connected'],['Strategies ON',on+' of 4'],['Mode','Paper trading']].map(k=>`<div><span>${k[0]}</span><b>${k[1]}</b></div>`).join('')}
-$('#pfNSave').addEventListener('click',()=>{const tg=$('#pfTg').value.trim();if(tg&&!/^-?\d{5,15}$/.test(tg)){$('#pfNMsg').innerHTML='<span class="dn">Telegram chat ID should be numbers only.</span>';return}pfSet({tg,n:['pfN1','pfN3'].map(k=>$('#'+k).checked)});$('#pfNMsg').innerHTML='<span class="up">Alert choices saved.</span>'});
+$('#pfNSave').addEventListener('click',()=>{pfSet({alTg:$('#pfAlTg').checked,alMail:$('#pfAlMail').checked,n:['pfN1','pfN3'].map(k=>$('#'+k).checked)});$('#pfNMsg').innerHTML='<span class="up">Alert choices saved.</span>'});
 const pfRules=()=>{const r=pwOk($('#pfPw1').value);$$('#pfRules li').forEach(li=>{const ok=r[li.dataset.k];li.textContent=(ok?'✓ ':'✗ ')+li.textContent.replace(/^[✓✗] /,'');li.style.color=ok?'var(--up)':'var(--mute)';li.style.fontWeight=ok?'600':'400'})};
 $('#pfPw1').addEventListener('input',pfRules);pfRules();
 $('#pfPwF').addEventListener('submit',e=>{e.preventDefault();const m=$('#pfPwMsg'),r=pwOk($('#pfPw1').value);if(!(r.len&&r.cap&&r.dig&&r.sym)){m.innerHTML='<span class="dn">New password needs 8+ characters, a capital letter, a digit and a symbol.</span>';return}if($('#pfPw1').value!==$('#pfPw2').value){m.innerHTML='<span class="dn">The new passwords do not match.</span>';return}['#pfPw0','#pfPw1','#pfPw2'].forEach(i=>$(i).value='');pfRules();m.innerHTML='<span class="up">Password changed (demo: nothing is stored).</span>'});
@@ -1167,7 +1176,20 @@ if(SB){
   const got={};(data||[]).forEach(r=>{got[r.key]=r.value;try{origSet.call(localStorage,r.key,JSON.stringify(r.value))}catch(e){}});
   const md=user.user_metadata||{};PF=Object.assign({name:md.name||md.full_name||'',email:user.email||'',mobile:md.mobile||'',since:(user.created_at||'').slice(0,10)},got.dy_profile||{});PF.email=user.email||PF.email;
   ATL=got.dy_auto||{};AT=[];POS=got.dy_pos||{};loading=false;pfSet({});
-  if(!member)setMember(true);try{presets();wl();savedList();drawTrades();fee();setTimeout(checkAlerts,600)}catch(e){}if(!PF.mobile)askMobile(user);$('#asof').textContent=`Logged in as ${user.email}. Data as of ${D?D.asof:''}`;}
+  if(!member)setMember(true);try{presets();wl();savedList();drawTrades();fee();setTimeout(checkAlerts,600)}catch(e){}if(!PF.mobile)askMobile(user);$('#asof').textContent=`Logged in as ${user.email}. Data as of ${D?D.asof:''}`;alertSync()}
+ async function alertSync(){if(!uid)return;const me=uid;const [t,l]=await Promise.all([SB.from('tg_links').select('chat_id,username').eq('user_id',me).maybeSingle(),SB.from('alert_log').select('alert_id,hit_price,hit_at,channels').eq('user_id',me)]);if(uid!==me)return;
+  TGL=t.error?null:(t.data||false);
+  if(!l.error){ALOG={};(l.data||[]).forEach(r=>ALOG[r.alert_id]=r);let ch=false;const a=ALS().map(x=>{const r=ALOG[x.id];if(r&&(x.status!=='hit'||!x.sent)){ch=true;return {...x,status:'hit',hit_on:(r.hit_at||'').slice(0,10),hit_px:+r.hit_price,sent:r.channels}}return x});
+   if(ch){const nw=a.filter(x=>x.sent&&!ALS().some(y=>y.id===x.id&&y.status==='hit'));pfSet({alerts:a});if(nw.length)toast(`🔔 ${nw.length} price alert${nw.length>1?'s':''} reached: `+nw.map(x=>`${esc(x.name)} ${fmtINR(x.hit_px)}`).join(', '))}}
+  tgRender();if(spCur&&curTab==='alert')spDraw()}
+ setInterval(()=>{if(uid&&!document.hidden)alertSync()},5*60*1000);
+ let tgPoll=null;
+ document.addEventListener('click',async e=>{const c=e.target.closest('#pfTgC'),d=e.target.closest('#pfTgD');if(!c&&!d)return;e.preventDefault();e.stopImmediatePropagation();if(!uid)return;
+  if(c){if(!TGBOT){$('#pfTgN').innerHTML='<span class="dn">The Dhanyaatra Telegram bot is not set up yet.</span>';return}
+   if(!PF.tg_code||PF.tg_code.length<12){const b=new Uint8Array(9);crypto.getRandomValues(b);pfSet({tg_code:[...b].map(x=>x.toString(36).padStart(2,'0')).join('').slice(0,16)})}
+   window.open(`https://t.me/${TGBOT}?start=${PF.tg_code}`,'_blank','noopener');if(TGL==null)TGL=false;tgRender();
+   clearInterval(tgPoll);let k=0;tgPoll=setInterval(async()=>{k++;await alertSync();if(TGL||k>=16)clearInterval(tgPoll)},30000);return}
+  if(d){const {error}=await SB.from('tg_links').delete().eq('user_id',uid);if(error){$('#pfTgN').innerHTML=`<span class="dn">${esc(error.message)}</span>`;return}TGL=false;tgRender()}},true);
 
  function askMobile(user){$('#mobEmail').textContent=user.email||'';$('#mobNo').value='';$('#mobErr').textContent='';const d=$('#mobD');if(!d.open)d.showModal()}
  $('#mobD').addEventListener('cancel',e=>e.preventDefault());
@@ -1177,7 +1199,7 @@ if(SB){
  $('#mobOut').addEventListener('click',async()=>{$('#mobD').close();await SB.auth.signOut();leave();location.hash='#top'});
  document.addEventListener('submit',async e=>{if(e.target.id!=='pfMobF')return;e.preventDefault();e.stopImmediatePropagation();const m=$('#pfMobN').value.trim(),msg=$('#pfMobMsg');if(!/^[6-9]\d{9}$/.test(m)){msg.innerHTML='<span class="dn">Enter a 10-digit number starting with 6, 7, 8 or 9.</span>';return}if(m===PF.mobile){$('#pfMobF').hidden=true;return}
   msg.textContent='Saving…';const r1=await SB.auth.updateUser({data:{mobile:m}}),r2=await SB.from('profiles').update({mobile:m}).eq('id',uid);if(r1.error||r2.error){msg.innerHTML=`<span class="dn">${esc((r1.error||r2.error).message)}</span>`;return}pfSet({mobile:m});$('#pfMobV').textContent=m;msg.textContent='';$('#pfMobF').hidden=true},true);
- function leave(){uid=null;entering=null;clearLocal();PF={};ATL={};AT=[];POS={};if(member)setMember(false)}
+ function leave(){TGL=null;ALOG={};uid=null;entering=null;clearLocal();PF={};ATL={};AT=[];POS={};if(member)setMember(false)}
  // take over the demo handlers (document capture runs first, then stops the demo code)
  document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='loginF'&&f.id!=='signupF')return;e.preventDefault();e.stopImmediatePropagation();
   if(f.id==='loginF'){lErr('Logging in…');const {data,error}=await SB.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lPw').value});$('#lPw').value='';
