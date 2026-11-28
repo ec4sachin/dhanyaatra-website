@@ -81,6 +81,20 @@ def tg_send(chat_id, text):
                         disable_web_page_preview=True).get("ok"))
 
 
+def tg_photo(chat_id, path, caption):
+    """Alert with a small green / red triangle picture; plain message if the picture cannot be sent."""
+    try:
+        with open(path, "rb") as f:
+            r = requests.post(f"https://api.telegram.org/bot{TG}/sendPhoto", timeout=30, files={"photo": f},
+                              data={"chat_id": chat_id, "caption": caption, "parse_mode": "HTML"}).json()
+        if r.get("ok"):
+            return True
+        log("Telegram sendPhoto error:", str(r)[:200])
+    except (OSError, requests.RequestException, ValueError) as e:
+        log("Telegram sendPhoto failed:", e)
+    return tg_send(chat_id, caption)
+
+
 def link_telegram(profiles):
     """Read /start <code> messages and connect each member's Telegram chat."""
     if not TG:
@@ -281,12 +295,12 @@ def main():
         name, sym = str(a.get("name") or a["sym"]), a["sym"]
         word = "at or above" if a.get("op") == "above" else "at or below"
         up = a.get("op") == "above"
-        arrow = "🟢⬆️" if up else "🔴⬇️"   # green for an up move, red for a down move
+        arrow = "▲" if up else "▼"   # the picture above the message shows it in green (up) or red (down)
         col = "#08814a" if up else "#c42b2b"
         extra = f" (touched ₹{touched:g})" if abs(touched - p) > 1e-9 else ""
         channels = []
         if v.get("alTg", True) and chats.get(uid) and TG:
-            if tg_send(chats[uid], f"🔔 <b>PRICE ALERT</b> {arrow}\n<b>{html.escape(name)}</b> ({sym}) is {word} ₹{target:g}{extra}\n"
+            if tg_photo(chats[uid], os.path.join(ROOT, "img", "alert-up.png" if up else "alert-down.png"), f"🔔 <b>PRICE ALERT</b> {arrow}\n<b>{html.escape(name)}</b> ({sym}) is {word} ₹{target:g}{extra}\n"
                                    f"Price now: <b>₹{p:g}</b>  ·  <a href=\"{chart_link(sym)}\">📈 Chart</a>  ·  <a href=\"{SITE}\">Dhanyaatra</a>"):
                 channels.append("telegram")
         if v.get("alMail", True) and emails.get(uid):
