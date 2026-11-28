@@ -342,6 +342,7 @@ details summary{min-height:28px!important}
 #spV .fkv .v{font-size:14px}
 .sx-n b.sx-cnt{display:inline-block;width:auto;font-size:11.5px;background:var(--navy);color:var(--gold);border-radius:99px;padding:0 8px;font-weight:700}
 .btn[hidden]{display:none!important}
+.tgsteps{margin:0 0 4px;padding-left:1.3em}.tgsteps li{margin:4px 0}#tgQR svg{width:170px;height:170px;background:#fff;padding:8px;border-radius:10px;border:1px solid var(--line)}
 </style>
 <script src="config.js"></script>
 <script src="supabase-2.45.4.js"></script>
@@ -610,6 +611,12 @@ details summary{min-height:28px!important}
 <div class="db"><div class="row" style="justify-content:space-between"><div class="row" style="gap:6px" id="bhRanges"><button class="btn sm ghost" data-r="126">6M</button><button class="btn sm ghost" data-r="252">1Y</button><button class="btn sm ghost" data-r="756">3Y</button><button class="btn sm ghost" data-r="1260">5Y</button><button class="btn sm" data-r="0">All</button></div><div class="row" style="gap:6px"><button class="btn sm ghost" id="bhOut" aria-label="Zoom out">−</button><button class="btn sm ghost" id="bhIn" aria-label="Zoom in">+</button></div></div>
 <p class="small" id="bhRead" style="margin:12px 0 4px;min-height:1.6em"></p><div class="fig" style="min-height:min(380px,55vh);touch-action:none;cursor:grab" id="bhBox"><svg id="bhSvg" role="img" aria-label="Breadth history chart"></svg></div><p class="note">Scroll or use + / − to zoom, drag to move left or right, point at the line to read a date.</p></div></dialog>
 <dialog id="secD"><div class="dh"><h3 style="margin:0" id="secT"></h3><div class="row" style="gap:8px"><button class="btn sm ghost" type="button" id="secPrev" style="color:#fff">‹ Prev</button><span class="small" id="secCnt" style="color:#c9d3e3"></span><button class="btn sm ghost" type="button" id="secNext" style="color:#fff">Next ›</button><button class="x" type="button" data-close aria-label="Close">×</button></div></div><div class="db" id="secBody"></div></dialog>
+<dialog id="tgD" style="max-width:min(460px,94vw)"><div class="dh"><div><h3 style="margin:0">Connect Telegram</h3><p class="small" style="margin:2px 0 0;color:#c9d3e3">Get your price alerts on Telegram, free.</p></div><button class="x" type="button" data-tgclose aria-label="Close">×</button></div>
+ <div class="db" id="tgB"><ol class="tgsteps"><li><b>Tap “Open Telegram”</b> (or scan the code with your phone camera).</li><li>In Telegram, press <b>START</b>. That's all.</li></ol>
+ <div style="text-align:center;margin:12px 0"><a class="btn" id="tgOpen" href="#" target="_blank" rel="noopener" style="justify-content:center;min-width:220px">✈️ Open Telegram</a></div>
+ <div id="tgQR" style="display:grid;place-items:center;margin:6px 0"></div>
+ <p class="small" id="tgW" style="text-align:center;margin:8px 0 0"></p>
+ <p class="note" style="text-align:center">No Telegram yet? Install it from the Play Store / App Store with your mobile number, then come back here.</p></div></dialog>
 <dialog id="catD"><div class="dh"><h3 style="margin:0" id="catT"></h3><button class="x" type="button" data-catclose aria-label="Close">×</button></div><div class="db" id="catB"></div></dialog>
 <div class="ctx" id="ctx" role="menu" hidden></div><div class="toast" id="toast" role="status" hidden></div>
 <dialog id="ordD" style="max-width:min(460px,94vw)"></dialog>
@@ -962,7 +969,7 @@ $('#pfMobX').addEventListener('click',()=>{$('#pfMobF').hidden=true});
 $('#pfMobF').addEventListener('submit',e=>{e.preventDefault();const m=$('#pfMobN').value.trim();if(!/^[6-9]\d{9}$/.test(m)){$('#pfMobMsg').innerHTML='<span class="dn">Enter a 10-digit number starting with 6, 7, 8 or 9.</span>';return}if(m===PF.mobile){$('#pfMobF').hidden=true;return}pfSet({mobile:m});$('#pfMobV').textContent=m;$('#pfMobF').hidden=true;$('#pfMobMsg').textContent=''});
 let TGL=null,ALOG={};const TGBOT=(window.DY_CONFIG||{}).telegramBot||'';
 function tgRender(){const s=$('#pfTgS');if(!s)return;const on=!!TGL;s.textContent=on?('Connected'+(TGL.username?' (@'+TGL.username+')':'')):'Not connected';s.className=on?'up':'';$('#pfTgC').hidden=on;$('#pfTgD').hidden=!on;
- $('#pfTgN').textContent=on?'Price alerts come to this Telegram chat.':(PF.tg_code&&TGL===false?'Pressed Start in Telegram? It connects within 5 minutes; refresh this page to see it.':'Opens the Dhanyaatra bot in Telegram. Press Start there, and your alerts come to Telegram.')}
+ $('#pfTgN').textContent=on?'Price alerts come to this Telegram chat.':(PF.tg_code&&TGL===false?'Pressed START in Telegram? It connects within a few minutes.':'Two taps: open Telegram and press START. No chat ID needed.')}
 $('#pfTgC').addEventListener('click',()=>{$('#pfTgN').innerHTML='<span class="dn">Telegram alerts work with a real Dhanyaatra account (not the demo).</span>'});
 function pfRender(){const nm=PF.name||(PF.email?PF.email.split('@')[0]:'Member');$('#pfAv').textContent=nm.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();$('#pfHead').textContent=nm;$('#pfSub').textContent=PF.email||'Add your email below';
  $('#pfEmailV').textContent=PF.email||'Not added';$('#pfMobV').textContent=PF.mobile||'Not added';$('#pfAlTg').checked=PF.alTg!==false;$('#pfAlMail').checked=PF.alMail!==false;tgRender();['pfN1','pfN3'].forEach((k,i)=>{if(PF.n)$('#'+k).checked=!!PF.n[i]});$('#pf2fa').checked=PF.tfa!==false;
@@ -1183,12 +1190,17 @@ if(SB){
    if(ch){const nw=a.filter(x=>x.sent&&!ALS().some(y=>y.id===x.id&&y.status==='hit'));pfSet({alerts:a});if(nw.length)toast(`🔔 ${nw.length} price alert${nw.length>1?'s':''} reached: `+nw.map(x=>`${esc(x.name)} ${fmtINR(x.hit_px)}`).join(', '))}}
   tgRender();if(spCur&&curTab==='alert')spDraw()}
  setInterval(()=>{if(uid&&!document.hidden)alertSync()},5*60*1000);
- let tgPoll=null;
+ let tgPoll=null,qrLoad=null;
+ function tgQR(link){const box=$('#tgQR');box.innerHTML='';if(matchMedia('(max-width:720px)').matches)return;
+  if(!qrLoad)qrLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src='qrcode-1.4.4.js';s.onload=ok;s.onerror=e=>{qrLoad=null;no(e)};document.head.appendChild(s)});
+  qrLoad.then(()=>{const q=qrcode(0,'M');q.addData(link);q.make();box.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})+'<p class="small mute" style="margin:6px 0 0">On a computer? Scan with your phone camera.</p>'}).catch(()=>{})}
+ $('#tgOpen').addEventListener('click',()=>{$('#tgW').innerHTML='Waiting for you to press <b>START</b> in Telegram… you will get a “Dhanyaatra connected ✅” message there within a few minutes. You can close this window.'});
+ $('#tgD').addEventListener('click',e=>{if(e.target.closest('[data-tgclose]')||e.target===e.currentTarget)$('#tgD').close()});
  document.addEventListener('click',async e=>{const c=e.target.closest('#pfTgC'),d=e.target.closest('#pfTgD');if(!c&&!d)return;e.preventDefault();e.stopImmediatePropagation();if(!uid)return;
-  if(c){if(!TGBOT){$('#pfTgN').innerHTML='<span class="dn">The Dhanyaatra Telegram bot is not set up yet.</span>';return}
+  if(c){if(!TGBOT){$('#pfTgN').innerHTML='<span class="dn">Telegram alerts are not switched on yet. Please try again later.</span>';return}
    if(!PF.tg_code||PF.tg_code.length<12){const b=new Uint8Array(9);crypto.getRandomValues(b);pfSet({tg_code:[...b].map(x=>x.toString(36).padStart(2,'0')).join('').slice(0,16)})}
-   window.open(`https://t.me/${TGBOT}?start=${PF.tg_code}`,'_blank','noopener');if(TGL==null)TGL=false;tgRender();
-   clearInterval(tgPoll);let k=0;tgPoll=setInterval(async()=>{k++;await alertSync();if(TGL||k>=16)clearInterval(tgPoll)},30000);return}
+   const link=`https://t.me/${TGBOT}?start=${PF.tg_code}`;$('#tgOpen').href=link;$('#tgW').innerHTML='';tgQR(link);const dl=$('#tgD');if(!dl.open)dl.showModal();if(TGL==null)TGL=false;tgRender();
+   clearInterval(tgPoll);let k=0;tgPoll=setInterval(async()=>{k++;await alertSync();if(TGL){clearInterval(tgPoll);$('#tgW').innerHTML='<b class="up">✅ Connected! Your alerts will come to Telegram.</b>';setTimeout(()=>{if($('#tgD').open)$('#tgD').close()},2500)}else if(k>=40)clearInterval(tgPoll)},20000);return}
   if(d){const {error}=await SB.from('tg_links').delete().eq('user_id',uid);if(error){$('#pfTgN').innerHTML=`<span class="dn">${esc(error.message)}</span>`;return}TGL=false;tgRender()}},true);
 
  function askMobile(user){$('#mobEmail').textContent=user.email||'';$('#mobNo').value='';$('#mobErr').textContent='';const d=$('#mobD');if(!d.open)d.showModal()}
