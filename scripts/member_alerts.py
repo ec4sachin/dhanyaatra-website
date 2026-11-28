@@ -44,7 +44,9 @@ def log(*a):
 
 # ---------------------------------------------------------------- Supabase (service key, server side only)
 def sb(method, path, **kw):
-    h = {"apikey": SB_KEY, "Authorization": f"Bearer {SB_KEY}", "Content-Type": "application/json"}
+    h = {"apikey": SB_KEY, "Content-Type": "application/json"}
+    if not SB_KEY.startswith("sb_"):  # legacy service_role JWT also goes in Authorization; new sb_secret_ keys only in apikey
+        h["Authorization"] = f"Bearer {SB_KEY}"
     h.update(kw.pop("headers", {}))
     r = requests.request(method, f"{SB_URL}/rest/v1/{path}", headers=h, timeout=30, **kw)
     if r.status_code >= 300:
