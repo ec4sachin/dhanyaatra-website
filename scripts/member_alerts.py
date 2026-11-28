@@ -163,7 +163,7 @@ def tickers():
     return out
 
 
-def live_prices(symbols, now):
+def live_prices(symbols, now, test=False):
     """{symbol: {"price": last, "bars": [(time, high, low), ...]}} from today's Yahoo 1-minute bars.
     Only fresh prices count (newest bar under 20 minutes old), so yesterday's close never sends an alert."""
     import pandas as pd
@@ -173,7 +173,7 @@ def live_prices(symbols, now):
     out = {}
     if not tk:
         return out
-    data = yf.download(sorted(set(tk.values())), period="1d", interval="1m", auto_adjust=False,
+    data = yf.download(sorted(set(tk.values())), period="5d" if test else "1d", interval="1m", auto_adjust=False,
                        group_by="ticker", progress=False, threads=True)
     for s, t in tk.items():
         try:
@@ -183,7 +183,10 @@ def live_prices(symbols, now):
                 continue
             idx = pd.DatetimeIndex(df.index)
             idx = (idx.tz_localize("UTC") if idx.tz is None else idx).tz_convert(IST)
-            if idx[-1].date() != now.date() or now - idx[-1].to_pydatetime() > timedelta(minutes=20):
+            if not test and (idx[-1].date() != now.date() or now - idx[-1].to_pydatetime() > timedelta(minutes=20)):
+                continue
+            if test:  # test run: the latest price only (market may be closed)
+                out[s] = {"price": round(float(df["Close"].iloc[-1]), 2), "bars": []}
                 continue
             out[s] = {"price": round(float(df["Close"].iloc[-1]), 2),
                       "bars": [(ts.to_pydatetime(), float(h), float(l)) for ts, h, l in zip(idx, df["High"], df["Low"])]}
@@ -213,12 +216,17 @@ def main():
     now = datetime.now(IST)
     profiles = sb_all("user_data?key=eq.dy_profile&select=user_id,value")
     link_telegram(profiles)
-    if not (market_open(now) or "--force" in sys.argv):
+    test_email = (os.getenv("TEST_EMAIL") or "").strip().lower()
+    if not (market_open(now) or "--force" in sys.argv or test_email):
         log("Market closed: Telegram links checked, prices not checked.")
         return
     sent = {(r["user_id"], r["alert_id"]) for r in sb_all("alert_log?select=user_id,alert_id")}
     chats = {r["user_id"]: r["chat_id"] for r in sb_all("tg_links?select=user_id,chat_id")}
     emails = {r["id"]: r.get("email") for r in sb_all("profiles?select=id,email")}
+    if test_email:  # test run for one member only, using the latest price even when the market is closed
+        keep = {u for u, e in emails.items() if (e or "").lower() == test_email}
+        profiles = [p for p in profiles if p["user_id"] in keep]
+        log(f"TEST run for one member ({len(profiles)} found), latest price used.")
     todo = []
     for p in profiles:
         v = p.get("value") or {}
@@ -228,7 +236,7 @@ def main():
     if not todo:
         log("No active alerts.")
         return
-    px = live_prices(sorted({a["sym"] for _, _, a in todo}), now)
+    px = live_prices(sorted({a["sym"] for _, _, a in todo}), now, test=bool(test_email))
     fired = 0
     for uid, v, a in todo:
         info = px.get(a["sym"])
