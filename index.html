@@ -343,6 +343,8 @@ details summary{min-height:28px!important}
 .sx-n b.sx-cnt{display:inline-block;width:auto;font-size:11.5px;background:var(--navy);color:var(--gold);border-radius:99px;padding:0 8px;font-weight:700}
 .btn[hidden]{display:none!important}
 .tgsteps{margin:0 0 4px;padding-left:1.3em}.tgsteps li{margin:4px 0}#tgQR svg{width:170px;height:170px;background:#fff;padding:8px;border-radius:10px;border:1px solid var(--line)}
+.sipIn{display:grid;grid-template-columns:1.5fr .7fr 1fr;gap:10px;align-items:end}.sipIn label{white-space:nowrap;font-size:12.5px}
+@media(max-width:600px){.sipIn{gap:6px}.sipIn label{white-space:normal;font-size:11.5px;line-height:1.25}}
 </style>
 <script src="config.js"></script>
 <script src="supabase-2.45.4.js"></script>
@@ -381,11 +383,11 @@ details summary{min-height:28px!important}
     <div class="panel"><h3>Why create it?</h3><ul><li>Inflation quietly halves the value of money roughly every 12 years at 6% a year.</li><li>Children's education, a home and retirement all cost more each year.</li><li>Freedom: choosing work, not needing it.</li><li>Safety for the family when income stops.</li></ul></div>
     <div class="panel"><h3>How, through the stock market?</h3><p>A share is a part-ownership of a real business. When its profits grow, its value grows. The market rewards three things: buying good businesses, buying them at the right time, and staying long enough for compounding.</p><p class="mute small">Good business (fundamentals) + right time (technicals) = TechnoFunda.</p></div>
   </div>
-  <div class="panel" style="margin-top:24px">
+  <div class="panel sipBox" style="margin:24px auto 0;max-width:860px">
     <div class="grid2" style="align-items:center">
       <div>
         <h3>See compounding work</h3>
-        <div class="grid3" style="gap:12px">
+        <div class="sipIn">
           <div><label for="sipAmt">One time Invested capital (₹)</label><input id="sipAmt" type="number" value="100000" min="1000" step="1000"></div>
           <div><label for="sipYrs">Years</label><input id="sipYrs" type="number" value="20" min="1" max="40"></div>
           <div><label for="sipRet">Return % a year</label><input id="sipRet" type="number" value="12" min="1" max="30" step="0.5"></div>
@@ -398,7 +400,7 @@ details summary{min-height:28px!important}
       </div>
       <div class="fig" style="min-height:240px"><svg id="sipSvg" role="img" aria-label="Invested amount versus value over the years"></svg></div>
     </div>
-    <h3 style="margin-top:22px">Year by year</h3><p class="mute small">Each year's return is added to the capital, so the next year's return is earned on a bigger amount.</p><div class="scroll" style="max-height:380px;overflow-y:auto"><table id="sipTab"></table></div>
+    <div style="max-width:620px"><h3 style="margin-top:22px">Year by year</h3><p class="mute small">Each year's return is added to the capital, so the next year's return is earned on a bigger amount.</p><div class="scroll" style="max-height:380px;overflow-y:auto"><table id="sipTab"></table></div></div>
   </div>
 </div></section>
 
