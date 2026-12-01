@@ -469,10 +469,10 @@ details summary{min-height:28px!important}
   
   <h3 style="margin-top:24px">India</h3>
   <div class="gauges" id="gauges"></div>
-  <p class="note">Index breadth values shown are sample figures until the live NSE data feed is connected.</p>
+  <p class="note" id="indNote">Breadth = share of the index's stocks closing above their own 200-day EMA. Loading…</p>
   <h3 style="margin-top:36px">Global</h3>
   <p class="mute small">Eight signals that move Indian markets. Each is scored Positive, Neutral or Negative for Indian stocks.</p>
-  <div class="panel"><div class="scroll"><table class="stack" id="glob"></table></div><p class="note">Readings are sample values until the global data feed is connected.</p></div>
+  <div class="panel"><div class="scroll"><table class="stack" id="glob"></table></div><p class="note" id="globNote">Loading…</p></div>
 </div></section>
 
 <section class="band navyb hide" id="portfolio"><div class="wrap">
@@ -662,18 +662,23 @@ const PS=[['Trading does not fit with a full-time job','Automates your scans, ma
 $('#probs').innerHTML=PS.map(([p,s])=>`<div class="pb"><div><b>${p}</b></div><div class="arr">→</div><div>${s}</div></div>`).join('');
 
 /* India gauges (sample) */
-const IND=[['Smallcap','Nifty Smallcap 250',46],['Midcap','Nifty Midcap 150',58],['Largecap','Nifty 50',64]];
-$('#gauges').innerHTML=IND.map((g,i)=>{const [t,c]=state(g[2]);return `<div class="panel gauge"><h3 style="margin-bottom:2px">${g[0]}</h3><p class="mute small" style="margin:0 auto">${g[1]}</p><div class="fig"><svg id="g${i}" role="img" aria-label="${g[1]} breadth ${g[2]}%"></svg></div><div class="k" id="gk${i}">${g[2]}%</div><span class="pill ${c}" id="gp${i}">${t}</span><div><button class="btn sm" type="button" data-bh="${i}" style="margin-top:14px">View history chart</button></div></div>`}).join('');
-IND.forEach((g,i)=>fig('#g'+i,(W,H)=>{const r=Math.min(W/2-10,H-14),cx=W/2,cy=H-6;const pt=p=>{const a=Math.PI*(1-p/100);return [cx+r*Math.cos(a),cy-r*Math.sin(a)]};const arc=(a,b,col)=>{const [x1,y1]=pt(a),[x2,y2]=pt(b);return `<path d="M${x1},${y1} A${r},${r} 0 0 1 ${x2},${y2}" stroke="${col}" stroke-width="16" fill="none"/>`};const [nx,ny]=pt(g[2]);
- return arc(0,40,css('--dn'))+arc(40,60,css('--amb'))+arc(60,100,css('--up'))+`<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="${css('--ink')}" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="7" fill="${css('--ink')}"/>`}));
+const IND=[['Smallcap','Nifty Smallcap 250',null],['Midcap','Nifty Midcap 150',null],['Largecap','Nifty 50',null]];
+$('#gauges').innerHTML=IND.map((g,i)=>{const [t,c]=g[2]==null?['Loading…','side']:state(g[2]);return `<div class="panel gauge"><h3 style="margin-bottom:2px">${g[0]}</h3><p class="mute small" style="margin:0 auto">${g[1]}</p><div class="fig"><svg id="g${i}" role="img" aria-label="${g[1]} breadth"></svg></div><div class="k" id="gk${i}">${g[2]==null?'—':g[2]+'%'}</div><span class="pill ${c}" id="gp${i}">${t}</span><div><button class="btn sm" type="button" data-bh="${i}" style="margin-top:14px">View history chart</button></div></div>`}).join('');
+IND.forEach((g,i)=>fig('#g'+i,(W,H)=>{const r=Math.min(W/2-10,H-14),cx=W/2,cy=H-6;const pt=p=>{const a=Math.PI*(1-p/100);return [cx+r*Math.cos(a),cy-r*Math.sin(a)]};const arc=(a,b,col)=>{const [x1,y1]=pt(a),[x2,y2]=pt(b);return `<path d="M${x1},${y1} A${r},${r} 0 0 1 ${x2},${y2}" stroke="${col}" stroke-width="16" fill="none"/>`};const [nx,ny]=pt(g[2]??50);
+ return arc(0,40,css('--dn'))+arc(40,60,css('--amb'))+arc(60,100,css('--up'))+(g[2]==null?'':`<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="${css('--ink')}" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="7" fill="${css('--ink')}"/>`)}));
 
 /* smallcap 250 breadth history modal (sample, shaped on Smallcap 100) */
 let BH=null,BHS=[],cur=0,va=0,vb=0,hov=null;const CT=[75,75,80],ZT=t=>`<b style="color:#ffad5c">Orange zone</b> above ${t}% - Cautious, <b style="color:#5fe0a0">green</b> for 60–${t}% - Bullish, <b style="color:#f0b429">amber</b> for 40–60% - Sideways and <b style="color:#ff8a8a">red</b> below 40% - Bearish.`;const bst=v=>v>CT[cur]?['Cautious','caut']:state(v);
-function buildBH(){const f=D.idxfull,c=f.map(x=>x[1]),e=ema(c,200);let b=c.map((v,i)=>Math.max(3,Math.min(97,50+(v/e[i]-1)*150)));b=ema(b,8);const k=200,cl=x=>Math.round(Math.max(3,Math.min(97,x))*10)/10;
- let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647-.5;const n1=ema(b.map(()=>rnd()*40),25),n2=ema(b.map(()=>rnd()*40),30);
- const mid=b.map((v,i)=>50+(b[Math.max(0,i-5)]-50)*.85+n1[i]),lar=b.map((v,i)=>62+(b[Math.max(0,i-8)]-50)*.6+n2[i]);
- const d=f.slice(k).map(x=>x[0]);BHS=[b,mid,lar].map(s=>({d,v:s.slice(k).map(cl)}));
- BHS.forEach((s,i)=>{IND[i][2]=Math.round(s.v.at(-1));const [t,c]=state(IND[i][2]);$('#gk'+i).textContent=IND[i][2]+'%';const p=$('#gp'+i);p.textContent=t;p.className='pill '+c});BH=BHS[0];va=0;vb=BH.v.length-1;draws.forEach(f=>f())}
+let TR=null;
+function buildBH(){if(!TR||!TR.india)return;const ks=['small','mid','large'];BHS=ks.map(k=>{const s=TR.india[k];return s&&s.d&&s.d.length?{d:s.d,v:s.v}:null});
+ BHS.forEach((s,i)=>{if(!s)return;IND[i][2]=Math.round(s.v.at(-1));const [t,c]=CT[i]&&IND[i][2]>CT[i]?['Cautious','caut']:state(IND[i][2]);$('#gk'+i).textContent=IND[i][2]+'%';const p=$('#gp'+i);p.textContent=t;p.className='pill '+c});
+ BH=BHS.find(Boolean)||null;if(BH){va=0;vb=BH.v.length-1}draws.forEach(f=>f());
+ const fmtD=d=>d?new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'—';
+ $('#indNote').innerHTML=`Breadth = share of the index's stocks closing above their own 200-day EMA, from NSE closing prices of ${fmtD(TR.asof)} (updated every morning). ${ks.map(k=>TR.india[k]).filter(Boolean).map(s=>`${esc(s.name)}: ${s.priced} of ${s.stocks} stocks`).join(' · ')}. History uses today's index members, so older years are approximate.`}
+function renderGlob(G,asof){const gs={b:['Positive','bull'],n:['Neutral','side'],r:['Negative','bear']};const sc=G.reduce((a,g)=>a+(g[4]=='b'?1:g[4]=='r'?-1:0),0);
+ $('#glob').innerHTML=`<thead><tr><th>Signal</th><th>Measure</th><th class="n">Reading</th><th>Rule</th><th>Status</th></tr></thead><tbody>${G.map(g=>`<tr><td><b>${esc(g[0])}</b></td><td>${esc(g[1])}</td><td class="n">${esc(g[2])}</td><td class="mute">${esc(g[3])}</td><td><span class="pill ${gs[g[4]][1]}">${gs[g[4]][0]}</span></td></tr>`).join('')}<tr><td><b>Overall global mood</b></td><td>Positive minus Negative signals</td><td class="n">${sc>0?'+':''}${sc} of ${G.length}</td><td class="mute">≥ +3 Positive, ≤ −3 Negative</td><td><span class="pill ${sc>=3?'bull':sc<=-3?'bear':'side'}">${sc>=3?'Positive':sc<=-3?'Negative':'Neutral'}</span></td></tr></tbody>`;
+ $('#globNote').textContent=`Closing prices of ${asof?new Date(asof+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'—'} from Yahoo Finance (US markets close after India), FII figures from NSE. Updated every morning; for information, not advice.`}
+fetch('trends.json').then(r=>r.json()).then(t=>{TR=t;buildBH();if(t.global&&t.global.length)renderGlob(t.global,t.global_asof)}).catch(()=>{$('#indNote').textContent='Trend data could not load. Please refresh the page.'});
 const bhM={l:44,r:16,t:12,b:28};
 const bhDraw=fig('#bhSvg',(W,H)=>{if(!BH)return'';const m=bhM,n=vb-va,X=i=>m.l+(i-va)/n*(W-m.l-m.r),Y=p=>m.t+(1-p/100)*(H-m.t-m.b);
  const band=(a,b,c)=>`<rect x="${m.l}" y="${Y(b)}" width="${W-m.l-m.r}" height="${Y(a)-Y(b)}" fill="${css(c)}" opacity=".09"/>`;
@@ -686,7 +691,7 @@ const bhDraw=fig('#bhSvg',(W,H)=>{if(!BH)return'';const m=bhM,n=vb-va,X=i=>m.l+(
 function bhRead(i){if(!BH)return;const v=BH.v[i],[t,c]=bst(v);$('#bhRead').innerHTML=`<b>${esc(new Date(BH.d[i]+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}))}</b>: ${v.toFixed(0)}% <span class="pill ${c}">${t}</span>`}
 function bhSet(a,b){const L=BH.v.length-1,minW=40;let w=Math.max(minW,Math.min(L,b-a));if(a<0){a=0}if(a+w>L){a=L-w}va=Math.round(a);vb=Math.round(a+w);bhDraw()}
 function bhZoom(f,at){const n=vb-va,c=at??(va+vb)/2,w=n*f;bhSet(c-(c-va)*f,c-(c-va)*f+w)}
-$('#gauges').addEventListener('click',e=>{const b=e.target.closest('[data-bh]');if(!b||!BHS.length)return;const i=+b.dataset.bh;cur=i;$('#bhSub').innerHTML=ZT(CT[i]);BH=BHS[i];va=0;vb=BH.v.length-1;hov=null;$('#bhT').textContent=IND[i][1]+': breadth history';$$('#bhRanges button').forEach(x=>x.className='btn sm'+(x.dataset.r=='0'?'':' ghost'));$('#bhD').showModal();requestAnimationFrame(()=>{bhDraw();bhRead(vb)})});
+$('#gauges').addEventListener('click',e=>{const b=e.target.closest('[data-bh]');if(!b||!BHS.length)return;const i=+b.dataset.bh;if(!BHS[i])return;cur=i;$('#bhSub').innerHTML=ZT(CT[i]);BH=BHS[i];va=0;vb=BH.v.length-1;hov=null;$('#bhT').textContent=IND[i][1]+': breadth history';$$('#bhRanges button').forEach(x=>x.className='btn sm'+(x.dataset.r=='0'?'':' ghost'));$('#bhD').showModal();requestAnimationFrame(()=>{bhDraw();bhRead(vb)})});
 $('#bhRanges').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!BH)return;const r=+b.dataset.r,L=BH.v.length-1;$$('#bhRanges button').forEach(x=>x.className='btn sm'+(x==b?'':' ghost'));bhSet(r?L-r:0,L);bhRead(L)});
 $('#bhIn').addEventListener('click',()=>bhZoom(.6,vb));$('#bhOut').addEventListener('click',()=>bhZoom(1/.6,vb));
 const bhBox=$('#bhBox');const idxAt=x=>{const W=bhBox.clientWidth;return Math.max(va,Math.min(vb,Math.round(va+(x-bhM.l)/(W-bhM.l-bhM.r)*(vb-va))))};
@@ -694,10 +699,7 @@ bhBox.addEventListener('wheel',e=>{if(!BH)return;e.preventDefault();const r=bhBo
 let drag=null;bhBox.addEventListener('pointerdown',e=>{drag={x:e.clientX,a:va,b:vb};bhBox.setPointerCapture(e.pointerId);bhBox.style.cursor='grabbing'});
 bhBox.addEventListener('pointermove',e=>{if(!BH)return;const r=bhBox.getBoundingClientRect();if(drag){const per=(drag.b-drag.a)/(r.width-bhM.l-bhM.r),sh=(drag.x-e.clientX)*per;bhSet(drag.a+sh,drag.b+sh)}hov=idxAt(e.clientX-r.left);bhRead(hov);bhDraw()});
 const endDrag=()=>{drag=null;bhBox.style.cursor='grab'};bhBox.addEventListener('pointerup',endDrag);bhBox.addEventListener('pointercancel',endDrag);bhBox.addEventListener('pointerleave',()=>{hov=null;if(BH){bhDraw();bhRead(vb)}});
-/* global (sample) */
-const G=[['S&P 500 breadth','% of stocks above 200-DMA','58%','>60 Positive, 40–60 Neutral, <40 Negative','n'],['Nasdaq-100 trend','Index vs its 200-DMA','+6.2% above','Above = Positive','b'],['US Dollar Index','50-DMA direction','Falling','Falling dollar helps FII flows into India','b'],['US 10-year yield','Change over 3 months','−0.25 pts','Falling yields support equities','b'],['Brent crude','Price vs 200-DMA','−4% below','Below helps India, an oil importer','b'],['VIX fear gauge','Level','17.4','<15 calm, 15–25 normal, >25 fear','n'],['MSCI Emerging Markets','Index vs its 200-DMA','+3% above','Above = money flowing to EM','b'],['FII flows to India','Net, last 20 sessions','−₹8,400 Cr','Positive supports Indian stocks','r']];
-const gs={b:['Positive','bull'],n:['Neutral','side'],r:['Negative','bear']};const sc=G.reduce((a,g)=>a+(g[4]=='b'?1:g[4]=='r'?-1:0),0);
-$('#glob').innerHTML=`<thead><tr><th>Signal</th><th>Measure</th><th class="n">Reading</th><th>Rule</th><th>Status</th></tr></thead><tbody>${G.map(g=>`<tr><td><b>${g[0]}</b></td><td>${g[1]}</td><td class="n">${g[2]}</td><td class="mute">${g[3]}</td><td><span class="pill ${gs[g[4]][1]}">${gs[g[4]][0]}</span></td></tr>`).join('')}<tr><td><b>Overall global mood</b></td><td>Positive minus Negative signals</td><td class="n">${sc>0?'+':''}${sc} of 8</td><td class="mute">≥ +3 Positive, ≤ −3 Negative</td><td><span class="pill ${sc>=3?'bull':sc<=-3?'bear':'side'}">${sc>=3?'Positive':sc<=-3?'Negative':'Neutral'}</span></td></tr></tbody>`;
+/* global signals: see renderGlob() */
 
 /* login */
 let D=null,member=false;
@@ -1235,7 +1237,7 @@ if(SB){
  SB.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_OUT')leave();if(ev==='SIGNED_IN'&&session&&uid!==session.user.id&&D)enter(session.user).then(()=>{if(!/#(home|portfolio)/.test(location.hash)){location.hash='#portfolio'}memRoute()})});
  window.__dyCloud=async()=>{const {data}=await SB.auth.getSession();if(data.session)await enter(data.session.user);else{try{sessionStorage.removeItem('dy_member')}catch(e){}if(member)leave()}};
 }
-fetch('data.json').then(r=>r.json()).then(j=>{D=j;P=D.stocks.filter(s=>s.cl);buildBH();if(window.__dyCloud){window.__dyCloud();return}let m=false;try{m=sessionStorage.getItem('dy_member')=='1'}catch(e){}if(m||location.hash=='#portfolio')setMember(true)}).catch(()=>{});
+fetch('data.json').then(r=>r.json()).then(j=>{D=j;P=D.stocks.filter(s=>s.cl);if(window.__dyCloud){window.__dyCloud();return}let m=false;try{m=sessionStorage.getItem('dy_member')=='1'}catch(e){}if(m||location.hash=='#portfolio')setMember(true)}).catch(()=>{});
 addEventListener('hashchange',()=>{if(location.hash=='#portfolio'&&!member)$('#loginD').showModal();memRoute()});
 }
 </script>

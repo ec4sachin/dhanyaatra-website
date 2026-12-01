@@ -5,6 +5,11 @@ on:
   schedule:
     - cron: "15 3 * * *"   # every day 08:45 IST
   workflow_dispatch:
+    inputs:
+      full:
+        description: "Rebuild the whole Trends breadth history (slower)"
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
@@ -20,11 +25,16 @@ jobs:
         with:
           python-version: "3.12"
       - run: python scripts/build_data.py tw .
+      - run: pip install -q pandas yfinance requests
+      - name: Trends (India breadth and global signals)
+        run: python scripts/build_trends.py --lists tw/data/index_lists ${{ github.event.inputs.full == 'true' && '--full' || '' }}
+        continue-on-error: true
       - run: rm -rf tw
       - name: Save the new data
         run: |
           git config user.name "dhanyaatra-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data.json sectors.json charts
+          git add data.json sectors.json charts trends/lists
+          if [ -f trends.json ]; then git add trends.json; fi
           git diff --cached --quiet || git commit -m "Update data from technofunda-watchlist"
           git push
