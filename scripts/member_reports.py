@@ -1,0 +1,269 @@
+"""Dhanyaatra member reports (run every morning by .github/workflows/update-data.yml, after the new data is built).
+
+1. Telegram daily update (members who connected Telegram and ticked "Telegram: every buy and sell"):
+   the paper buys and sells in their own account since the last update, and a short summary of their paper
+   portfolio and the market. Sent once for each new trading day of data.
+2. Weekly email report (members who ticked "Email: weekly performance report"), on Saturdays:
+   buys, exits and profit/loss of the week, the whole paper portfolio, and the market's health.
+
+Each member's trades are worked out exactly like the website does (scripts/../index.html, function book()):
+the robot's trades of each strategy the member switched ON, entered while it was ON, sized from the member's
+capital × % per trade, skipped when the member's free cash is not enough.
+Sent reports are written to the alert_log table (ids "daily:<date>" / "weekly:<week>") so nothing is sent twice.
+
+Secrets: the same as scripts/member_alerts.py (SUPABASE_URL, SUPABASE_SERVICE_KEY, TELEGRAM_BOT_TOKEN, SMTP_*).
+"""
+import html
+import json
+import math
+import os
+import sys
+from datetime import date, datetime, timedelta
+
+sys.path.insert(0, os.path.dirname(__file__))
+import member_alerts as ma  # noqa: E402  (Supabase, Telegram and email helpers)
+
+ROOT = ma.ROOT
+SITE = ma.SITE
+
+
+def load(name):
+    try:
+        with open(os.path.join(ROOT, name), encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+# ---------------------------------------------------------------- the member's paper trades (same as the website)
+def ranges_of(s):
+    r = s.get("ranges") or []
+    if r:
+        return r
+    return [[s["on_since"], None]] if s.get("on") and s.get("on_since") else []
+
+
+def in_range(rg, d):
+    return any(d >= a and (not b or d < b) for a, b in rg)
+
+
+def mirror(t, s):
+    entry = float(t["entry"])
+    q = math.floor(float(s["capital"]) * float(s["pct"]) / 100 / entry) if entry > 0 else 0
+    if q < 1:
+        return None
+    f, left, xs, exits = q / float(t["qty"] or 1), q, t.get("exits") or [], []
+    for k, x in enumerate(xs):
+        xq = left if (k == len(xs) - 1 and not (t.get("remaining") or 0) > 0) else min(left, math.floor(float(x["qty"]) * f))
+        left -= xq
+        exits.append({**x, "qty": xq, "pnl": (float(x.get("pnl") or 0) * xq / float(x["qty"])) if x.get("qty") else 0.0})
+    return {**t, "qty": q, "remaining": left, "exits": exits, "pnl": sum(x["pnl"] for x in exits)}
+
+
+def settings(D, dy_auto):
+    """Strategy settings of one member: the robot's defaults, OFF unless the member switched them on."""
+    out = []
+    for base in (D.get("auto") or {}).get("settings") or []:
+        s = {**base, "on": False, "on_since": "", "ranges": []}
+        s.update((dy_auto or {}).get(base["id"]) or {})
+        out.append(s)
+    return out
+
+
+def book(D, sts):
+    trades = (D.get("open") or []) + (D.get("closed") or [])
+    taken_all = []
+    for s in sts:
+        rg = ranges_of(s)
+        if not rg:
+            continue
+        cand = sorted([t for t in trades if t.get("strategy") == s["id"] and in_range(rg, t["entry_date"])], key=lambda t: t["entry_date"])
+        cash, taken, done = float(s["capital"]), [], set()
+
+        def settle(d):
+            nonlocal cash
+            for m in taken:
+                for k, x in enumerate(m["exits"]):
+                    if (id(m), k) not in done and x["date"] <= d:
+                        cash += x["qty"] * float(m["entry"]) + x["pnl"]
+                        done.add((id(m), k))
+        for t in cand:
+            settle(t["entry_date"])
+            m = mirror(t, s)
+            if not m or m["qty"] * float(m["entry"]) > cash + 1e-6:
+                continue
+            cash -= m["qty"] * float(m["entry"])
+            m["_sname"] = s.get("name") or s["id"]
+            taken.append(m)
+        taken_all += taken
+    return taken_all
+
+
+def totals(trades, sts):
+    cap = sum(float(s["capital"]) for s in sts if ranges_of(s))
+    real = sum(x["pnl"] for t in trades for x in t["exits"])
+    op = [t for t in trades if t["remaining"] > 0]
+    inv = sum(float(t["entry"]) * t["remaining"] for t in op)
+    unr = sum((float(t.get("ltp") or t["entry"]) - float(t["entry"])) * t["remaining"] for t in op)
+    return {"capital": cap, "realised": real, "open": len(op), "invested": inv, "unrealised": unr, "total": real + unr}
+
+
+# ---------------------------------------------------------------- formatting
+def inr(v, signed=False):
+    s = "−" if v < 0 else ("+" if signed else "")
+    v = abs(v)
+    if v >= 1e7:
+        return f"{s}₹{v / 1e7:.2f} Cr"
+    if v >= 1e5:
+        return f"{s}₹{v / 1e5:.2f} L"
+    n = f"{v:,.0f}"
+    if v >= 1000:  # Indian grouping: 12,34,567
+        a, b = n.replace(",", "")[:-3], n.replace(",", "")[-3:]
+        a = ",".join([a[max(0, i - 2):i] for i in range(len(a), 0, -2)][::-1])
+        n = f"{a},{b}"
+    return f"{s}₹{n}"
+
+
+def px(v):
+    return f"₹{float(v):,.2f}"
+
+
+def nice(d):
+    return datetime.strptime(d, "%Y-%m-%d").strftime("%d %b %Y")
+
+
+def market_line(T):
+    """'Smallcap 41% Sideways · Health Positive ▲' style lines from trends.json."""
+    out = []
+    zones = {"small": (55, 75), "mid": (55, 75), "large": (60, 80)}
+    for k, lab in (("small", "Smallcap 250"), ("mid", "Midcap 150"), ("large", "Nifty 50")):
+        s = ((T.get("india") or {}).get(k)) or {}
+        d, v = s.get("d") or [], s.get("v") or []
+        if not v:
+            continue
+        now = v[-1]
+        b, c = zones[k]
+        zone = "Cautious" if now > c else "Bullish" if now > b else "Sideways" if now >= 40 else "Bearish"
+        cut = (datetime.strptime(d[-1], "%Y-%m-%d") - timedelta(days=30)).strftime("%Y-%m-%d")
+        j = max([i for i, x in enumerate(d) if x <= cut] or [0])
+        ch = now - v[j]
+        hl = "Positive ▲" if ch > 2 else "Negative ▼" if ch < -2 else "Flat ▶"
+        out.append(f"{lab} {now:.0f}% {zone} · Health {hl}")
+    g = T.get("global") or []
+    sc = sum(1 if x[4] == "b" else -1 if x[4] == "r" else 0 for x in g)
+    if g:
+        out.append(f"Global mood {'Positive' if sc >= 3 else 'Negative' if sc <= -3 else 'Neutral'} ({sc:+d} of {len(g)})")
+    return out
+
+
+# ---------------------------------------------------------------- daily Telegram
+def daily_message(trades, sts, frm, to, T):
+    buys = [t for t in trades if frm < t["entry_date"] <= to]
+    sells = [(t, x) for t in trades for x in t["exits"] if frm < x["date"] <= to and x["qty"] > 0]
+    tt = totals(trades, sts)
+    L = [f"📊 <b>Dhanyaatra daily update</b> · {nice(to)}"]
+    if buys:
+        L.append("\n🟢 <b>Bought</b>")
+        L += [f"• {html.escape(t['name'])} — {t['qty']} @ {px(t['entry'])} <i>({html.escape(t['_sname'])})</i>" for t in buys]
+    if sells:
+        L.append("\n🔴 <b>Sold</b>")
+        L += [f"• {html.escape(t['name'])} — {x['qty']} @ {px(x['price'])}, {html.escape(str(x.get('reason') or 'exit'))} · P&amp;L <b>{inr(x['pnl'], True)}</b>" for t, x in sells]
+    if not buys and not sells:
+        L.append("\nNo buys or sells in your paper account today.")
+    pct = tt["total"] / tt["capital"] * 100 if tt["capital"] else 0
+    L.append(f"\n💼 <b>Your paper portfolio</b>\n{tt['open']} open trade{'s' if tt['open'] != 1 else ''} · invested {inr(tt['invested'])}\n"
+             f"Open P&amp;L {inr(tt['unrealised'], True)} · Booked {inr(tt['realised'], True)}\n"
+             f"<b>Total P&amp;L {inr(tt['total'], True)} ({pct:+.1f}%)</b>")
+    ml = market_line(T)
+    if ml:
+        L.append("\n🌡️ <b>Market</b>\n" + "\n".join(ml))
+    L.append(f"\n<a href=\"{SITE}\">Open Dhanyaatra</a> · Paper trades, not advice.")
+    return "\n".join(L)
+
+
+# ---------------------------------------------------------------- weekly email
+def weekly_email(name, trades, sts, frm, to, T):
+    buys = [t for t in trades if frm < t["entry_date"] <= to]
+    sells = [(t, x) for t in trades for x in t["exits"] if frm < x["date"] <= to and x["qty"] > 0]
+    wk = sum(x["pnl"] for _, x in sells)
+    tt = totals(trades, sts)
+    pct = tt["total"] / tt["capital"] * 100 if tt["capital"] else 0
+    col = lambda v: "#08814a" if v >= 0 else "#c42b2b"  # noqa: E731
+    row = lambda a, b: f"<tr><td style='padding:6px 10px;border-bottom:1px solid #e2e6ee'>{a}</td><td style='padding:6px 10px;border-bottom:1px solid #e2e6ee;text-align:right'>{b}</td></tr>"  # noqa: E731
+    bl = "".join(f"<li>{html.escape(t['name'])} — {t['qty']} @ {px(t['entry'])} <span style='color:#667'>({html.escape(t['_sname'])}, {nice(t['entry_date'])})</span></li>" for t in buys) or "<li>No buys this week</li>"
+    sl = "".join(f"<li>{html.escape(t['name'])} — {x['qty']} @ {px(x['price'])}, {html.escape(str(x.get('reason') or 'exit'))}: <b style='color:{col(x['pnl'])};white-space:nowrap'>{inr(x['pnl'], True)}</b></li>" for t, x in sells) or "<li>No exits this week</li>"
+    ml = "".join(f"<li>{html.escape(x)}</li>" for x in market_line(T))
+    body = f"""<div style="font-family:Arial,sans-serif;max-width:600px;color:#0f1b2d">
+<div style="background:#0b1f3a;color:#fff;padding:16px 20px;border-radius:10px 10px 0 0"><b style="font-size:20px">Dhanyaatra</b> <span style="color:#d4a537">· weekly report</span><br><span style="color:#c9d3e3;font-size:13px">{nice(frm)} – {nice(to)}</span></div>
+<div style="border:1px solid #e2e6ee;border-top:0;padding:16px 20px;border-radius:0 0 10px 10px">
+<p>Namaste {html.escape(name or '')},</p>
+<p style="font-size:16px"><b>Your week:</b> {len(buys)} buy{'s' if len(buys) != 1 else ''}, {len(sells)} exit{'s' if len(sells) != 1 else ''}, booked P&amp;L <b style="color:{col(wk)}">{inr(wk, True)}</b>.</p>
+<table style="border-collapse:collapse;width:100%;font-size:14px">{row('Open trades', tt['open'])}{row('Invested now', inr(tt['invested']))}{row('Open P&amp;L', f"<b style='color:{col(tt['unrealised'])}'>{inr(tt['unrealised'], True)}</b>")}{row('Booked P&amp;L (all time)', f"<b style='color:{col(tt['realised'])}'>{inr(tt['realised'], True)}</b>")}{row('<b>Total P&amp;L</b>', f"<b style='color:{col(tt['total'])}'>{inr(tt['total'], True)} ({pct:+.1f}%)</b>")}</table>
+<h3 style="margin:18px 0 6px;font-size:15px">Buys this week</h3><ul style="margin:0;padding-left:20px">{bl}</ul>
+<h3 style="margin:14px 0 6px;font-size:15px">Exits this week</h3><ul style="margin:0;padding-left:20px">{sl}</ul>
+<h3 style="margin:14px 0 6px;font-size:15px">Market health</h3><ul style="margin:0;padding-left:20px">{ml}</ul>
+<p style="margin-top:18px"><a href="{SITE}" style="background:#d4a537;color:#0b1f3a;padding:9px 16px;border-radius:8px;text-decoration:none;font-weight:bold">Open my terminal</a></p>
+<p style="color:#667;font-size:12px">Paper (virtual) trades for education, not investment advice. Investments in the securities market are subject to market risks.
+To stop these emails: Profile → Alerts and notifications → untick "Email: weekly performance report".</p></div></div>"""
+    pl = lambda n, w: f"{n} {w}{'' if n == 1 else 's'}"  # noqa: E731
+    return f"📈 Your Dhanyaatra week: {pl(len(buys), 'buy')}, {pl(len(sells), 'exit')}, P&L {inr(wk, True)}", body
+
+
+# ---------------------------------------------------------------- main
+def main():
+    if not ma.SB_URL or not ma.SB_KEY:
+        ma.log("Supabase is not set up. Nothing to do.")
+        return
+    D, T = load("data.json"), load("trends.json")
+    asof = D.get("asof") or ""
+    if not asof:
+        ma.log("No data.json. Nothing to do.")
+        return
+    force_weekly = "--weekly" in sys.argv
+    today = datetime.now(ma.IST).date()
+    weekly = force_weekly or today.weekday() == 5  # Saturday
+    wk_to = asof
+    wk_from = (datetime.strptime(asof, "%Y-%m-%d") - timedelta(days=7)).strftime("%Y-%m-%d")
+    wk_key = "weekly:" + "%d-W%02d" % datetime.strptime(asof, "%Y-%m-%d").isocalendar()[:2]
+
+    rows = ma.sb_all("user_data?key=in.(dy_profile,dy_auto)&select=user_id,key,value")
+    users = {}
+    for r in rows:
+        users.setdefault(r["user_id"], {})[r["key"]] = r.get("value") or {}
+    log = {}
+    for r in ma.sb_all("alert_log?select=user_id,alert_id&or=(alert_id.like.daily:*,alert_id.like.weekly:*)"):
+        log.setdefault(r["user_id"], set()).add(r["alert_id"])
+    chats = {r["user_id"]: r["chat_id"] for r in ma.sb_all("tg_links?select=user_id,chat_id")}
+    emails = {r["id"]: (r.get("email"), r.get("name")) for r in ma.sb_all("profiles?select=id,email,name")}
+    sent_d = sent_w = 0
+    for uid, u in users.items():
+        pf, sts = u.get("dy_profile") or {}, settings(D, u.get("dy_auto"))
+        if not any(ranges_of(s) for s in sts):
+            continue  # no strategy ever switched on: nothing to report
+        n = pf.get("n") if isinstance(pf.get("n"), list) else []
+        tg_on = n[0] if len(n) > 0 else True
+        mail_on = n[1] if len(n) > 1 else True
+        trades = book(D, sts)
+        mine = log.get(uid, set())
+        # 1. daily Telegram, once per new data date
+        if tg_on and uid in chats and ma.TG and ("daily:" + asof) not in mine:
+            last = max([k[6:] for k in mine if k.startswith("daily:")] or [""])
+            frm = last or (datetime.strptime(asof, "%Y-%m-%d") - timedelta(days=1)).strftime("%Y-%m-%d")
+            if ma.tg_send(chats[uid], daily_message(trades, sts, frm, asof, T)):
+                ma.sb("POST", "alert_log", json={"user_id": uid, "alert_id": "daily:" + asof, "name": "Daily Telegram update",
+                                                 "channels": "telegram"}, headers={"Prefer": "resolution=ignore-duplicates,return=minimal"})
+                sent_d += 1
+        # 2. weekly email
+        if weekly and mail_on and wk_key not in mine:
+            em, nm = emails.get(uid, (None, None))
+            if em:
+                subj, body = weekly_email(pf.get("name") or nm, trades, sts, wk_from, wk_to, T)
+                if ma.send_mail(em, subj, body):
+                    ma.sb("POST", "alert_log", json={"user_id": uid, "alert_id": wk_key, "name": "Weekly email report", "channels": "email"},
+                          headers={"Prefer": "resolution=ignore-duplicates,return=minimal"})
+                    sent_w += 1
+    ma.log(f"Reports: {sent_d} daily Telegram update(s), {sent_w} weekly email(s). Data as of {asof}.")
+
+
+if __name__ == "__main__":
+    main()

@@ -10,6 +10,10 @@ on:
         description: "Rebuild the whole Trends breadth history (slower)"
         type: boolean
         default: false
+      weekly:
+        description: "Send the weekly email report now (normally on Saturdays)"
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
@@ -38,3 +42,15 @@ jobs:
           if [ -f trends.json ]; then git add trends.json; fi
           git diff --cached --quiet || git commit -m "Update data from technofunda-watchlist"
           git push
+      - name: Member reports (daily Telegram update, weekly email)
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+        run: python scripts/member_reports.py ${{ github.event.inputs.weekly == 'true' && '--weekly' || '' }}
