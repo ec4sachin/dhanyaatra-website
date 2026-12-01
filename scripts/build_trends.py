@@ -116,7 +116,10 @@ def breadth(closes):
     if not closes:
         return {}
     df = pd.DataFrame(closes).sort_index()
-    df = df[df.index.dayofweek < 5]
+    df = df[df.index.day_of_week < 5]
+    now = datetime.now(IST)
+    if now.hour * 60 + now.minute < 15 * 60 + 45:  # during market hours today's candle is not final yet
+        df = df[df.index < pd.Timestamp(now.date())]
     df = df.ffill(limit=5)  # a stock with no trade on a day keeps its last close for up to a week
     ema = df.ewm(span=200, adjust=False, min_periods=200).mean()
     ok = ema.notna() & df.notna()
@@ -217,8 +220,8 @@ def fii_signal(old):
     if not last:
         return ["FII flows to India", "Net buy/sell, last 20 sessions", "—", rule, "n"]
     tot = sum(FII_HIST[d] for d in last)
-    reading = f"{'+' if tot >= 0 else '−'}₹{abs(tot):,.0f} Cr" + ("" if len(last) >= 20 else f" ({len(last)} session{'s' if len(last) > 1 else ''} so far)")
-    st = "b" if tot > 2000 else "r" if tot < -2000 else "n"
+    reading = f"{'+' if tot >= 0 else '−'}₹{abs(tot):,.0f} Cr" + ("" if len(last) >= 20 else f" ({len(last)} session{'s' if len(last) > 1 else ''} so far{', status from 5' if len(last) < 5 else ''})")
+    st = ("b" if tot > 2000 else "r" if tot < -2000 else "n") if len(last) >= 5 else "n"  # status after 5 sessions
     return ["FII flows to India", "Net buy/sell, last 20 sessions", reading, rule + " (±₹2,000 Cr = Neutral)", st]
 
 
