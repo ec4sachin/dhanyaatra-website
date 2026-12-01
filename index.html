@@ -371,6 +371,15 @@ details summary{min-height:28px!important}
 #indNote,#globNote,#trends > .wrap > p{max-width:none}
 .moodBox{border-radius:12px;padding:12px 16px;margin:6px 0 18px;border:1px solid var(--line);font-size:15px}.moodBox.mb-bull{background:color-mix(in srgb,var(--up) 10%,var(--bg))}.moodBox.mb-bear{background:color-mix(in srgb,var(--dn) 10%,var(--bg))}.moodBox.mb-side{background:color-mix(in srgb,var(--amb) 12%,var(--bg))}
 .tsub{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}.sx-cntp{background:var(--navy);color:var(--gold);border-radius:99px;padding:0 8px;font-size:12px;font-weight:700}
+.wcat .cx{-webkit-line-clamp:3}.wcat .sb{font-weight:600}
+.sun{display:inline-block;font:700 10.5px ui-monospace,Menlo,monospace;letter-spacing:0;padding:0 6px;border-radius:999px;margin-left:4px;background:var(--bg);border:1px solid var(--line);color:var(--mute);text-transform:none}
+.sun.hi{background:color-mix(in srgb,var(--up) 16%,transparent);color:var(--up);border-color:transparent}.sun.mid{background:color-mix(in srgb,var(--gold) 22%,transparent);color:var(--gink);border-color:transparent}
+#catD{max-width:min(980px,96vw)}
+.bizcat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px}.bizcat>.cs{border-top:0;padding-top:0;margin-top:0}
+.bizcat>.cs+.cs{border-left:1px solid var(--line);padding-left:16px}
+@media(max-width:760px){.bizcat{grid-template-columns:1fr}.bizcat>.cs+.cs{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:10px}}
+.cs h5{margin:12px 0 4px;font:700 13px Poppins,sans-serif;color:var(--ink)}.bizcat p.about{font-size:14px}
+.sunl{margin:4px 0 0;padding-left:20px;font-size:12.5px;color:var(--mute)}.sunl li.me{color:var(--ink);font-weight:700}
 </style>
 <script src="config.js"></script>
 <script src="supabase-2.45.4.js"></script>
@@ -527,7 +536,7 @@ details summary{min-height:28px!important}
     <div class="pn"><button class="btn sm ghost" type="button" id="spBack" title="Back (Esc)">← Back to <span id="spBackL">list</span></button><button class="btn sm ghost" type="button" id="spPrev" aria-label="Previous stock" title="Previous stock (← key)">◀ Prev</button><span class="cnt" id="spCnt" aria-live="polite"></span><button class="btn sm ghost" type="button" id="spNext" aria-label="Next stock" title="Next stock (→ key)">Next ▶</button></div></div>
     <div class="spb" id="spBody"></div></div></section>
   <div data-p="ov"><div class="kv" id="ovK"></div><h3 style="margin-top:24px">Open positions</h3><div class="scroll"><table class="stack" id="ovOpen"></table></div><h3 style="margin-top:24px">Closed trades</h3><div class="scroll"><table class="stack" id="ovClosed"></table></div><p class="note">Paper trades placed by your terminal's strategies. Real orders start once a broker is connected.</p></div>
-  <div data-p="wl" class="hide"><div class="row" style="margin-bottom:12px"><div class="tabs" style="border:0;margin:0" id="wlTabs"><button aria-selected="true" data-w="SP">SP</button><button aria-selected="false" data-w="DT">DT</button></div><select id="wlSort" style="width:auto"><option value="marks">Sort: marks</option><option value="ema">Sort: closest to 200 EMA</option><option value="new">Sort: newest added</option><option value="name">Sort: name</option></select><input id="wlF" placeholder="Filter: name, NSE or BSE code" style="max-width:280px"></div><p class="mute small" id="wlInfo"></p><div class="wlx" id="wlList"></div></div>
+  <div data-p="wl" class="hide"><div class="row" style="margin-bottom:12px"><div class="tabs" style="border:0;margin:0" id="wlTabs"><button aria-selected="true" data-w="SP">SP</button><button aria-selected="false" data-w="DT">DT</button></div><select id="wlSort" style="width:auto"><option value="marks">Sort: marks</option><option value="ema">Sort: closest to 200 EMA</option><option value="new">Sort: newest added</option><option value="name">Sort: name</option><option value="sun">Sort: sunrise sector score</option></select><input id="wlF" placeholder="Filter: name, NSE or BSE code" style="max-width:280px"></div><p class="mute small" id="wlInfo"></p><div class="wlx" id="wlList"></div></div>
   <div data-p="st" class="hide">
     <h3>Auto trading</h3><p class="mute small" style="max-width:80ch">Each strategy is run by the Dhanyaatra trading robot. Switch it on, choose the money and risk, and the robot finds the setups, places the buy orders, and manages the stop loss, target and exit for every trade.</p>
     <div class="panel" style="margin:14px 0 20px"><div class="grid2" style="align-items:start">
@@ -824,9 +833,131 @@ function priceTarget(r,f){const st=qStats(f);if(!st)return null;let [P,L]=st.eps
 function tgtChip(r){const f=(D.fund||{})[r.symbol],pt=f&&priceTarget(r,f);if(!pt)return'';
  if(pt.avoid)return `<span class="tgt down" title="${pt.slow?'TTM profit growth below 20% and latest quarter not above 35%':pt.noPeg?'TTM profit is not growing: no PEG':'TTM PEG above 3'}">Target <b>Don't invest</b></span>`;
  if(!pt.price)return'';const up=pt.up;return `<span class="tgt ${up==null?'':up>=0?'up':'down'}" title="Price Target Expected: current P/E × ${PT_RULES[pt.band]} · TTM PEG ${pt.peg.toFixed(2)}">Target <b>${fmtINR(Math.round(pt.price))}</b>${up==null?'':` (${pctTxt(up)})`}</span>`}
-function catBox(r){const k=CATS()[r.symbol],f=(D.fund||{})[r.symbol],st=qStats(f);if(!(k&&k.text)&&!(st&&st.last))return `<div class="wcat none">Catalyst and results not available yet</div>`;
+/* Business overview + sunrise score, next-quarter expected numbers: ported from technofunda-watchlist (1 Dec 2026) */
+// Business Overview box (30 Nov 2026): Screener's "About" text, the sub-sector, and the sunrise-sector score
+// (data/sunrise_sectors.json: rank 1 = 10/10 ... rank 10 = 1/10, not in the top 10 = 0/10)
+const BIZ = () => (D && D.biz) || {};
+const sunCls = s => s >= 7 ? "hi" : s >= 4 ? "mid" : "";
+const sunTxt = s => (+s).toFixed(1).replace(/\.0$/, "");
+function bizHTML(sym){
+  const b = (BIZ().stocks || {})[sym], f = (D.fund || {})[sym], about = f && f.about;
+  const sc = b ? b.score || 0 : null;
+  const list = (BIZ().list || []).map(s => `<li class="${b && b.rank === s.rank ? "me" : ""}" title="${esc(s.why)}">${esc(s.name)} — ${sunTxt(s.score)}/10</li>`).join("");
+  const me = b && b.rank ? (BIZ().list || []).find(s => s.rank === b.rank) : null;
+  return `<div class="cs"><h4>Business Overview</h4>
+    ${about ? `<p class="about">${esc(about)}</p>` : `<div class="mut">Company description appears after the robot reads its Screener page (60 stocks a day).</div>`}
+    ${b ? `<h5>Sub-sector</h5><div class="nv"><span>${esc(b.sector)} › <b>${esc(b.sub)}</b></span></div>
+    <h5>Sunrise sector score</h5><div class="ptv">${sunTxt(sc)}/10 <span class="sun ${sunCls(sc)}">${b.rank ? "rank #" + b.rank + " of " + (BIZ().list || []).length + " · " + esc(b.name) : "not ranked yet"}</span></div>
+    ${b.by === "company" ? `<div class="how">Placed by what the company really sells: ${esc(b.why || "")}</div>` : ""}
+    ${me ? `<div class="how">Why this rank: ${esc(me.why)}</div>` : ""}` : ""}
+    ${list ? `<details><summary class="how">All ${(BIZ().list || []).length} sectors ranked (${esc(BIZ().as_of || "")})</summary><ol class="sunl">${list}</ol><div class="how">${esc(BIZ().how || "")}</div></details>` : ""}</div>`;
+}
+// Next Quarter Expected Numbers (1 Dec 2026). Same quarter last year (base) x expected growth.
+//  1. Claude's forecast in data/catalysts.json "nextq" (from concall / investor PPT / annual report), when written
+//  2. else management guidance in the catalyst note: revenue growth (FY % or ₹ cr vs last FY), EBITDA margin (= OPM),
+//     profit growth (guided, else sales growth x margin change vs the base quarter)
+//  3. else Screener's own "Expected quarterly" numbers (needs Sacheen's Screener login, GitHub secret SCREENER_SESSIONID)
+//  4. else a statistical estimate like Screener's "expected quarterly" numbers: median YoY growth of the last 4
+//     quarters (2 half-years) and the average OPM of the last 4 quarters (2 half-years)
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function nextLabel(t, add){ const m = /^(\w{3}) (\d{4})$/.exec(t || ""); if (!m) return "";
+  let i = MON.indexOf(m[1]) + add, y = +m[2]; while (i > 11) { i -= 12; y++; } return MON[i] + " " + y; }
+function nextQ(r, f, k){
+  const q = f && f.quarters; if (!q || !q.t || q.t.length < 2) return null;
+  const half = +f.result_period_months === 6, back = half ? 2 : 4, n = q.t.length, j = n - back;
+  const t = nextLabel(q.t[n - 1], half ? 6 : 3);
+  const S0 = j >= 0 ? q.sales[j] : null, P0 = j >= 0 ? q.profit[j] : null, E0 = j >= 0 ? q.eps[j] : null, O0 = j >= 0 ? q.opm[j] : null;
+  const vs = j >= 0 ? q.t[j] : "";
+  const N = k && k.nextq;
+  if (N && (N.sales_g != null || N.profit_g != null || N.eps != null)) {
+    const eps = N.eps != null ? N.eps : (E0 != null && E0 > 0 && N.profit_g != null ? E0 * (1 + N.profit_g / 100) : null);
+    return {t: N.q || t, vs, sales: N.sales_g ?? null, profit: N.profit_g ?? null, eps: eps == null ? null : +eps.toFixed(2),
+      epsg: N.eps_g != null ? N.eps_g : (eps != null && E0 > 0 ? (eps - E0) / E0 * 100 : N.profit_g ?? null),
+      opm: N.opm ?? null, opmch: N.opm != null && O0 != null ? N.opm - O0 : null,
+      basis: "Claude forecast" + (N.date ? " of " + N.date : ""), note: N.note || ""};
+  }
+  if (j < 0 || S0 == null) return {t, why: "needs the same " + (half ? "half-year" : "quarter") + " of last year"};
+  const med = a => { a = a.filter(x => x != null && isFinite(x)).sort((x, y) => x - y); if (!a.length) return null;
+    const m = Math.floor(a.length / 2); return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+  const yoy = arr => { const out = []; for (let i = Math.max(back, n - back); i < n; i++) {
+      const a = arr[i], b = arr[i - back]; if (a != null && b != null && b > 0) out.push((a - b) / b * 100); } return out; };
+  const avg = a => { a = a.filter(x => x != null); return a.length ? a.reduce((s, x) => s + x, 0) / a.length : null; };
+  // guidance (only for the financial year the next quarter falls in, or a multi-year path)
+  const G = (k && k.guide) || {}, ly = lastFY(f);
+  const midA = a => a && a.length ? (a.length > 1 && a[1] != null ? (a[0] + a[1]) / 2 : a[0]) : null;
+  const yrs = g => { const m = /FY(\d{2})/.exec(g.fy || ""); return ly && m ? (2000 + +m[1]) - ly.y : null; };
+  const gGrowth = (g, base) => { if (!g) return null;
+    if (g.pct) return midA(g.pct);
+    if (g.cr && base > 0) { const n_ = Math.max(1, yrs(g) || 1); return (Math.pow(midA(g.cr) / base, 1 / n_) - 1) * 100; }
+    return null; };
+  let sg = gGrowth(G.rev, ly && ly.sales), basis = [];
+  // revenue guidance for the current year: what is left of it after the results already out this year
+  // (e.g. FY27 guided ₹1,000 cr, Apr–Sep done ₹420 cr vs ₹350 cr last year -> Oct–Mar needs ₹580 cr vs last year's rest)
+  if (sg != null && ly && ly.sales > 0 && G.rev && G.rev.fy === "FY" + String(ly.y + 1).slice(2)) {
+    const fyEnd = ly.y + 1, inFY = (tt, y) => { const m = /^(\w{3}) (\d{4})$/.exec(tt || ""); if (!m) return false;
+      const i = MON.indexOf(m[1]); return (+m[2] === y - 1 && i >= 3) || (+m[2] === y && i <= 2); };
+    let ytd = 0, ytdLY = 0, ok = true, cnt = 0;
+    q.t.forEach((tt, i) => { if (inFY(tt, fyEnd)) { const b_ = i - back; cnt++;
+      if (b_ < 0 || q.sales[i] == null || q.sales[b_] == null) ok = false; else { ytd += q.sales[i]; ytdLY += q.sales[b_]; } } });
+    const fyG = ly.sales * (1 + sg / 100), restLY = ly.sales - ytdLY;
+    if (ok && cnt && restLY > 0) { sg = ((fyG - ytd) / restLY - 1) * 100; basis.push("rest-of-year"); }
+  }
+  let opm = G.margin && G.margin.pct && (G.margin.kind || "EBITDA") !== "PAT" ? midA(G.margin.pct) : null;
+  let pg = G.profit && (G.profit.kind || "PAT") !== "EBITDA" ? gGrowth(G.profit, ly && ly.profit) : null;
+  if (sg != null) basis.unshift("revenue guidance"); if (opm != null) basis.push("margin guidance"); if (pg != null) basis.push("profit guidance");
+  const stat = !basis.length;
+  let lossToProfit = false;
+  // no guidance: Screener's own "Expected quarterly" numbers (read with Sacheen's Screener login), when there
+  if (stat && (f.exq_sales != null || f.exq_profit != null || f.exq_eps != null || f.exq_sales_g != null)) {
+    const es = num(f.exq_sales), ep = num(f.exq_profit), ee = num(f.exq_eps), eo = num(f.exq_op);
+    const s_g = num(f.exq_sales_g) != null ? num(f.exq_sales_g) : es != null && S0 > 0 ? (es - S0) / S0 * 100 : null;
+    const e_g = ee != null && E0 > 0 ? (ee - E0) / E0 * 100 : null;
+    // no expected net profit on the page: profit grows like EPS (same number of shares)
+    const p_g = num(f.exq_profit_g) != null ? num(f.exq_profit_g) : ep != null && P0 > 0 ? (ep - P0) / P0 * 100 : e_g;
+    // no expected operating profit: OPM = average of the last 4 quarters (2 half-years)
+    const oAvg = avg(q.opm.slice(n - back)), o = eo != null && es > 0 ? eo / es * 100 : oAvg;
+    return {t, vs, lossToProfit: ep != null && P0 != null && P0 <= 0 && ep > 0, sales: s_g, profit: p_g,
+      eps: ee, epsg: e_g != null ? e_g : p_g, opm: o, opmch: o != null && O0 != null ? o - O0 : null,
+      basis: "Screener's expected quarterly numbers" + (f.as_of ? " (read " + f.as_of + ")" : "")
+        + (ep == null && e_g != null ? "; profit growth = expected EPS growth" : "") + (eo == null && o != null ? "; OPM = average of recent quarters" : "")};
+  }
+  if (sg == null) sg = med(yoy(q.sales));
+  if (opm == null) opm = avg(q.opm.slice(n - back));
+  if (pg == null) {
+    if (!stat && P0 > 0 && O0 != null && O0 >= 5 && opm != null && sg != null) pg = ((1 + sg / 100) * (opm / O0) - 1) * 100;
+    else if (sg != null && P0 != null) {     // expected sales x average net margin of the last 4 quarters (2 half-years)
+      const npm = avg(q.t.map((_, i) => i >= n - back && q.sales[i] > 0 && q.profit[i] != null ? q.profit[i] / q.sales[i] : null));
+      const pNext = npm == null ? null : S0 * (1 + sg / 100) * npm;
+      if (pNext != null) { if (P0 > 0) pg = (pNext - P0) / P0 * 100; else if (pNext > 0) lossToProfit = true; }
+    }
+    if (pg == null && !lossToProfit) pg = med(yoy(q.profit));
+  }
+  if (sg == null && pg == null && !lossToProfit) return {t, why: "not enough past results"};
+  const eps = E0 != null && E0 > 0 && pg != null ? E0 * (1 + pg / 100)
+    : (q.eps[n - 1] != null && q.profit[n - 1] > 0 && P0 != null && pg != null ? q.eps[n - 1] / q.profit[n - 1] * P0 * (1 + pg / 100) : null);
+  return {t, vs, lossToProfit, sales: sg, profit: pg, eps: eps == null ? null : +eps.toFixed(2), epsg: eps != null && E0 > 0 ? (eps - E0) / E0 * 100 : pg,
+    opm, opmch: opm != null && O0 != null ? opm - O0 : null,
+    basis: stat ? `statistical estimate like Screener's expected numbers: sales = median YoY growth of the last ${back} ${half ? "half-years" : "quarters"}, profit = that sales × their average net margin, OPM = their average`
+                : "from management " + basis.filter(x => x !== "rest-of-year").join(" + ") + (G.rev && G.rev.fy ? " (" + G.rev.fy + ")" : "")
+                  + (basis.includes("rest-of-year") ? "; sales growth = what the yearly guidance still needs after the results already out this year" : "")};
+}
+function nextQBlock(r, f, k, word){
+  const x = nextQ(r, f, k); if (!x) return "";
+  if (x.why) return `<div class="cs"><h4>Next ${word} Expected Numbers<small>${esc(x.t)}</small></h4><div class="mut">Not available: ${esc(x.why)}.</div></div>`;
+  const o = {...x, opm: x.opm == null ? null : +(+x.opm).toFixed(1), sales: x.sales == null ? null : +(+x.sales).toFixed(1),
+    profit: x.profit == null ? null : +(+x.profit).toFixed(1), epsg: x.epsg == null ? null : +(+x.epsg).toFixed(1)};
+  return qBlock(`Next ${word} Expected Numbers`, o, null).replace("</div></div>",
+    `</div><div class="how">Estimate, not reported numbers — ${esc(x.basis)}.${x.note ? " " + hl(x.note) : ""}</div></div>`);
+}
+function catBox(r){const k=CATS()[r.symbol],f=(D.fund||{})[r.symbol],st=qStats(f);
+ const b=(BIZ().stocks||{})[r.symbol],sc=b?b.score||0:null;
+ const bizHead=`Business${sc==null?'':` <span class="sun ${sunCls(sc)}" title="${b.rank?'Sunrise rank #'+b.rank+' of '+(BIZ().list||[]).length+': '+esc(b.name)+(b.by==='company'?' (placed by what it sells)':''):'Sector not ranked yet'}">☀ ${sunTxt(sc)}/10</span>`}`;
+ const subTxt=b&&b.sub?`<span class="sb">${esc(b.sub)}</span> · `:'';
+ if(!(k&&k.text)&&!(st&&st.last)){const about=f&&f.about;if(!b&&!about)return `<div class="wcat none">Business, catalyst and results not available yet</div>`;
+  return `<button class="wcat" data-open="${esc(r.symbol)}" data-tab="cat" aria-label="Business and catalyst of ${esc(r.name||r.symbol)}"><span class="ct">${bizHead} / Catalyst · tap for details</span><span class="cx">${subTxt}${about?esc(about):'Catalyst not written yet'}</span></button>`}
  const L=st&&st.last,body=k&&k.text?hl(k.text):`Latest ${st.half?'half-year':'quarter'} (${esc(L.t)}): sales ${pctTxt(L.sales)} · profit ${L.lossToProfit?'loss → profit':pctTxt(L.profit)} · EPS ₹${esc(L.eps??'—')}`,nn=newAnn(r.symbol,k).length;
- return `<button class="wcat" data-open="${esc(r.symbol)}" data-tab="cat" aria-label="Catalyst, results and price target of ${esc(r.name||r.symbol)}"><span class="ct">${k&&k.text?'Catalyst':'Results'} · tap for details${nn?` <b class="nb">${nn} new</b>`:''}</span><span class="cx">${body}</span></button>`}
+ return `<button class="wcat" data-open="${esc(r.symbol)}" data-tab="cat" aria-label="Business, catalyst, results and price target of ${esc(r.name||r.symbol)}"><span class="ct">${bizHead} / ${k&&k.text?'Catalyst':'Results'} · tap for details${nn?` <b class="nb">📢 ${nn} new</b>`:''}</span><span class="cx">${subTxt}${body}</span></button>`}
+
 function lastFY(f){const q=f&&f.quarters;if(!q||!q.t)return null;const half=+f.result_period_months===6;
  for(let i=q.t.length-1;i>=0;i--){const m=/^Mar (\d{4})$/.exec(q.t[i]||'');if(!m)continue;const y=+m[1],need=half?[`Sep ${y-1}`,`Mar ${y}`]:[`Jun ${y-1}`,`Sep ${y-1}`,`Dec ${y-1}`,`Mar ${y}`];
   const idx=need.map(t=>q.t.indexOf(t));if(idx.some(j=>j<0))return null;const sum=a=>idx.reduce((s,j)=>s==null||a[j]==null?null:s+a[j],0);const sales=sum(q.sales),profit=sum(q.profit);
@@ -863,7 +994,7 @@ function catHTML(r){const sym=r.symbol,k=CATS()[sym]||{},f=(D.fund||{})[sym],st=
  const tgt=!pt?'':`<div class="cs"><h4>Price Target Expected</h4>${pt.avoid?`<div class="ptv down">Don't invest</div><div class="how">${pt.slow?`TTM profit growth ${pctTxt(pt.g)} is below 20%, and the latest quarter's profit growth ${pctTxt(pt.q)} is not above 35%.`:pt.noPeg?`TTM profit growth ${pctTxt(pt.g)}: profit is not growing, so there is no PEG.`:`TTM PEG ${pegTxt} is above 3 (TTM profit growth ${pctTxt(pt.g)}).`}</div>`
   :pt.price?`<div class="ptv">${fmtINR(Math.round(pt.price))} ${pt.up==null?'':`<small class="${pt.up>=0?'up':'dn'}" style="font-size:13px">${pctTxt(pt.up)} vs ${fmtINR(num(r.last_close))}</small>`}</div><div class="how">= current P/E ${f2(pt.pe)} × ${PT_RULES[pt.band]} = ${f2(pt.pe)} × ₹${f2(pt.eps)}<br>Latest EPS ₹${f2(pt.L)} (${esc(st.last.t)}), previous EPS ₹${f2(pt.P)} (${esc(st.prev?st.prev.t:'')})${st.half?' (half-year EPS ÷ 2)':''} · TTM profit growth ${pctTxt(pt.g)}${pt.qSaved?` (below 20%, but latest quarter +${pt.q.toFixed(0)}% is above 35%)`:''} · TTM PEG ${pegTxt}</div>`
   :`<div class="mut">Not available: ${esc(pt.why)}</div>`}<div class="how">Rule: PEG ≤ 0.5 → P/E × (latest EPS × 4 + previous × 2) · 0.5–1 → P/E × (latest × 4 + previous × 1) · 1–3 → P/E × (latest × 4) · above 3 → Don't invest. TTM profit growth below 20% → Don't invest, unless the latest quarter's profit growth is above 35%.</div></div>`;
- return `<div class="cs"><h4>Catalyst</h4>${k.text?`<p>${hl(k.text)}</p>`:'<div class="mut">Not written yet.</div>'}${k.text?guideHTML(k.guide,f,k.ob):''}</div>${annHTML(sym,k)}${st?qBlock(`Latest ${word} Numbers`,st.last,st.prev)+qBlock(`Previous ${word} Numbers`,st.prev,null):''}${tgt}
+ return `<div class="bizcat">${bizHTML(sym)}<div class="cs"><h4>Catalyst</h4>${k.text?`<p>${hl(k.text)}</p>`:'<div class="mut">Not written yet.</div>'}${k.structural?`<h5>Strong structural changes</h5><p>${hl(k.structural)}</p>`:''}${k.text?guideHTML(k.guide,f,k.ob):''}</div></div>${annHTML(sym,k)}${st?nextQBlock(r,f,k,word)+qBlock(`Latest ${word} Numbers`,st.last,st.prev)+qBlock(`Previous ${word} Numbers`,st.prev,null):''}${tgt}
  <p class="note">Green = important point, or better than the ${word.toLowerCase()} before. Numbers: Screener ${esc((f&&f.basis)||'')} results${f&&f.as_of?' as read on '+esc(f.as_of):''}. ${k.text?`Catalyst written ${esc(k.date||'')}${src?' · Sources: '+src:''}.`:''} Not investment advice.</p>`}
 /* positions (this browser only) */
 let POS={};try{POS=JSON.parse(localStorage.getItem('dy_pos')||'{}')||{}}catch(e){POS={}}
@@ -883,7 +1014,7 @@ function stockRow(r,list){const mk=marksOf(r),c=num(r.last_close),pct=mk==null?0
  ${posStrip(r)}</article>`}
 let wlName='SP';
 function listRows(key){const q=$('#wlF').value.trim().toLowerCase();let rows=W()[key].filter(r=>[r.symbol,r.name,r.nse,r.bse].join(' ').toLowerCase().includes(q));const s=$('#wlSort').value;
- const by={marks:r=>-(marksOf(r)??-1),ema:r=>Math.abs(emaGap(r)??999),new:r=>-Date.parse(r.added_on||0),name:r=>(r.name||r.symbol).toLowerCase()}[s]||(r=>0);rows.sort((a,b)=>{const x=by(a),y=by(b);return x<y?-1:x>y?1:0});return rows}
+ const by={marks:r=>-(marksOf(r)??-1),ema:r=>Math.abs(emaGap(r)??999),new:r=>-Date.parse(r.added_on||0),name:r=>(r.name||r.symbol).toLowerCase(),sun:r=>-((((BIZ().stocks||{})[r.symbol]||{}).score??-1)*100+(marksOf(r)??0))}[s]||(r=>0);rows.sort((a,b)=>{const x=by(a),y=by(b);return x<y?-1:x>y?1:0});return rows}
 function wl(){if(!D||!D.wl)return;const rows=listRows(wlName),q=$('#wlF').value.trim();
  $('#wlInfo').textContent=`${rows.length} stocks · ${wlName=='SP'?'passed the marks and trade above the 200 EMA':'passed the marks but closed below the 200 EMA; they return to SP when they recover'}`;
  $('#wlList').innerHTML=rows.length?rows.map(r=>stockRow(r,wlName)).join(''):`<p class="mute">${q?'No stock matches “'+esc(q)+'”.':'This list is empty.'}</p>`}

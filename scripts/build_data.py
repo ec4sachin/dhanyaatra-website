@@ -93,6 +93,14 @@ for f in os.listdir(cdir):
     if f[:-5] not in syms:
         os.remove(os.path.join(cdir, f))
 data["charts"] = sorted(have)
+# Business Overview: sub-sector + sunrise-sector score of each stock (the robot's src/sunrise.py)
+try:
+    sys.path.insert(0, os.path.join(SRC, "src"))
+    import sunrise
+    data["biz"] = sunrise.view([r["symbol"] for r in wl["SP"]], [r["symbol"] for r in wl["DT"]], fund)
+except Exception as e:  # keep the site working if the robot changes
+    print("Business overview not built:", e)
+    data["biz"] = {}
 shutil.copyfile(os.path.join(SRC, "docs", "sectors.json"), os.path.join(OUT, "sectors.json"))
 json.dump(data, open(os.path.join(OUT, "data.json"), "w"), separators=(",", ":"))
 print(f"data.json: {len(wl['SP'])} SP, {len(wl['DT'])} DT, {len(have)} charts, as of {data['asof']}")
