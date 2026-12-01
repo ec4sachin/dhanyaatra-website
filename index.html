@@ -360,7 +360,7 @@ details summary{min-height:28px!important}
 <nav><div class="wrap">
   <a class="logo" href="#top"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#132b4f" stroke="#d4a537" stroke-width="2"/><path d="M7 24 L13 18 L17 21 L26 10" fill="none" stroke="#d4a537" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="10" r="2.6" fill="#d4a537"/></svg>Dhanyaatra</a>
   <div class="links">
-    <a href="#about" class="pub">About</a><a href="#learn" class="pub">Learning</a><a href="#trends" class="pub">Trends</a><a href="#pricing" class="pub">Pricing</a>
+    <a href="#about" class="pub">About</a><a href="#trends" class="pub">Trends</a><a href="#learn" class="pub">Learning</a><a href="#pricing" class="pub">Pricing</a>
     <a href="#home" class="member hide">Home</a><a href="#portfolio" class="member hide">Portfolio</a><a href="#profile" class="member hide" id="navProfile">Profile</a>
     <button class="btn sm ghost" id="signupBtn" type="button" style="color:#fff">Sign up</button><button class="btn sm" id="loginBtn" type="button">Log in</button>
     <button class="btn sm ghost member hide" id="logoutBtn" type="button" style="color:#fff">Log out</button>
@@ -410,7 +410,18 @@ details summary{min-height:28px!important}
   </div>
 </div></section>
 
-<section class="band alt pubsec" id="learn"><div class="wrap">
+<section class="band alt pubsec" id="trends"><div class="wrap">
+  <h2>Market trends</h2>
+  
+  <h3 style="margin-top:24px">India</h3>
+  <p id="indAll" style="margin:-4px 0 12px"></p><div class="gauges" id="gauges"></div>
+  <p class="note" id="indNote">Breadth = share of the index's stocks closing above their own 200-day EMA. Loading…</p>
+  <h3 style="margin-top:36px">Global</h3>
+  <p class="mute small">Eight signals that move Indian markets. Each is scored Positive, Neutral or Negative for Indian stocks.</p>
+  <div class="panel"><div class="scroll"><table class="stack" id="glob"></table></div><p class="note" id="globNote">Loading…</p></div>
+</div></section>
+
+<section class="band pubsec" id="learn"><div class="wrap">
   <h2>Learning: the TechnoFunda system, step by step</h2>
   <div class="grid2" style="margin-top:18px">
     <div class="panel"><h3>TechnoFunda analysis</h3><p><b>Fundamental analysis</b> tells you <i>what</i> to buy: a business whose sales, profits and cash are growing, with clean balance sheet and honest management.</p><p><b>Technical analysis</b> tells you <i>when</i> to buy and sell: price trend, moving averages, volume and breakouts show when big money is moving in or out.</p><p>Using only one is like driving with one eye closed. TechnoFunda uses both: fundamentals choose the list, technicals choose the moment.</p></div>
@@ -472,17 +483,6 @@ details summary{min-height:28px!important}
     <div class="panel"><h3>Your data stays yours</h3><ul class="small"><li>Every trade, setting and fee record is linked to your login only.</li><li>Other members cannot see your trades, and you cannot see theirs.</li><li>Your broker login token is stored encrypted and never shown on screen.</li><li>Every order is logged with time and broker reply for a full audit trail.</li></ul></div>
     <div class="panel"><h3>Your broker, your money</h3><ul class="small"><li>Your money never comes to Dhanyaatra; it stays in your own broker account.</li><li>We never ask for your broker password.</li><li>If you skip the daily broker login, your strategy runs in paper mode that day.</li><li>Switch a strategy off any time: no new buys, and open trades keep their stop loss.</li></ul></div>
   </div>
-</div></section>
-
-<section class="band pubsec" id="trends"><div class="wrap">
-  <h2>Market trends</h2>
-  
-  <h3 style="margin-top:24px">India</h3>
-  <p id="indAll" style="margin:-4px 0 12px"></p><div class="gauges" id="gauges"></div>
-  <p class="note" id="indNote">Breadth = share of the index's stocks closing above their own 200-day EMA. Loading…</p>
-  <h3 style="margin-top:36px">Global</h3>
-  <p class="mute small">Eight signals that move Indian markets. Each is scored Positive, Neutral or Negative for Indian stocks.</p>
-  <div class="panel"><div class="scroll"><table class="stack" id="glob"></table></div><p class="note" id="globNote">Loading…</p></div>
 </div></section>
 
 <section class="band navyb hide" id="portfolio"><div class="wrap">
@@ -597,7 +597,7 @@ details summary{min-height:28px!important}
 
 <footer class="band"><div class="wrap grid3">
   <div><b style="color:#fff;font-size:18px">Dhanyaatra</b><p>Journey toward wealth creation. Built by the creator of the TechnoFunda channel on YouTube.</p><p>dhanyaatra.com · Gujarat, India</p></div>
-  <div class="pub"><b style="color:#fff">Explore</b><p><a href="#about">About</a><br><a href="#learn">Learning</a><br><a href="#trends">Trends</a><br><a href="#pricing">Pricing</a></p></div>
+  <div class="pub"><b style="color:#fff">Explore</b><p><a href="#about">About</a><br><a href="#trends">Trends</a><br><a href="#learn">Learning</a><br><a href="#pricing">Pricing</a></p></div>
   <div><b style="color:#fff">Important</b><p>Investments in the securities market are subject to market risks. Read all related documents carefully before investing. Content on this site is for education; past and backtested results do not guarantee future returns.</p></div>
 </div></footer>
 
