@@ -345,6 +345,7 @@ details summary{min-height:28px!important}
 .tgsteps{margin:0 0 4px;padding-left:1.3em}.tgsteps li{margin:4px 0}#tgQR svg{width:170px;height:170px;background:#fff;padding:8px;border-radius:10px;border:1px solid var(--line)}
 .sipIn{display:grid;grid-template-columns:1.5fr .7fr 1fr;gap:10px;align-items:end}.sipIn label{white-space:nowrap;font-size:12.5px}
 @media(max-width:600px){.sipIn{gap:6px}.sipIn label{white-space:normal;font-size:11.5px;line-height:1.25}}
+.sipBox h3{margin-bottom:6px}.sipBox .note{margin-top:4px}.sipBox #sipTab td,.sipBox #sipTab th{padding-top:4px;padding-bottom:4px}
 </style>
 <script src="config.js"></script>
 <script src="supabase-2.45.4.js"></script>
@@ -383,7 +384,7 @@ details summary{min-height:28px!important}
     <div class="panel"><h3>Why create it?</h3><ul><li>Inflation quietly halves the value of money roughly every 12 years at 6% a year.</li><li>Children's education, a home and retirement all cost more each year.</li><li>Freedom: choosing work, not needing it.</li><li>Safety for the family when income stops.</li></ul></div>
     <div class="panel"><h3>How, through the stock market?</h3><p>A share is a part-ownership of a real business. When its profits grow, its value grows. The market rewards three things: buying good businesses, buying them at the right time, and staying long enough for compounding.</p><p class="mute small">Good business (fundamentals) + right time (technicals) = TechnoFunda.</p></div>
   </div>
-  <div class="panel sipBox" style="margin:24px auto 0;max-width:860px">
+  <div class="panel sipBox" style="margin-top:24px">
     <div class="grid2" style="align-items:center">
       <div>
         <h3>See compounding work</h3>
@@ -392,15 +393,15 @@ details summary{min-height:28px!important}
           <div><label for="sipYrs">Years</label><input id="sipYrs" type="number" value="20" min="1" max="40"></div>
           <div><label for="sipRet">Return % a year</label><input id="sipRet" type="number" value="12" min="1" max="30" step="0.5"></div>
         </div>
-        <div class="row" style="margin-top:18px;gap:28px">
+        <div class="row" style="margin-top:10px;gap:28px">
           <div><span class="mute small">You invest</span><div class="k" id="sipInv"></div></div>
           <div><span class="mute small">It grows to</span><div class="k gold" id="sipFv"></div></div>
         </div>
         <p class="note">Illustration only. Returns are not guaranteed and markets can fall.</p>
       </div>
-      <div class="fig" style="min-height:240px"><svg id="sipSvg" role="img" aria-label="Invested amount versus value over the years"></svg></div>
+      <div class="fig" style="min-height:190px"><svg id="sipSvg" role="img" aria-label="Invested amount versus value over the years"></svg></div>
     </div>
-    <div style="max-width:620px"><h3 style="margin-top:22px">Year by year</h3><p class="mute small">Each year's return is added to the capital, so the next year's return is earned on a bigger amount.</p><div class="scroll" style="max-height:380px;overflow-y:auto"><table id="sipTab"></table></div></div>
+    <h3 style="margin-top:12px;margin-bottom:2px">Year by year</h3><p class="mute small" style="margin-bottom:4px;max-width:none">Each year's return is added to the capital, so the next year's return is earned on a bigger amount.</p><div class="scroll" style="max-height:230px;overflow-y:auto"><table id="sipTab"></table></div>
   </div>
 </div></section>
 
@@ -650,7 +651,7 @@ fig('#routeSvg',(W,H)=>{const n=stations.length,xs=stations.map((_,i)=>W*(0.07+i
 /* compounding */
 function sip(){const P=+$('#sipAmt').value||0,Y=Math.min(40,+$('#sipYrs').value||1),r=(+$('#sipRet').value||0)/100;const pts=[];for(let y=0;y<=Y;y++){pts.push([P,P*(1+r)**y])}const [inv,fv]=pts.at(-1);$('#sipInv').textContent=big(inv);$('#sipFv').textContent=big(fv);sipPts=pts;sipDraw();const rr=(+$('#sipRet').value||0);$('#sipTab').innerHTML=`<thead><tr><th>Year</th><th class="n">Capital at start</th><th class="n">Return (${rr}%)</th><th class="n">Capital at end</th><th class="n">Total growth</th></tr></thead><tbody>${pts.slice(1).map((p,i)=>`<tr><td>${i+1}</td><td class="n">${inr(pts[i][1])}</td><td class="n up">+${inr(p[1]-pts[i][1])}</td><td class="n"><b>${inr(p[1])}</b></td><td class="n">${P?((p[1]/P-1)*100).toFixed(0)+'%':'–'}</td></tr>`).join('')}</tbody>`}
 let sipPts=[];const sipDraw=fig('#sipSvg',(W,H)=>{if(!sipPts.length)return'';const m={l:8,r:8,t:16,b:26},mx=sipPts.at(-1)[1]*1.05,n=sipPts.length;const L=k=>line(sipPts.map(p=>p[k]),W,H,m,0,mx,n);const base=`L${W-m.r},${H-m.b} L${m.l},${H-m.b}Z`;
- return `<path d="${L(1)}${base}" fill="${css('--gold')}" opacity=".85"/><path d="${L(0)}${base}" fill="#0b1f3a" opacity=".9"/><text x="${m.l}" y="${H-6}" fill="${css('--mute')}">Year 0</text><text x="${W-m.r}" y="${H-6}" text-anchor="end" fill="${css('--mute')}">Year ${n-1}</text><text x="${m.l+8}" y="${H-m.b-10}" fill="#fff" font-weight="600">Invested</text><text x="${W-m.r-6}" y="${m.t+14}" text-anchor="end" fill="${css('--ink')}" font-weight="700">Gains</text>`});
+ return `<path d="${L(1)}${base}" fill="${css('--gold')}" opacity=".85"/><path d="${L(0)}${base}" fill="#0b1f3a" opacity=".9"/><text x="${m.l}" y="${H-6}" fill="${css('--mute')}">Year 0</text><text x="${W-m.r}" y="${H-6}" text-anchor="end" fill="${css('--mute')}">Year ${n-1}</text>${(()=>{const bh=(H-m.t-m.b)*sipPts[0][0]/mx;return bh>=20?`<text x="${m.l+8}" y="${H-m.b-6}" fill="#fff" font-weight="600">Invested</text>`:`<text x="${m.l+2}" y="${H-m.b-bh-5}" fill="${css('--ink')}" font-weight="600">Invested</text>`})()}<text x="${W-m.r-6}" y="${m.t+14}" text-anchor="end" fill="${css('--ink')}" font-weight="700">Gains</text>`});
 ['#sipAmt','#sipYrs','#sipRet'].forEach(i=>$(i).addEventListener('input',sip));sip();
 
 /* position size + expectancy */
