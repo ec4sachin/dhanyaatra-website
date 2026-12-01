@@ -346,6 +346,8 @@ details summary{min-height:28px!important}
 .sipIn{display:grid;grid-template-columns:1.5fr .7fr 1fr;gap:10px;align-items:end}.sipIn label{white-space:nowrap;font-size:12.5px}
 @media(max-width:600px){.sipIn{gap:6px}.sipIn label{white-space:normal;font-size:11.5px;line-height:1.25}}
 .sipBox h3{margin-bottom:6px}.sipBox .note{margin-top:4px}.sipBox #sipTab td,.sipBox #sipTab th{padding-top:4px;padding-bottom:4px}
+#trends .gauge{padding:10px 12px}#trends .gauge .fig{min-height:96px}#trends .gauges{gap:14px}
+.gkrow{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:2px}.gkrow .k{font-size:26px}.ghl .small{line-height:1.35}
 </style>
 <script src="config.js"></script>
 <script src="supabase-2.45.4.js"></script>
@@ -669,8 +671,8 @@ $('#probs').innerHTML=PS.map(([p,s])=>`<div class="pb"><div><b>${p}</b></div><di
 
 /* India gauges (sample) */
 const IND=[['Smallcap','Nifty Smallcap 250',null],['Midcap','Nifty Midcap 150',null],['Largecap','Nifty 50',null]];
-$('#gauges').innerHTML=IND.map((g,i)=>{const [t,c]=g[2]==null?['Loading…','side']:state(g[2],i);return `<div class="panel gauge"><h3 style="margin-bottom:2px">${g[0]}</h3><p class="mute small" style="margin:0 auto">${g[1]}</p><div class="fig"><svg id="g${i}" role="img" aria-label="${g[1]} breadth"></svg></div><div class="k" id="gk${i}">${g[2]==null?'—':g[2]+'%'}</div><span class="pill ${c}" id="gp${i}">${t}</span><div class="ghl" id="gh${i}"></div><div><button class="btn sm" type="button" data-bh="${i}" style="margin-top:10px">View history chart</button></div></div>`}).join('');
-IND.forEach((g,i)=>fig('#g'+i,(W,H)=>{const r=Math.min(W/2-10,H-14),cx=W/2,cy=H-6;const pt=p=>{const a=Math.PI*(1-p/100);return [cx+r*Math.cos(a),cy-r*Math.sin(a)]};const arc=(a,b,col)=>{const [x1,y1]=pt(a),[x2,y2]=pt(b);return `<path d="M${x1},${y1} A${r},${r} 0 0 1 ${x2},${y2}" stroke="${col}" stroke-width="16" fill="none"/>`};const [nx,ny]=pt(g[2]??50);
+$('#gauges').innerHTML=IND.map((g,i)=>{const [t,c]=g[2]==null?['Loading…','side']:state(g[2],i);return `<div class="panel gauge"><h3 style="margin:0">${g[0]} <span class="mute small" style="font-weight:500">· ${g[1]}</span></h3><div class="fig"><svg id="g${i}" role="img" aria-label="${g[1]} breadth"></svg></div><div class="gkrow"><span class="k" id="gk${i}">${g[2]==null?'—':g[2]+'%'}</span><span class="pill ${c}" id="gp${i}">${t}</span></div><div class="ghl" id="gh${i}"></div><button class="btn sm" type="button" data-bh="${i}" style="margin-top:6px">View history chart</button></div>`}).join('');
+IND.forEach((g,i)=>fig('#g'+i,(W,H)=>{const r=Math.min(W/2-10,H-14),cx=W/2,cy=H-6;const pt=p=>{const a=Math.PI*(1-p/100);return [cx+r*Math.cos(a),cy-r*Math.sin(a)]};const arc=(a,b,col)=>{const [x1,y1]=pt(a),[x2,y2]=pt(b);return `<path d="M${x1},${y1} A${r},${r} 0 0 1 ${x2},${y2}" stroke="${col}" stroke-width="12" fill="none"/>`};const [nx,ny]=pt(g[2]??50);
  return arc(0,40,css('--dn'))+arc(40,BT[i],css('--amb'))+arc(BT[i],CT[i],css('--up'))+arc(CT[i],100,'#f28c28')+(g[2]==null?'':`<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="${css('--ink')}" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="7" fill="${css('--ink')}"/>`)}));
 
 /* smallcap 250 breadth history modal (sample, shaped on Smallcap 100) */
@@ -684,7 +686,7 @@ const hlTxt=(z,h)=>{if(!h)return '';const k=h.st==='up'?0:h.st==='flat'?1:2;retu
 const HS=[];
 function buildBH(){if(!TR||!TR.india)return;const ks=['small','mid','large'];BHS=ks.map(k=>{const s=TR.india[k];return s&&s.d&&s.d.length?{d:s.d,v:s.v}:null});
  BHS.forEach((s,i)=>{if(!s)return;IND[i][2]=Math.round(s.v.at(-1));const [t,c]=state(IND[i][2],i);$('#gk'+i).textContent=IND[i][2]+'%';const p=$('#gp'+i);p.textContent=t;p.className='pill '+c;
-  const L=s.v.length-1,H=health(s,L),Z=zoneSince(s,L,i),el=$('#gh'+i);HS[i]=H;el.innerHTML=(H?`<div style="margin-top:8px">Health: <span class="pill ${HL[H.st][1]}">${HL[H.st][0]}</span></div><div class="small mute">${Math.round(H.then)}% → ${Math.round(H.now)}% in 30 days (${H.ch>=0?'+':'−'}${Math.abs(H.ch).toFixed(1)} pts)</div><div class="small" style="font-weight:600">${hlTxt(t,H)}</div>`:'')+`<div class="small mute">${t} for ${Z.n} trading day${Z.n>1?'s':''} (since ${new Date(Z.d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})})</div>`});
+  const L=s.v.length-1,H=health(s,L),Z=zoneSince(s,L,i),el=$('#gh'+i);HS[i]=H;el.innerHTML=(H?`<div style="margin-top:4px">Health <span class="pill ${HL[H.st][1]}">${HL[H.st][0]}</span> <span class="small mute">${Math.round(H.then)}% → ${Math.round(H.now)}% in 30 days</span></div><div class="small" style="font-weight:600">${hlTxt(t,H)}</div>`:'')+`<div class="small mute">${t} for ${Z.n} trading day${Z.n>1?'s':''} (since ${new Date(Z.d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})})</div>`});
  const hs=HS.filter(Boolean),u=hs.filter(x=>x.st==='up').length,dn=hs.filter(x=>x.st==='dn').length;if(hs.length){const o=u>dn?['Improving','bull']:dn>u?['Weakening','bear']:['Mixed','side'];$('#indAll').innerHTML=`Overall India health: <span class="pill ${o[1]}">${o[0]}</span> <span class="small mute">${u} of ${hs.length} improving, ${dn} weakening, ${hs.length-u-dn} flat over 30 days</span>`}
  BH=BHS.find(Boolean)||null;if(BH){va=0;vb=BH.v.length-1}draws.forEach(f=>f());
  const fmtD=d=>d?new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'—';
