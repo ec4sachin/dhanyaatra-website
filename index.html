@@ -3,7 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dhanyaatra</title>
+<title>Dhanyaatra – your journey toward wealth creation</title>
+<meta name="description" content="Dhanyaatra (धन + यात्रा): TechnoFunda swing and positional trading on autopilot. Live Indian market breadth, global signals, stock watchlists and price alerts.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dhanyaatra">
+<meta property="og:title" content="Dhanyaatra – your journey toward wealth creation, on autopilot">
+<meta property="og:description" content="TechnoFunda swing &amp; positional trading, live Indian market trends and price alerts on Telegram.">
+<meta property="og:url" content="https://ec4sachin.github.io/dhanyaatra-website/">
+<meta property="og:image" content="https://ec4sachin.github.io/dhanyaatra-website/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dhanyaatra logo with the line: Your journey toward wealth creation, on autopilot">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dhanyaatra – your journey toward wealth creation, on autopilot">
+<meta name="twitter:description" content="TechnoFunda swing &amp; positional trading, live Indian market trends and price alerts.">
+<meta name="twitter:image" content="https://ec4sachin.github.io/dhanyaatra-website/img/og.png">
+<meta name="theme-color" content="#0b1f3a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='16' fill='%23132b4f' stroke='%23d4a537' stroke-width='2'/%3E%3Cpath d='M7 24 L13 18 L17 21 L26 10' fill='none' stroke='%23d4a537' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='26' cy='10' r='2.6' fill='%23d4a537'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Baloo+2:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -352,6 +369,8 @@ details summary{min-height:28px!important}
 .rmBox li{margin:.15em 0}.rmBox #exOut table td,.rmBox #exOut table th{padding-top:5px;padding-bottom:5px}.rmBox #exOut p{max-width:none}
 .hlw{background:var(--gold);color:#0b1f3a;padding:0 .25em;border-radius:6px;box-shadow:0 3px 0 #0b1f3a;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 #indNote,#globNote,#trends > .wrap > p{max-width:none}
+.moodBox{border-radius:12px;padding:12px 16px;margin:6px 0 18px;border:1px solid var(--line);font-size:15px}.moodBox.mb-bull{background:color-mix(in srgb,var(--up) 10%,var(--bg))}.moodBox.mb-bear{background:color-mix(in srgb,var(--dn) 10%,var(--bg))}.moodBox.mb-side{background:color-mix(in srgb,var(--amb) 12%,var(--bg))}
+.tsub{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}.sx-cntp{background:var(--navy);color:var(--gold);border-radius:99px;padding:0 8px;font-size:12px;font-weight:700}
 </style>
 <script src="config.js"></script>
 <script src="supabase-2.45.4.js"></script>
@@ -377,6 +396,7 @@ details summary{min-height:28px!important}
     <div>
       <p class="lead"><b class="gold">Dhan</b> means wealth, <b class="gold">Yaatra</b> means journey. Dhanyaatra teaches the TechnoFunda way to swing and positional trading, then runs the whole system for you: scanning, marking, entry, stop, exit.</p>
       <div class="row"><a class="btn pub" href="#learn">Learn the system</a><button class="btn ghost" type="button" id="heroLogin">Open my terminal</button></div>
+      <p class="small" id="heroUpd" style="margin:12px 0 0;color:#a9b6cb"></p>
     </div>
   </div>
   <div class="route"><svg id="routeSvg" role="img" aria-label="The five-step journey: radar, what to buy, when to buy, how much, when to sell"></svg></div>
@@ -413,10 +433,12 @@ details summary{min-height:28px!important}
 
 <section class="band alt pubsec" id="trends"><div class="wrap">
   <h2>Market trends</h2>
+  <div class="moodBox" id="mood" hidden></div>
   
   <h3 style="margin-top:24px">India</h3>
   <p id="indAll" style="margin:-4px 0 12px"></p><div class="gauges" id="gauges"></div>
   <p class="note" id="indNote">Breadth = share of the index's stocks closing above their own 200-day EMA. Loading…</p>
+  <div class="panel" id="topSubs" hidden style="margin-top:20px"></div>
   <h3 style="margin-top:36px">Global</h3>
   <p class="mute small">Eight signals that move Indian markets. Each is scored Positive, Neutral or Negative for Indian stocks.</p>
   <div class="panel"><div class="scroll"><table class="stack" id="glob"></table></div><p class="note" id="globNote">Loading…</p></div>
@@ -695,10 +717,25 @@ function buildBH(){if(!TR||!TR.india)return;const ks=['small','mid','large'];BHS
  BH=BHS.find(Boolean)||null;if(BH){va=0;vb=BH.v.length-1}draws.forEach(f=>f());
  const fmtD=d=>d?new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'—';
  $('#indNote').innerHTML=`Breadth = share of the index's stocks closing above their own 200-day EMA, from NSE closing prices of ${fmtD(TR.asof)} (updated every morning). ${ks.map(k=>TR.india[k]).filter(Boolean).map(s=>`${esc(s.name)}: ${s.priced} of ${s.stocks} stocks`).join(' · ')}. Health compares today with 30 days ago: up more than 2 points = Positive, down more than 2 points = Negative, within ±2 points = Flat. History uses today's index members, so older years are approximate.`}
-function renderGlob(G,asof){const gs={b:['Positive','bull'],n:['Neutral','side'],r:['Negative','bear']};const sc=G.reduce((a,g)=>a+(g[4]=='b'?1:g[4]=='r'?-1:0),0);
+function renderGlob(G,asof){const gs={b:['Positive','bull'],n:['Neutral','side'],r:['Negative','bear']};const sc=G.reduce((a,g)=>a+(g[4]=='b'?1:g[4]=='r'?-1:0),0);GSC=sc;
  $('#glob').innerHTML=`<thead><tr><th>Signal</th><th>Measure</th><th class="n">Reading</th><th>Rule</th><th>Status</th></tr></thead><tbody>${G.map(g=>`<tr><td><b>${esc(g[0])}</b></td><td>${esc(g[1])}</td><td class="n">${esc(g[2])}</td><td class="mute">${esc(g[3])}</td><td><span class="pill ${gs[g[4]][1]}">${gs[g[4]][0]}</span></td></tr>`).join('')}<tr><td><b>Overall global mood</b></td><td>Positive minus Negative signals</td><td class="n">${sc>0?'+':''}${sc} of ${G.length}</td><td class="mute">≥ +3 Positive, ≤ −3 Negative</td><td><span class="pill ${sc>=3?'bull':sc<=-3?'bear':'side'}">${sc>=3?'Positive':sc<=-3?'Negative':'Neutral'}</span></td></tr></tbody>`;
  $('#globNote').textContent=`Closing prices of ${asof?new Date(asof+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'—'} from Yahoo Finance (US markets close after India), FII figures from NSE. Updated every morning; for information, not advice.`}
-fetch('trends.json').then(r=>r.json()).then(t=>{TR=t;buildBH();if(t.global&&t.global.length)renderGlob(t.global,t.global_asof)}).catch(()=>{$('#indNote').textContent='Trend data could not load. Please refresh the page.'});
+function updLine(t){const u=(t&&t.updated)||'';if(!u)return;const [d,tm]=u.split(' '),now=new Date(),td=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'),y=new Date(now-864e5),yd=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
+ const [hh,mm]=(tm||'0:0').split(':').map(Number),tt=`${(hh%12)||12}:${String(mm).padStart(2,'0')} ${hh<12?'AM':'PM'}`,dd=d===td?'today':d===yd?'yesterday':new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+ $('#heroUpd').innerHTML=`<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3ccf86;margin-right:6px;vertical-align:middle"></span>Market data updated ${dd}, ${tt} (India time)`}
+let GSC=null;
+function moodLine(){const hs=HS.filter(Boolean);if(!hs.length)return;const u=hs.filter(x=>x.st==='up').length,dn=hs.filter(x=>x.st==='dn').length,ind=u>dn?'up':dn>u?'dn':'mix';
+ const zones=IND.map((g,i)=>g[2]==null?null:state(g[2],i)[0]).filter(Boolean),hot=zones.includes('Cautious'),weak=zones.filter(z=>z==='Bearish').length>=2;
+ const gl=GSC==null?'n':GSC>=3?'b':GSC<=-3?'r':'n';const iw={up:'India improving',dn:'India weakening',mix:'India mixed'}[ind]+(weak?' (still weak)':hot?' (stretched)':''),gw={b:'global positive',n:'global neutral',r:'global weak'}[gl];
+ const adv=ind==='up'?(gl==='r'?'buy only strong setups, with smaller position size':gl==='b'?'good time to follow strong setups with normal position size':'follow strong setups; keep normal stops'):ind==='dn'?(gl==='r'?'stay defensive: fewer new buys, protect profits':'be selective and tighten stops'):(gl==='r'?'wait for a clear trend; keep position size small':'be selective; normal stops');
+ const col=ind==='up'&&gl!=='r'?'bull':ind==='dn'&&gl==='r'?'bear':'side';const m=$('#mood');m.hidden=false;m.className='moodBox mb-'+col;
+ m.innerHTML=`<b>Market mood today:</b> ${iw}, ${gw} → <b>${adv}${hot?'; some indexes are stretched, avoid chasing':''}</b>. <span class="small mute">Based on the breadth Health below and the 8 global signals. Not investment advice.</span>`}
+async function topSubs(){const s=await loadSectors();if(!s||!s.subs||!s.subs.length)return;const P='1M',top=s.subs.slice().sort((a,b)=>(b.n-a.n)||((b.perf[P]??-1e9)-(a.perf[P]??-1e9))).slice(0,3),box=$('#topSubs');box.hidden=false;
+ box.innerHTML=`<div class="row" style="justify-content:space-between;gap:8px"><h3 style="margin:0">Today's top sub-sectors <span class="mute small" style="font-weight:500">· most stocks in our SP + DT lists</span></h3><button class="btn sm" type="button" data-loginteaser>Log in to see all ${s.subs.length} sub-sectors →</button></div>
+ <div class="grid3" style="gap:12px;margin-top:10px">${top.map((x,k)=>`<div class="tsub"><div class="small mute">#${k+1} · ${esc(x.sector)}</div><b>${esc(x.name)}</b><div class="row" style="gap:8px;margin-top:6px"><span class="sx-cntp">${x.n} stocks</span>${x.phase?`<span class="phs ${PHASE[x.phase][0]}">${x.phase}</span>`:''}<span class="small">1M ${spc(x.perf[P])}</span></div></div>`).join('')}</div>
+ <p class="note" style="margin:8px 0 0;max-width:none">Many stocks from one sub-sector passing our scans can show where money is flowing. Phase compares the sub-sector with the Nifty Smallcap 100. Prices of ${esc(s.as_of||'')}.</p>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-loginteaser]'))$('#loginD').showModal()});
+fetch('trends.json').then(r=>r.json()).then(t=>{TR=t;updLine(t);buildBH();if(t.global&&t.global.length)renderGlob(t.global,t.global_asof);moodLine();topSubs()}).catch(()=>{$('#indNote').textContent='Trend data could not load. Please refresh the page.'});
 const bhM={l:44,r:16,t:12,b:28};
 const bhDraw=fig('#bhSvg',(W,H)=>{if(!BH)return'';const m=bhM,n=vb-va,X=i=>m.l+(i-va)/n*(W-m.l-m.r),Y=p=>m.t+(1-p/100)*(H-m.t-m.b);
  const band=(a,b,c)=>`<rect x="${m.l}" y="${Y(b)}" width="${W-m.l-m.r}" height="${Y(a)-Y(b)}" fill="${css(c)}" opacity=".09"/>`;
@@ -877,7 +914,7 @@ $('#catD').addEventListener('click',e=>{if(e.target.closest('[data-catclose]')||
 function toast(t){const el=$('#toast');el.innerHTML=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,4200)}
 /* price alerts: saved to the member's account (inside the profile) */
 const ALS=()=>Array.isArray(PF.alerts)?PF.alerts:[];
-function addAlert(r,op,price){price=Math.round(+price*100)/100;if(!(price>0)){toast('Enter a price above ₹0.');return false}const a=ALS().slice();a.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),sym:r.symbol,name:r.name||r.symbol,op,price,created:todayStr(),created_ts:new Date().toISOString(),status:'active'});pfSet({alerts:a});toast(`🔔 Alert set: ${esc(r.name||r.symbol)} ${op==='above'?'at or above':'at or below'} ${fmtINR(price)}`);if(spCur&&curTab==='alert')spDraw();return true}
+function addAlert(r,op,price){price=Math.round(+price*100)/100;if(!(price>0)){toast('Enter a price above ₹0.');return false}const a=ALS().slice();a.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),sym:r.symbol,name:r.name||r.symbol,op,price,created:todayStr(),created_ts:new Date().toISOString(),status:'active'});pfSet({alerts:a});if(spCur&&curTab==='chart')spDraw();toast(`🔔 Alert set: ${esc(r.name||r.symbol)} ${op==='above'?'at or above':'at or below'} ${fmtINR(price)}`);if(spCur&&curTab==='alert')spDraw();return true}
 function delAlert(id){pfSet({alerts:ALS().filter(a=>a.id!==id)});if(spCur&&curTab==='alert')spDraw()}
 function checkAlerts(){if(!D||PERMEM)return;let hits=[];const a=ALS().map(x=>{if(x.status!=='active')return x;const [r]=findRow(x.sym),c=r?num(r.last_close):null;if(c&&((x.op==='above'&&c>=x.price)||(x.op==='below'&&c<=x.price))){const y={...x,status:'hit',hit_on:D.asof,hit_px:c};hits.push(y);return y}return x});
  if(hits.length){pfSet({alerts:a});toast(`🔔 ${hits.length} price alert${hits.length>1?'s':''} reached: `+hits.map(x=>`${esc(x.name)} ${fmtINR(x.hit_px)}`).join(', '))}}
@@ -927,7 +964,7 @@ async function drawChart(){const box=$('#chartbox'),sym=spCur.r.symbol;let h;try
  if(!h||!h.t||!h.t.length){box.innerHTML='<p class="mute" style="padding:16px">Chart appears after the next robot run.</p>';return}box.innerHTML='';
  const rc=v=>{const s=document.createElement('span');s.style.color=`var(${v})`;document.body.appendChild(s);const c=getComputedStyle(s).color;s.remove();return c},al=(c,x)=>c.replace(/^rgb\(([^)]+)\)$/,`rgba($1,${x})`),bars=resample(h,curTf),up=rc('--up'),dn=rc('--dn'),ink=rc('--mute'),line=al(rc('--line'),.7),bg=getComputedStyle(document.body).backgroundColor;
  chartObj=LightweightCharts.createChart(box,{autoSize:true,layout:{background:{type:'solid',color:bg},textColor:ink,fontFamily:'Poppins, sans-serif',fontSize:11},grid:{vertLines:{color:line},horzLines:{color:line}},rightPriceScale:{borderColor:line,scaleMargins:{top:.14,bottom:.24}},timeScale:{borderColor:line},localization:{priceFormatter:p=>p<0?'':'₹'+Number(p).toLocaleString('en-IN',{maximumFractionDigits:2})},handleScroll:{vertTouchDrag:false},handleScale:{axisPressedMouseMove:{time:true,price:true},axisDoubleClickReset:{time:true,price:true}}});
- spBars=bars;const main=chartObj.addCandlestickSeries({upColor:up,downColor:dn,borderVisible:false,wickUpColor:up,wickDownColor:dn,priceLineVisible:false,autoscaleInfoProvider:vzScale});spMain=main;attachMenu(box);main.setData(bars.map(b=>({time:b.time,open:b.open,high:b.high,low:b.low,close:b.close})));
+ spBars=bars;const main=chartObj.addCandlestickSeries({upColor:up,downColor:dn,borderVisible:false,wickUpColor:up,wickDownColor:dn,priceLineVisible:false,autoscaleInfoProvider:vzScale});spMain=main;attachMenu(box);for(const al of ALS().filter(x=>x.sym===sym&&x.status==='active'))main.createPriceLine({price:+al.price,color:rc('--gold'),lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'🔔 '+(al.op==='above'?'above':'below')});main.setData(bars.map(b=>({time:b.time,open:b.open,high:b.high,low:b.low,close:b.close})));
  if(h.v){const vol=chartObj.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'',lastValueVisible:false,priceLineVisible:false});vol.priceScale().applyOptions({scaleMargins:{top:.8,bottom:0}});vol.setData(bars.map(b=>({time:b.time,value:b.v,color:al(b.close>=b.open?up:dn,.35)})))}
  const closes=bars.map(b=>b.close),chips=[];for(const p of [10,20,50,200]){const ok=bars.length>=p,on=emaOn[p]!==false;chips.push(`<button type="button" data-ema="${p}" aria-pressed="${on}" ${ok?'':'disabled title="Needs '+p+' candles"'}><i style="background:${ECOL[p]}"></i>EMA ${p}</button>`);if(!ok||!on)continue;const e=emaP(closes,p);chartObj.addLineSeries({color:ECOL[p],lineWidth:p===200?2.5:1.5,priceLineVisible:false,lastValueVisible:p===200,crosshairMarkerVisible:false}).setData(bars.map((b,i)=>({time:b.time,value:e[i]})))}
  $('#spLegend').innerHTML=chips.join('');fitChart();
