@@ -666,7 +666,7 @@ function ex(){const w=+$('#exW').value/100,r=+$('#exR').value;const e=w*r-(1-w);
 ['#exW','#exR'].forEach(i=>$(i).addEventListener('input',ex));ex();
 
 /* problems → solutions */
-const PS=[['Trading does not fit with a full-time job','Automates your scans, makes the watchlist, checks the daily update of every stock and removes it if the fundamentals fail.'],['Manual analysis of new stocks every day is tedious','Every alert stock is scored on the 11-mark system automatically.'],['Different mindset at entry and at exit','Entry, stop, target and trailing exit are fixed before the trade is placed.'],['No emotional control','Orders follow the rules; no fear selling, no hope holding.'],['No profit after so much work','Backtested rules, position sizing and a 15% drawdown pause protect capital.']];
+const PS=[['Trading does not fit with a full-time job People','Automates your scans, makes the watchlist, checks the daily update of every stock and removes it if the fundamentals fail.'],['Manual analysis of new stocks every day is tedious','Every alert stock is scored on the 11-mark system automatically.'],['Different mindset at entry and at exit','Entry, stop, target and trailing exit are fixed before the trade is placed.'],['No emotional control','Orders follow the rules; no fear selling, no hope holding.'],['No profit after so much work','Backtested rules, right position sizing, Auto work - No manual work, without Headache Profit, Benefit of Compounding']];
 $('#probs').innerHTML=PS.map(([p,s])=>`<div class="pb"><div><b>${p}</b></div><div class="arr">→</div><div>${s}</div></div>`).join('');
 
 /* India gauges (sample) */
