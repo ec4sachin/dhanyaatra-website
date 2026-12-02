@@ -209,6 +209,34 @@ To stop these emails: Profile → Alerts and notifications → untick "Email: we
     return f"📈 Your Dhanyaatra week: {pl(len(buys), 'buy')}, {pl(len(sells), 'exit')}, P&L {inr(wk, True)}", body
 
 
+# ---------------------------------------------------------------- Your Wealth: 6-month record reminder
+def wealth_reminder(uid, W, mine, chats, emails, today):
+    """Remind once a month (Telegram, else email) when the family wealth record is 6+ months old."""
+    items, snaps = W.get("items") or [], W.get("snaps") or []
+    if not items:
+        return
+    last = max([s.get("d") or "" for s in snaps] or [""])
+    days = (today - datetime.strptime(last, "%Y-%m-%d").date()).days if last else None
+    if days is not None and days < 182:
+        return
+    key = "wremind:" + today.strftime("%Y-%m")
+    if key in mine:
+        return
+    when = f"Your last family wealth record was {days} days ago ({nice(last)})." if last else "You have not saved a family wealth record yet."
+    sent = []
+    if uid in chats and ma.TG and ma.tg_send(chats[uid], f"💰 <b>Your Wealth – time for your 6-month record</b>\n{when}\nUpdate the current values of your family's investments and loans, then click <b>Save 6-month record</b>.\n<a href=\"{SITE}#wealth\">Open Your Wealth</a>"):
+        sent.append("telegram")
+    elif (emails.get(uid) or (None,))[0]:
+        body = (f"<div style='font-family:Arial,sans-serif;max-width:560px'><p><b>💰 Your Wealth – time for your 6-month record</b></p><p>{html.escape(when)}</p>"
+                "<p>Update the current values of your family's investments and loans, then click <b>Save 6-month record</b>, so you can see how your wealth grows.</p>"
+                f"<p><a href='{SITE}#wealth' style='background:#d4a537;color:#0b1f3a;padding:9px 16px;border-radius:8px;text-decoration:none;font-weight:bold'>Open Your Wealth</a></p></div>")
+        if ma.send_mail(emails[uid][0], "💰 Time to update your family wealth record", body):
+            sent.append("email")
+    if sent:
+        ma.sb("POST", "alert_log", json={"user_id": uid, "alert_id": key, "name": "Wealth record reminder", "channels": ",".join(sent)},
+              headers={"Prefer": "resolution=ignore-duplicates,return=minimal"})
+
+
 # ---------------------------------------------------------------- main
 def main():
     if not ma.SB_URL or not ma.SB_KEY:
@@ -226,18 +254,19 @@ def main():
     wk_from = (datetime.strptime(asof, "%Y-%m-%d") - timedelta(days=7)).strftime("%Y-%m-%d")
     wk_key = "weekly:" + "%d-W%02d" % datetime.strptime(asof, "%Y-%m-%d").isocalendar()[:2]
 
-    rows = ma.sb_all("user_data?key=in.(dy_profile,dy_auto)&select=user_id,key,value")
+    rows = ma.sb_all("user_data?key=in.(dy_profile,dy_auto,dy_wealth)&select=user_id,key,value")
     users = {}
     for r in rows:
         users.setdefault(r["user_id"], {})[r["key"]] = r.get("value") or {}
     log = {}
-    for r in ma.sb_all("alert_log?select=user_id,alert_id&or=(alert_id.like.daily:*,alert_id.like.weekly:*)"):
+    for r in ma.sb_all("alert_log?select=user_id,alert_id&or=(alert_id.like.daily:*,alert_id.like.weekly:*,alert_id.like.wremind:*)"):
         log.setdefault(r["user_id"], set()).add(r["alert_id"])
     chats = {r["user_id"]: r["chat_id"] for r in ma.sb_all("tg_links?select=user_id,chat_id")}
     emails = {r["id"]: (r.get("email"), r.get("name")) for r in ma.sb_all("profiles?select=id,email,name")}
     sent_d = sent_w = 0
     for uid, u in users.items():
         pf, sts = u.get("dy_profile") or {}, settings(D, u.get("dy_auto"))
+        wealth_reminder(uid, u.get("dy_wealth") or pf.get("wealth") or {}, log.get(uid, set()), chats, emails, today)
         if not any(ranges_of(s) for s in sts):
             continue  # no strategy ever switched on: nothing to report
         n = pf.get("n") if isinstance(pf.get("n"), list) else []

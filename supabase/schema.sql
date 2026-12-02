@@ -13,7 +13,7 @@ create table if not exists public.profiles (
 -- 2. Each member's own settings: profile & alerts, auto-trading settings, saved strategies, positions
 create table if not exists public.user_data (
   user_id uuid not null references auth.users(id) on delete cascade,
-  key text not null check (key in ('dy_profile','dy_auto','dy_strategies','dy_pos')),
+  key text not null check (key in ('dy_profile','dy_auto','dy_strategies','dy_pos','dy_wealth')),
   value jsonb,
   updated_at timestamptz default now(),
   primary key (user_id, key)

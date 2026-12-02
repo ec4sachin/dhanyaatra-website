@@ -380,6 +380,15 @@ details summary{min-height:28px!important}
 @media(max-width:760px){.bizcat{grid-template-columns:1fr}.bizcat>.cs+.cs{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:10px}}
 .cs h5{margin:12px 0 4px;font:700 13px Poppins,sans-serif;color:var(--ink)}.bizcat p.about{font-size:14px}
 .sunl{margin:4px 0 0;padding-left:20px;font-size:12.5px;color:var(--mute)}.sunl li.me{color:var(--ink);font-weight:700}
+.wl-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.wl-kpi{margin-top:16px}.wl-kpi>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.wl-bar{height:7px;border-radius:4px;background:var(--line);overflow:hidden}.wl-bar i{display:block;height:100%;background:var(--gold)}
+.wl-stack{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--line)}.wl-stack i{display:block;height:100%}
+.wl-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.wl-ins{margin:8px 0 0;padding-left:20px}.wl-ins li{margin:6px 0}.wl-ins li.warn::marker{color:var(--dn)}.wl-ins li.ok::marker{color:var(--up)}
+.wl-tab td{vertical-align:top}.wl-loan{background:color-mix(in srgb,var(--dn) 5%,transparent)}
+#wlItemD,#wlMemD,#wlSnapD{max-width:min(720px,96vw)}
+@media print{body.printW>*:not(#wealth){display:none!important}body.printW #wealth{display:block!important;padding:0}body.printW #wealth button,body.printW #wealth select,body.printW #wealth input,body.printW #wlDue{display:none!important}body.printW .panel{break-inside:avoid;border:1px solid #ccc}}
 </style>
 <script src="config.js"></script>
 <script src="supabase-2.45.4.js"></script>
@@ -390,7 +399,7 @@ details summary{min-height:28px!important}
   <a class="logo" href="#top"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#132b4f" stroke="#d4a537" stroke-width="2"/><path d="M7 24 L13 18 L17 21 L26 10" fill="none" stroke="#d4a537" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="10" r="2.6" fill="#d4a537"/></svg>Dhanyaatra</a>
   <div class="links">
     <a href="#about" class="pub">About</a><a href="#trends" class="pub">Trends</a><a href="#learn" class="pub">Learning</a><a href="#pricing" class="pub">Pricing</a>
-    <a href="#home" class="member hide">Home</a><a href="#portfolio" class="member hide">Portfolio</a><a href="#profile" class="member hide" id="navProfile">Profile</a>
+    <a href="#home" class="member hide">Home</a><a href="#portfolio" class="member hide">Portfolio</a><a href="#wealth" class="member hide">Your Wealth</a><a href="#profile" class="member hide" id="navProfile">Profile</a>
     <button class="btn sm ghost" id="signupBtn" type="button" style="color:#fff">Sign up</button><button class="btn sm" id="loginBtn" type="button">Log in</button>
     <button class="btn sm ghost member hide" id="logoutBtn" type="button" style="color:#fff">Log out</button>
   </div>
@@ -519,6 +528,55 @@ details summary{min-height:28px!important}
     <div class="panel"><h3>Your broker, your money</h3><ul class="small"><li>Your money never comes to Dhanyaatra; it stays in your own broker account.</li><li>We never ask for your broker password.</li><li>If you skip the daily broker login, your strategy runs in paper mode that day.</li><li>Switch a strategy off any time: no new buys, and open trades keep their stop loss.</li></ul></div>
   </div>
 </div></section>
+
+<section class="band hide" id="wealth" style="padding-top:22px"><div class="wrap">
+  <div class="wl-head"><div><h2 style="margin:0">Your <span class="hlw">Wealth</span></h2><p class="mute" style="margin:4px 0 0">Every investment of your family in one place: who holds what, where, and how it grows every 6 months.</p></div>
+    <div class="row" style="gap:8px"><button class="btn" type="button" data-wl-add>+ Add investment or loan</button><button class="btn ghost" type="button" data-wl-mem>👪 Family members</button><button class="btn ghost" type="button" data-wl-snap>💾 Save 6-month record</button></div></div>
+  <div id="wlDue"></div>
+  <div class="kv wl-kpi" id="wlKpi"></div>
+  <div class="grid2" style="margin-top:16px;align-items:start">
+    <div class="panel"><h3 style="margin-top:0">Family members</h3><div id="wlMembers"></div></div>
+    <div class="panel"><h3 style="margin-top:0">Where your money is</h3><div id="wlAlloc"></div></div>
+  </div>
+  <div class="panel" style="margin-top:16px"><div class="row" style="justify-content:space-between;gap:8px"><h3 style="margin:0">💡 Dhanyaatra suggestions</h3>
+    <span class="small"><label for="wlExp" style="display:inline;margin:0">Monthly family expenses ₹ </label><input id="wlExp" type="number" min="0" step="1000" inputmode="numeric" style="width:130px;display:inline-block;min-height:32px;padding:3px 8px" placeholder="e.g. 50000"></span></div>
+    <ul class="wl-ins" id="wlIns"></ul></div>
+  <div class="panel" style="margin-top:16px"><div class="row" style="justify-content:space-between;gap:8px"><h3 style="margin:0">All investments and loans</h3>
+    <div class="row" style="gap:6px"><select id="wlFilt" aria-label="Show family member" style="width:auto;min-height:32px;padding:3px 8px"></select><button class="btn sm ghost" type="button" data-wl-csv>⬇ Excel / CSV</button><button class="btn sm ghost" type="button" data-wl-print>🖨 Print family register</button></div></div>
+    <div class="scroll" style="margin-top:8px"><table class="stack wl-tab" id="wlItems"></table></div>
+    <p class="note" style="max-width:none">🔒 Saved to your own Dhanyaatra account; no one else can see it. Do not enter full account numbers, passwords or PINs — the last 4 digits are enough to find an account.</p></div>
+  <div class="panel" style="margin-top:16px"><div class="row" style="justify-content:space-between;gap:8px"><h3 style="margin:0">📈 Wealth history (every 6 months)</h3><button class="btn sm" type="button" data-wl-snap>💾 Save 6-month record</button></div>
+    <div id="wlChart" style="margin-top:8px"></div><div class="scroll"><table class="stack" id="wlHist"></table></div>
+    <p class="note" style="max-width:none">Update the current values of your investments, then save a record every 6 months (for example in June and December). Each record keeps a copy of every investment, so you can see how your family's wealth grew.</p></div>
+  <p class="small mute" id="wlSync" style="margin-top:10px"></p>
+</div></section>
+<dialog id="wlItemD"><div class="dh"><h3 style="margin:0" id="wlItemT">Add investment or loan</h3><button class="x" type="button" data-wlclose aria-label="Close">×</button></div>
+ <form class="db" id="wlItemF"><div class="rules">
+  <div><label for="wiMem">Family member</label><select id="wiMem" required></select></div>
+  <div><label for="wiCat">Type</label><select id="wiCat" required></select></div>
+  <div><label for="wiName">Name of the investment</label><input id="wiName" required maxlength="80" placeholder="e.g. HDFC Bank FD, Axis Bluechip Fund"></div>
+  <div><label for="wiInst">Where is it held</label><input id="wiInst" maxlength="60" placeholder="Bank, broker, AMC, post office…"></div>
+  <div><label for="wiRef">Account / folio (last 4 digits only)</label><input id="wiRef" maxlength="12" placeholder="e.g. 4417"></div>
+  <div><label for="wiInv" id="wiInvL">Amount invested ₹</label><input id="wiInv" type="number" min="0" step="any" inputmode="decimal" placeholder="optional"></div>
+  <div><label for="wiVal" id="wiValL">Current value ₹</label><input id="wiVal" type="number" min="0" step="any" inputmode="decimal" required></div>
+  <div><label for="wiMat">Maturity / end date</label><input id="wiMat" type="date"></div>
+  <div><label for="wiNom">Nominee</label><input id="wiNom" maxlength="60" placeholder="Name of nominee"></div>
+  <div style="grid-column:1/-1"><label for="wiNote">Notes</label><input id="wiNote" maxlength="160" placeholder="e.g. SIP ₹5,000 every month, locker no., interest rate"></div></div>
+  <p class="small" id="wiMsg" style="min-height:1.2em;margin:8px 0 0"></p>
+  <div class="row" style="margin-top:6px"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-wlclose>Cancel</button></div></form></dialog>
+<dialog id="wlMemD"><div class="dh"><h3 style="margin:0">Family members</h3><button class="x" type="button" data-wlclose aria-label="Close">×</button></div>
+ <div class="db"><div id="wlMemList"></div>
+  <form id="wlMemF" class="row" style="gap:8px;margin-top:10px;align-items:end"><div style="flex:1 1 160px"><label for="wmName">Name</label><input id="wmName" required maxlength="40"></div>
+   <div style="flex:1 1 140px"><label for="wmRel">Relation</label><select id="wmRel"><option>Self</option><option>Spouse</option><option>Son</option><option>Daughter</option><option>Father</option><option>Mother</option><option>Brother</option><option>Sister</option><option>HUF</option><option>Joint</option><option>Other</option></select></div>
+   <button class="btn" type="submit">+ Add member</button></form>
+  <p class="small" id="wmMsg" style="min-height:1.2em;margin:8px 0 0"></p></div></dialog>
+<dialog id="wlSnapD"><div class="dh"><h3 style="margin:0">Save 6-month record</h3><button class="x" type="button" data-wlclose aria-label="Close">×</button></div>
+ <form class="db" id="wlSnapF"><p style="margin-top:0">This saves a copy of all <b id="wsCount"></b> investments and loans with today's values, so you can compare later.</p>
+  <p class="small" id="wsStale"></p>
+  <div class="rules"><div><label for="wsDate">Record date</label><input id="wsDate" type="date" required></div><div><label for="wsNote">Note (optional)</label><input id="wsNote" maxlength="120" placeholder="e.g. after bonus, bought plot"></div></div>
+  <p class="small" id="wsMsg" style="min-height:1.2em;margin:8px 0 0"></p>
+  <div class="row" style="margin-top:6px"><button class="btn" type="submit">💾 Save record</button><button class="btn ghost" type="button" data-wlclose>Cancel</button></div></form></dialog>
+<dialog id="wlViewD" style="max-width:min(900px,96vw)"><div class="dh"><h3 style="margin:0" id="wvT"></h3><button class="x" type="button" data-wlclose aria-label="Close">×</button></div><div class="db" id="wvB"></div></dialog>
 
 <section class="band navyb hide" id="portfolio"><div class="wrap">
   <div class="lock"><div><h2 style="margin:0">Portfolio terminal</h2><p class="mute" id="asof" style="margin:4px 0 0"></p></div>
@@ -773,11 +831,150 @@ bhBox.addEventListener('pointermove',e=>{if(!BH)return;const r=bhBox.getBounding
 const endDrag=()=>{drag=null;bhBox.style.cursor='grab'};bhBox.addEventListener('pointerup',endDrag);bhBox.addEventListener('pointercancel',endDrag);bhBox.addEventListener('pointerleave',()=>{hov=null;if(BH){bhDraw();bhRead(vb)}});
 /* global signals: see renderGlob() */
 
+/* ================= Your Wealth: family investments register with 6-monthly records (2 Dec 2026) ================= */
+const WCAT={bank:['Savings / current account','Cash'],cash:['Cash at home','Cash'],fd:['Fixed deposit','Debt'],rd:['Recurring deposit','Debt'],
+ stock:['Shares (demat)','Equity'],mfe:['Mutual fund – equity / hybrid','Equity'],mfd:['Mutual fund – debt / liquid','Debt'],
+ ppf:['PPF','Retirement'],epf:['EPF / VPF','Retirement'],nps:['NPS','Retirement'],ssy:['Sukanya Samriddhi','Debt'],
+ post:['Post office (NSC, KVP, MIS, SCSS)','Debt'],bond:['Bonds / debentures','Debt'],gold:['Gold / silver (physical)','Gold'],
+ sgb:['Gold ETF / SGB / gold fund','Gold'],re:['Property / land','Real estate'],ins:['Insurance (surrender value)','Insurance'],
+ crypto:['Crypto','Other'],lent:['Money lent to others','Other'],other:['Other investment','Other'],
+ hl:['Home loan','Loan'],vl:['Vehicle loan','Loan'],pl:['Personal loan','Loan'],el:['Education loan','Loan'],gl:['Gold loan','Loan'],cc:['Credit card dues','Loan'],ol:['Other loan','Loan']};
+const WCLS={Equity:'#2e7d5b',Debt:'#2d6cdf',Cash:'#7a8aa5',Retirement:'#8a5cc7',Gold:'#d4a537',['Real estate']:'#b0683a',Insurance:'#1aa2a0',Other:'#9aa3b2'};
+const isLoan=c=>(WCAT[c]||[])[1]==='Loan';
+let WL={members:[],items:[],snaps:[],exp:null},wlFilter='all';
+const wlUid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function wlLoad(){try{const v=JSON.parse(localStorage.getItem('dy_wealth')||'null');WL=Object.assign({members:[],items:[],snaps:[],exp:null},v||{})}catch(e){WL={members:[],items:[],snaps:[],exp:null}}
+ if(!WL.members.length)WL.members=[{id:'self',name:(PF&&PF.name)||'Me',rel:'Self'}]}
+function wlSave(){try{localStorage.setItem('dy_wealth',JSON.stringify(WL))}catch(e){toast('Could not save on this device (storage full or blocked).')}}
+const wInr=v=>{if(v==null||!isFinite(v))return'—';const a=Math.abs(v),s=v<0?'−':'';return a>=1e7?s+'₹'+(a/1e7).toFixed(2)+' Cr':a>=1e5?s+'₹'+(a/1e5).toFixed(2)+' L':s+'₹'+Math.round(a).toLocaleString('en-IN')};
+const wFull=v=>v==null||!isFinite(v)?'—':(v<0?'−':'')+'₹'+Math.round(Math.abs(v)).toLocaleString('en-IN');
+const wPct=v=>v==null||!isFinite(v)?'—':(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'%';
+const memName=id=>(WL.members.find(m=>m.id===id)||{name:'(removed)'}).name;
+const dNice=d=>d?new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'—';
+const halfOf=d=>{const m=+d.slice(5,7);return d.slice(0,4)+(m<=6?'-H1':'-H2')};
+const halfLabel=d=>{const m=+d.slice(5,7);return (m<=6?'Jan–Jun ':'Jul–Dec ')+d.slice(0,4)};
+function wlTot(items){const t={a:0,l:0,inv:0,invVal:0,mem:{},cls:{}};for(const x of items){const v=+x.val||0;
+  if(isLoan(x.cat)){t.l+=v;(t.mem[x.mid]=t.mem[x.mid]||{a:0,l:0}).l+=v}
+  else{t.a+=v;(t.mem[x.mid]=t.mem[x.mid]||{a:0,l:0}).a+=v;const c=(WCAT[x.cat]||['','Other'])[1];t.cls[c]=(t.cls[c]||0)+v;if(+x.inv>0){t.inv+=+x.inv;t.invVal+=v}}}
+ t.net=t.a-t.l;return t}
+function wlRender(){if(!$('#wealth'))return;wlLoad();const items=WL.items,T=wlTot(items),S=WL.snaps.slice().sort((a,b)=>a.d<b.d?-1:1),last=S.at(-1),first=S[0];
+ // due banner
+ const ageD=last?Math.floor((Date.now()-new Date(last.d+'T00:00:00'))/864e5):null;
+ $('#wlDue').innerHTML=!items.length?`<div class="moodBox mb-side" style="margin-top:14px"><b>Start here:</b> add your family members, then add every investment and loan of each person — bank accounts, FDs, shares, mutual funds, PPF, EPF, NPS, gold, property, insurance and loans. Then click <b>Save 6-month record</b>.</div>`
+  :(!last||ageD>=182)?`<div class="moodBox mb-side" style="margin-top:14px">⏰ <b>${last?`Your last record was ${ageD} days ago (${dNice(last.d)}).`:'You have not saved a record yet.'}</b> Update the current values, then <button class="btn sm" type="button" data-wl-snap>💾 Save 6-month record</button></div>`:'';
+ // KPIs
+ const prevNet=last?last.t.net:null,ch=prevNet!=null?T.net-prevNet:null,yrs=first?(Date.now()-new Date(first.d+'T00:00:00'))/31557600000:0,cagr=first&&yrs>=0.9&&first.t.net>0&&T.net>0?(Math.pow(T.net/first.t.net,1/yrs)-1)*100:null;
+ $('#wlKpi').innerHTML=`<div><span>Family net worth</span><b style="font-size:20px">${wInr(T.net)}</b></div><div><span>Total investments</span><b>${wInr(T.a)}</b></div><div><span>Loans</span><b class="${T.l>0?'dn':''}">${wInr(T.l)}</b></div>
+  <div><span>Change since last record</span><b class="${ch==null?'':ch>=0?'up':'dn'}">${ch==null?'—':(ch>=0?'+':'')+wInr(ch)+(prevNet>0?' ('+wPct(ch/prevNet*100)+')':'')}</b></div>
+  <div><span>Growth per year${first?' since '+dNice(first.d):''}</span><b class="${cagr==null?'':cagr>=0?'up':'dn'}">${cagr==null?'after 1 year of records':wPct(cagr)}</b></div>
+  <div><span>Gain on amount invested</span><b class="${T.invVal-T.inv>=0?'up':'dn'}">${T.inv?wInr(T.invVal-T.inv)+' ('+wPct((T.invVal-T.inv)/T.inv*100)+')':'—'}</b></div>`;
+ // members
+ const mrow=WL.members.map(m=>{const v=T.mem[m.id]||{a:0,l:0},n=v.a-v.l,sh=T.a>0?v.a/T.a*100:0;return `<tr><td><b>${esc(m.name)}</b><br><span class="small mute">${esc(m.rel||'')}</span></td><td class="n">${wInr(v.a)}</td><td class="n ${v.l>0?'dn':''}">${wInr(v.l)}</td><td class="n"><b>${wInr(n)}</b></td><td style="min-width:110px"><div class="wl-bar"><i style="width:${sh.toFixed(1)}%"></i></div><span class="small mute">${sh.toFixed(0)}% of investments</span></td></tr>`}).join('');
+ $('#wlMembers').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Member</th><th class="n">Investments</th><th class="n">Loans</th><th class="n">Net worth</th><th>Share</th></tr></thead><tbody>${mrow}<tr><td><b>Family total</b></td><td class="n"><b>${wInr(T.a)}</b></td><td class="n"><b>${wInr(T.l)}</b></td><td class="n"><b>${wInr(T.net)}</b></td><td></td></tr></tbody></table></div>`;
+ // allocation
+ const cls=Object.entries(T.cls).sort((a,b)=>b[1]-a[1]);
+ $('#wlAlloc').innerHTML=cls.length?`<div class="wl-stack">${cls.map(([c,v])=>`<i style="width:${(v/T.a*100).toFixed(2)}%;background:${WCLS[c]||'#999'}" title="${esc(c)} ${(v/T.a*100).toFixed(1)}%"></i>`).join('')}</div>
+  <table style="margin-top:10px;width:100%">${cls.map(([c,v])=>`<tr><td><span class="wl-dot" style="background:${WCLS[c]||'#999'}"></span>${esc(c)}</td><td class="n">${wInr(v)}</td><td class="n"><b>${(v/T.a*100).toFixed(1)}%</b></td></tr>`).join('')}</table>`:'<p class="mute">Add investments to see how your money is spread.</p>';
+ // insights
+ $('#wlExp').value=WL.exp||'';$('#wlIns').innerHTML=wlInsights(T,S).map(([t,c])=>`<li class="${c}">${t}</li>`).join('');
+ // filter + items
+ $('#wlFilt').innerHTML=`<option value="all">All family members</option>`+WL.members.map(m=>`<option value="${esc(m.id)}"${wlFilter===m.id?' selected':''}>${esc(m.name)}</option>`).join('');
+ const vis=items.filter(x=>wlFilter==='all'||x.mid===wlFilter).sort((a,b)=>(WL.members.findIndex(m=>m.id===a.mid)-WL.members.findIndex(m=>m.id===b.mid))||(isLoan(a.cat)-isLoan(b.cat))||((+b.val||0)-(+a.val||0)));
+ const today=todayStr();
+ $('#wlItems').innerHTML=vis.length?`<thead><tr><th>Member</th><th>Type</th><th>Investment / where</th><th class="n">Invested</th><th class="n">Current value</th><th class="n">Gain</th><th>Maturity</th><th>Nominee</th><th>Updated</th><th></th></tr></thead><tbody>${vis.map(x=>{const L=isLoan(x.cat),g=!L&&+x.inv>0?(+x.val||0)-x.inv:null,mat=x.mat?(x.mat<today?`<span class="dn">${dNice(x.mat)} (matured)</span>`:dNice(x.mat)):'—',old=x.upd&&(Date.now()-new Date(x.upd+'T00:00:00'))/864e5>182;
+   return `<tr class="${L?'wl-loan':''}"><td>${esc(memName(x.mid))}</td><td><span class="wl-dot" style="background:${L?'var(--dn)':WCLS[(WCAT[x.cat]||['','Other'])[1]]}"></span>${esc((WCAT[x.cat]||['Other'])[0])}</td><td><b>${esc(x.name)}</b>${x.inst||x.ref?`<br><span class="small mute">${esc(x.inst||'')}${x.ref?' · ••'+esc(x.ref):''}</span>`:''}${x.notes?`<br><span class="small mute">${esc(x.notes)}</span>`:''}</td>
+    <td class="n">${+x.inv>0?wFull(+x.inv):'—'}</td><td class="n"><b class="${L?'dn':''}">${L?'−':''}${wFull(+x.val||0)}</b></td><td class="n ${g==null?'':g>=0?'up':'dn'}">${g==null?'—':(g>=0?'+':'')+wInr(g)+'<br><span class="small">'+wPct(g/x.inv*100)+'</span>'}</td>
+    <td class="small">${mat}</td><td class="small">${L?'—':x.nom?esc(x.nom):'<span class="dn">Not added</span>'}</td><td class="small ${old?'dn':'mute'}">${dNice(x.upd)}</td>
+    <td><div class="row" style="gap:4px;flex-wrap:nowrap"><button class="btn sm ghost" type="button" data-wl-edit="${esc(x.id)}">Edit</button><button class="btn sm ghost" type="button" data-wl-del="${esc(x.id)}" aria-label="Delete ${esc(x.name)}">✕</button></div></td></tr>`}).join('')}</tbody>`
+  :`<tbody><tr><td class="mute">No investments added${wlFilter==='all'?'':' for this member'} yet. Click <b>+ Add investment or loan</b>.</td></tr></tbody>`;
+ // history chart + table
+ wlChart(S,T);
+ $('#wlHist').innerHTML=S.length?`<thead><tr><th>Record</th><th class="n">Investments</th><th class="n">Loans</th><th class="n">Net worth</th><th class="n">Change</th><th></th></tr></thead><tbody>${S.slice().reverse().map((s,k,arr)=>{const p=arr[k+1],c=p?s.t.net-p.t.net:null;
+   return `<tr><td><b>${esc(halfLabel(s.d))}</b><br><span class="small mute">${dNice(s.d)}${s.note?' · '+esc(s.note):''}</span></td><td class="n">${wInr(s.t.a)}</td><td class="n">${wInr(s.t.l)}</td><td class="n"><b>${wInr(s.t.net)}</b></td><td class="n ${c==null?'':c>=0?'up':'dn'}">${c==null?'first record':(c>=0?'+':'')+wInr(c)+(p.t.net>0?'<br><span class="small">'+wPct(c/p.t.net*100)+'</span>':'')}</td>
+    <td><div class="row" style="gap:4px;flex-wrap:nowrap"><button class="btn sm ghost" type="button" data-wl-view="${esc(s.id)}">View</button><button class="btn sm ghost" type="button" data-wl-sdel="${esc(s.id)}" aria-label="Delete record ${esc(halfLabel(s.d))}">✕</button></div></td></tr>`}).join('')}</tbody>`
+  :`<tbody><tr><td class="mute">No records yet. Your first record will be the starting point of your wealth journey.</td></tr></tbody>`}
+function wlChart(S,T){const box=$('#wlChart');const pts=S.map(s=>({d:s.d,v:s.t.net,lab:halfLabel(s.d)}));if(WL.items.length)pts.push({d:todayStr(),v:T.net,lab:'Now',now:1});
+ if(pts.length<2){box.innerHTML='';return}const W=760,H=200,m={l:70,r:20,t:16,b:34},vs=pts.map(p=>p.v),lo=Math.min(0,...vs),hi=Math.max(...vs)*1.08||1,X=i=>m.l+i*(W-m.l-m.r)/(pts.length-1),Y=v=>m.t+(hi-v)/(hi-lo)*(H-m.t-m.b);
+ const ticks=[0,.25,.5,.75,1].map(f=>lo+f*(hi-lo));
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;max-height:240px" role="img" aria-label="Family net worth over time">${ticks.map(t=>`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="${css('--line')}"/><text x="${m.l-8}" y="${Y(t)+4}" text-anchor="end" font-size="11" fill="${css('--mute')}">${wInr(t)}</text>`).join('')}
+  <path d="${pts.map((p,i)=>(i?'L':'M')+X(i)+' '+Y(p.v)).join(' ')} L${X(pts.length-1)} ${Y(lo)} L${X(0)} ${Y(lo)}Z" fill="${css('--gold')}" opacity=".15"/>
+  <polyline points="${pts.map((p,i)=>X(i)+','+Y(p.v)).join(' ')}" fill="none" stroke="${css('--gold')}" stroke-width="3"/>
+  ${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.v)}" r="5" fill="${p.now?css('--bg'):css('--gold')}" stroke="${css('--gold')}" stroke-width="2"><title>${esc(p.lab)}: ${wFull(p.v)}</title></circle><text x="${X(i)}" y="${H-12}" text-anchor="middle" font-size="11" fill="${css('--mute')}">${esc(p.lab)}</text>`).join('')}</svg>`}
+function wlInsights(T,S){const out=[],A=T.a,items=WL.items,assets=items.filter(x=>!isLoan(x.cat)),today=todayStr();
+ if(!items.length)return [['Add your first investment to get suggestions.','']];
+ const noNom=assets.filter(x=>!x.nom&&!['cash','lent'].includes(x.cat));if(noNom.length)out.push([`<b>${noNom.length} investment${noNom.length>1?'s':''} (${wInr(noNom.reduce((s,x)=>s+(+x.val||0),0))}) ha${noNom.length>1?'ve':'s'} no nominee.</b> Add nominees at the bank / broker / AMC so your family can claim them easily — lakhs of crores lie unclaimed in India because of this.`,'warn']);
+ else out.push(['✅ Every investment has a nominee.','ok']);
+ const liquid=assets.filter(x=>['bank','cash','fd','rd','mfd'].includes(x.cat)).reduce((s,x)=>s+(+x.val||0),0);
+ if(WL.exp>0){const mo=liquid/WL.exp;out.push([mo>=6?`✅ Emergency fund: your bank, cash, FD/RD and debt funds (${wInr(liquid)}) cover <b>${mo.toFixed(1)} months</b> of expenses (6+ months is good).`:`<b>Emergency fund is low:</b> ${wInr(liquid)} covers only ${mo.toFixed(1)} months of expenses. Keep at least 6 months (${wInr(WL.exp*6)}) in a savings account, FD or liquid fund.`,mo>=6?'ok':'warn'])}
+ else out.push(['Enter your monthly family expenses above to check your emergency fund (6 months of expenses is a good target).','']);
+ const cls=Object.entries(T.cls).sort((a,b)=>b[1]-a[1]);if(cls.length&&A>0){const [c,v]=cls[0],p=v/A*100;if(p>60&&cls.length>0)out.push([`<b>${p.toFixed(0)}% of your money is in ${c}.</b> Spreading across equity, debt and gold lowers the risk of one big fall.`,'warn'])}
+ const eq=(T.cls.Equity||0)/(A||1)*100;if(A>0)out.push([`Equity (shares + equity funds) is <b>${eq.toFixed(0)}%</b> of your investments. ${eq<20?'Over 10+ years, equity usually grows fastest — consider adding slowly through SIPs.':eq>80?'Very high equity share: keep some money in debt/gold for safety.':'A balanced mix.'}`,eq<20||eq>80?'':'ok']);
+ const big=assets.slice().sort((a,b)=>(+b.val||0)-(+a.val||0))[0];if(big&&A>0&&big.val/A>0.35&&big.cat!=='re')out.push([`<b>${esc(big.name)}</b> alone is ${(big.val/A*100).toFixed(0)}% of all investments — a lot riding on one investment.`,'warn']);
+ if(T.l>0){const r=T.l/(A||1)*100;out.push([r>40?`<b>Loans are ${r.toFixed(0)}% of your investments.</b> Try to bring this below 40%; pay off the costliest loan first.`:`Loans are ${r.toFixed(0)}% of your investments — under control.`,r>40?'warn':'ok'])}
+ const cc=items.filter(x=>x.cat==='cc'&&+x.val>0);if(cc.length)out.push([`<b>Credit card dues ${wInr(cc.reduce((s,x)=>s+(+x.val),0))}:</b> pay these first — card interest is about 36–42% a year, more than any investment earns.`,'warn']);
+ const soon=assets.filter(x=>x.mat&&x.mat>=today&&(new Date(x.mat)-new Date(today))/864e5<=90),done=assets.filter(x=>x.mat&&x.mat<today);
+ if(soon.length)out.push([`⏳ <b>Maturing in the next 90 days:</b> ${soon.map(x=>`${esc(x.name)} (${esc(memName(x.mid))}, ${dNice(x.mat)})`).join(', ')}. Plan where to put this money.`,'']);
+ if(done.length)out.push([`<b>Already matured:</b> ${done.map(x=>esc(x.name)).join(', ')}. Check the money was received and reinvested, then update or delete them.`,'warn']);
+ const stale=items.filter(x=>!x.upd||(Date.now()-new Date(x.upd+'T00:00:00'))/864e5>182);if(stale.length)out.push([`${stale.length} value${stale.length>1?'s are':' is'} older than 6 months — update them before saving your next record.`,'warn']);
+ if(!assets.some(x=>x.cat==='ins'))out.push(['No insurance listed. Make sure the earning members have term life cover (about 10–15 × yearly income) and the family has health insurance.','']);
+ if(S.length>=2){const a=S[0],b=S.at(-1),y=(new Date(b.d)-new Date(a.d))/31557600000;if(y>=0.9&&a.t.net>0&&b.t.net>0){const g=(Math.pow(b.t.net/a.t.net,1/y)-1)*100;out.push([`Your family net worth grew <b>${wPct(g)} a year</b> between your first and last record${g<6?' — below inflation (about 6%): your money is losing value; review where it sits.':g>=12?' — excellent, well above inflation.':' — above inflation.'}`,g<6?'warn':'ok'])}}
+ return out}
+/* form helpers */
+function wlCats(sel){return `<optgroup label="Investments">${Object.entries(WCAT).filter(([k])=>!isLoan(k)).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${esc(v[0])}</option>`).join('')}</optgroup><optgroup label="Loans (what you owe)">${Object.entries(WCAT).filter(([k])=>isLoan(k)).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${esc(v[0])}</option>`).join('')}</optgroup>`}
+function wlCatChange(){const L=isLoan($('#wiCat').value);$('#wiInvL').textContent=L?'Original loan amount ₹':'Amount invested ₹';$('#wiValL').textContent=L?'Amount still to pay ₹':'Current value ₹';$('#wiNom').disabled=L}
+let wlEditId=null;
+function wlOpenItem(id){wlLoad();const x=WL.items.find(i=>i.id===id)||null;wlEditId=x?x.id:null;$('#wlItemT').textContent=x?'Edit '+x.name:'Add investment or loan';
+ $('#wiMem').innerHTML=WL.members.map(m=>`<option value="${esc(m.id)}"${(x?x.mid:wlFilter!=='all'?wlFilter:WL.members[0].id)===m.id?' selected':''}>${esc(m.name)} (${esc(m.rel||'')})</option>`).join('');
+ $('#wiCat').innerHTML=wlCats(x?x.cat:'fd');$('#wiName').value=x?x.name:'';$('#wiInst').value=x?x.inst||'':'';$('#wiRef').value=x?x.ref||'':'';$('#wiInv').value=x&&+x.inv>0?x.inv:'';$('#wiVal').value=x?x.val:'';$('#wiMat').value=x?x.mat||'':'';$('#wiNom').value=x?x.nom||'':'';$('#wiNote').value=x?x.notes||'':'';$('#wiMsg').textContent='';wlCatChange();$('#wlItemD').showModal();$('#wiName').focus()}
+function wlMemRender(){wlLoad();$('#wlMemList').innerHTML=`<table class="stack">${WL.members.map(m=>{const n=WL.items.filter(x=>x.mid===m.id).length;return `<tr><td><b>${esc(m.name)}</b> <span class="small mute">${esc(m.rel||'')}</span></td><td class="small mute">${n} item${n===1?'':'s'}</td><td style="text-align:right"><button class="btn sm ghost" type="button" data-wm-ren="${esc(m.id)}">Rename</button> ${WL.members.length>1?`<button class="btn sm ghost" type="button" data-wm-del="${esc(m.id)}">Remove</button>`:''}</td></tr>`}).join('')}</table>`}
+function wlCsv(){wlLoad();const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const rows=[['Family member','Relation','Type','Asset class','Investment','Where held','Account (last 4)','Amount invested','Current value / amount to pay','Maturity','Nominee','Notes','Value updated']];
+ for(const x of WL.items){const m=WL.members.find(y=>y.id===x.mid)||{};rows.push([m.name,m.rel,(WCAT[x.cat]||['Other'])[0],(WCAT[x.cat]||['','Other'])[1],x.name,x.inst,x.ref,x.inv||'',isLoan(x.cat)?-(+x.val||0):x.val,x.mat,x.nom,x.notes,x.upd])}
+ rows.push([]);rows.push(['History (6-month records)']);rows.push(['Record','Date','Investments','Loans','Net worth','Note']);for(const s of WL.snaps.slice().sort((a,b)=>a.d<b.d?-1:1))rows.push([halfLabel(s.d),s.d,Math.round(s.t.a),Math.round(s.t.l),Math.round(s.t.net),s.note||'']);
+ const blob=new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Dhanyaatra-family-wealth-'+todayStr()+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+/* events */
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.closest('[data-wlclose]')){t.closest('dialog').close();return}
+ if(t.closest('[data-wl-add]')){wlOpenItem(null);return}
+ const ed=t.closest('[data-wl-edit]');if(ed){wlOpenItem(ed.dataset.wlEdit);return}
+ const dl=t.closest('[data-wl-del]');if(dl){wlLoad();const x=WL.items.find(i=>i.id===dl.dataset.wlDel);if(x&&confirm(`Delete "${x.name}" of ${memName(x.mid)}? Saved 6-month records keep their copy.`)){WL.items=WL.items.filter(i=>i!==x);wlSave();wlRender()}return}
+ if(t.closest('[data-wl-mem]')){wlMemRender();$('#wmMsg').textContent='';$('#wlMemD').showModal();return}
+ const rn=t.closest('[data-wm-ren]');if(rn){wlLoad();const m=WL.members.find(y=>y.id===rn.dataset.wmRen);const n=m&&prompt('New name for '+m.name,m.name);if(n&&n.trim()){m.name=n.trim().slice(0,40);wlSave();wlMemRender();wlRender()}return}
+ const md=t.closest('[data-wm-del]');if(md){wlLoad();const m=WL.members.find(y=>y.id===md.dataset.wmDel),n=WL.items.filter(x=>x.mid===m.id).length;if(n){$('#wmMsg').innerHTML=`<span class="dn">${esc(m.name)} still has ${n} investment${n>1?'s':''}. Move or delete them first.</span>`;return}
+  WL.members=WL.members.filter(y=>y!==m);if(wlFilter===m.id)wlFilter='all';wlSave();wlMemRender();wlRender();return}
+ if(t.closest('[data-wl-snap]')){wlLoad();if(!WL.items.length){toast('Add your investments first.');return}$('#wsCount').textContent=WL.items.length;$('#wsDate').value=todayStr();$('#wsNote').value='';$('#wsMsg').textContent='';
+  const st=WL.items.filter(x=>!x.upd||(Date.now()-new Date(x.upd+'T00:00:00'))/864e5>60);$('#wsStale').innerHTML=st.length?`<span class="dn">${st.length} value${st.length>1?'s were':' was'} not updated in the last 2 months</span> (${st.slice(0,5).map(x=>esc(x.name)).join(', ')}${st.length>5?'…':''}). Update them first for a correct record, or save anyway.`:'✅ All values were updated recently.';$('#wlSnapD').showModal();return}
+ const vw=t.closest('[data-wl-view]');if(vw){wlLoad();const s=WL.snaps.find(x=>x.id===vw.dataset.wlView);if(s)wlView(s);return}
+ const sd=t.closest('[data-wl-sdel]');if(sd){wlLoad();const s=WL.snaps.find(x=>x.id===sd.dataset.wlSdel);if(s&&confirm(`Delete the record of ${halfLabel(s.d)} (${dNice(s.d)})? This cannot be undone.`)){WL.snaps=WL.snaps.filter(x=>x!==s);wlSave();wlRender()}return}
+ if(t.closest('[data-wl-csv]')){wlCsv();return}
+ if(t.closest('[data-wl-print]')){document.body.classList.add('printW');setTimeout(()=>{print();document.body.classList.remove('printW')},50);return}});
+$('#wiCat').addEventListener('change',wlCatChange);
+$('#wlFilt').addEventListener('change',e=>{wlFilter=e.target.value;wlRender()});
+$('#wlExp').addEventListener('change',e=>{wlLoad();const v=+e.target.value;WL.exp=v>0?Math.round(v):null;wlSave();wlRender()});
+$('#wlItemF').addEventListener('submit',e=>{e.preventDefault();wlLoad();const val=+$('#wiVal').value,inv=$('#wiInv').value===''?null:+$('#wiInv').value,ref=$('#wiRef').value.trim();
+ if(!(val>=0)){$('#wiMsg').innerHTML='<span class="dn">Enter the current value (0 or more).</span>';return}
+ if(/\d{5,}/.test(ref)){$('#wiMsg').innerHTML='<span class="dn">For safety, enter only the last 4 digits of the account number.</span>';return}
+ const it={id:wlEditId||wlUid(),mid:$('#wiMem').value,cat:$('#wiCat').value,name:$('#wiName').value.trim(),inst:$('#wiInst').value.trim(),ref,inv:inv>0?inv:null,val,mat:$('#wiMat').value||'',nom:isLoan($('#wiCat').value)?'':$('#wiNom').value.trim(),notes:$('#wiNote').value.trim(),upd:todayStr()};
+ const k=WL.items.findIndex(x=>x.id===it.id);if(k>=0)WL.items[k]=it;else WL.items.push(it);wlSave();$('#wlItemD').close();wlRender();toast(k>=0?'Updated '+esc(it.name):'Added '+esc(it.name))});
+$('#wlMemF').addEventListener('submit',e=>{e.preventDefault();wlLoad();const n=$('#wmName').value.trim();if(!n)return;if(WL.members.length>=20){$('#wmMsg').textContent='Up to 20 members.';return}
+ WL.members.push({id:wlUid(),name:n.slice(0,40),rel:$('#wmRel').value});wlSave();$('#wmName').value='';$('#wmMsg').textContent='Added '+n+'.';wlMemRender();wlRender()});
+$('#wlSnapF').addEventListener('submit',e=>{e.preventDefault();wlLoad();const d=$('#wsDate').value;if(!d)return;const same=WL.snaps.find(s=>halfOf(s.d)===halfOf(d));
+ if(same&&!confirm(`You already have a record for ${halfLabel(same.d)} (${dNice(same.d)}). Replace it with this one?`))return;
+ const items=WL.items.map(x=>({mid:x.mid,mem:memName(x.mid),cat:x.cat,name:x.name,inst:x.inst,inv:x.inv,val:+x.val||0,nom:x.nom}));const T=wlTot(items);
+ const s={id:wlUid(),d,note:$('#wsNote').value.trim(),saved:new Date().toISOString(),items,members:WL.members.map(m=>({id:m.id,name:m.name,rel:m.rel})),t:{a:T.a,l:T.l,net:T.net,inv:T.inv,mem:T.mem,cls:T.cls}};
+ WL.snaps=WL.snaps.filter(x=>x!==same);WL.snaps.push(s);wlSave();$('#wlSnapD').close();wlRender();toast('💾 Saved the record of '+halfLabel(d))});
+function wlView(s){const T=s.t,mem=(s.members||[]).map(m=>{const v=(T.mem||{})[m.id]||{a:0,l:0};return `<tr><td>${esc(m.name)}</td><td class="n">${wInr(v.a)}</td><td class="n">${wInr(v.l)}</td><td class="n"><b>${wInr(v.a-v.l)}</b></td></tr>`}).join('');
+ $('#wvT').textContent='Record of '+halfLabel(s.d)+' · '+dNice(s.d);
+ $('#wvB').innerHTML=`<div class="kv"><div><span>Net worth</span><b>${wInr(T.net)}</b></div><div><span>Investments</span><b>${wInr(T.a)}</b></div><div><span>Loans</span><b>${wInr(T.l)}</b></div></div>${s.note?`<p class="small mute">Note: ${esc(s.note)}</p>`:''}
+  <h3>By family member</h3><table class="stack"><thead><tr><th>Member</th><th class="n">Investments</th><th class="n">Loans</th><th class="n">Net worth</th></tr></thead><tbody>${mem}</tbody></table>
+  <h3>All ${s.items.length} items</h3><div class="scroll"><table class="stack"><thead><tr><th>Member</th><th>Type</th><th>Investment</th><th class="n">Value</th></tr></thead><tbody>${s.items.map(x=>`<tr><td>${esc(x.mem)}</td><td>${esc((WCAT[x.cat]||['Other'])[0])}</td><td>${esc(x.name)}${x.inst?` <span class="small mute">· ${esc(x.inst)}</span>`:''}</td><td class="n ${isLoan(x.cat)?'dn':''}">${isLoan(x.cat)?'−':''}${wFull(x.val)}</td></tr>`).join('')}</tbody></table></div>`;
+ $('#wlViewD').showModal()}
+
 /* login */
 let D=null,member=false;
-const setMember=v=>{member=v;try{v?sessionStorage.setItem('dy_member','1'):sessionStorage.removeItem('dy_member')}catch(e){}$$('.member').forEach(e=>e.classList.toggle('hide',!v));$$('.pub,.pubsec').forEach(e=>e.classList.toggle('hide',v));document.body.classList.toggle('mem',v);$('#loginBtn').classList.toggle('hide',v);$('#signupBtn').classList.toggle('hide',v);$('#portfolio').classList.toggle('hide',!v);$('#term').classList.toggle('hide',!v);if(v){terminal();memRoute()}else $('#top').classList.remove('hide')};
+const setMember=v=>{member=v;try{v?sessionStorage.setItem('dy_member','1'):sessionStorage.removeItem('dy_member')}catch(e){}$$('.member').forEach(e=>e.classList.toggle('hide',!v));$$('.pub,.pubsec').forEach(e=>e.classList.toggle('hide',v));document.body.classList.toggle('mem',v);$('#loginBtn').classList.toggle('hide',v);$('#signupBtn').classList.toggle('hide',v);$('#portfolio').classList.toggle('hide',!v);$('#term').classList.toggle('hide',!v);$('#wealth').classList.add('hide');if(v){terminal();memRoute()}else $('#top').classList.remove('hide')};
 function navHL(k){$$('nav .member[href]').forEach(a=>a.style.color=a.getAttribute('href')==k?'var(--gold)':'')}
-function memRoute(){if(!member)return;const home=location.hash=='#home'||location.hash=='#top';$('#top').classList.toggle('hide',!home);$('#portfolio').classList.toggle('hide',home);$('#term').classList.toggle('hide',home);navHL(home?'#home':$('[data-p="pf"]').classList.contains('hide')?'#portfolio':'#profile');requestAnimationFrame(()=>{draws.forEach(f=>f());scrollTo(0,0)})}
+function memRoute(){if(!member)return;const home=location.hash=='#home'||location.hash=='#top',wh=location.hash=='#wealth';$('#top').classList.toggle('hide',!home);$('#portfolio').classList.toggle('hide',home||wh);$('#term').classList.toggle('hide',home||wh);$('#wealth').classList.toggle('hide',!wh);if(wh)wlRender();navHL(home?'#home':wh?'#wealth':$('[data-p="pf"]').classList.contains('hide')?'#portfolio':'#profile');requestAnimationFrame(()=>{draws.forEach(f=>f());scrollTo(0,0)})}
 const openLogin=()=>{if(member){location.hash='#portfolio';memRoute()}else $('#loginD').showModal()};
 ['#loginBtn','#heroLogin'].forEach(i=>$(i).addEventListener('click',openLogin));
 const openSignup=()=>member?location.hash='#portfolio':$('#signupD').showModal();['#signupBtn','#priceLogin'].forEach(i=>$(i).addEventListener('click',openSignup));
@@ -1365,8 +1562,8 @@ function fee(){const B=book(),st=B.open.map(t=>t.entry_date).concat(B.closed.map
 const CFG=window.DY_CONFIG||{},SB=CFG.supabaseUrl&&CFG.supabaseAnonKey&&window.supabase?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey):null;
 if(SB){
  PERMEM=true;
- const SYNC=['dy_profile','dy_auto','dy_strategies','dy_pos'],origSet=Storage.prototype.setItem,origRem=Storage.prototype.removeItem;let uid=null,loading=false;const timers={};
- Storage.prototype.setItem=function(k,v){origSet.call(this,k,v);if(this===localStorage&&uid&&!loading&&SYNC.includes(k)){clearTimeout(timers[k]);timers[k]=setTimeout(()=>{let val=null;try{val=JSON.parse(v)}catch(e){}SB.from('user_data').upsert({user_id:uid,key:k,value:val,updated_at:new Date().toISOString()}).then(({error})=>{if(error)console.warn('save failed',k,error.message)})},400)}};
+ const SYNC=['dy_profile','dy_auto','dy_strategies','dy_pos','dy_wealth'],origSet=Storage.prototype.setItem,origRem=Storage.prototype.removeItem;let uid=null,loading=false;const timers={};
+ Storage.prototype.setItem=function(k,v){origSet.call(this,k,v);if(this===localStorage&&uid&&!loading&&SYNC.includes(k)){clearTimeout(timers[k]);timers[k]=setTimeout(()=>{let val=null;try{val=JSON.parse(v)}catch(e){}SB.from('user_data').upsert({user_id:uid,key:k,value:val,updated_at:new Date().toISOString()}).then(({error})=>{if(error)console.warn('save failed',k,error.message);if(k==='dy_wealth'){if(error){pfSet({wealth:val});const s=$('#wlSync');if(s)s.textContent='Saved to your account (backup copy).'}else if(PF.wealth){pfSet({wealth:undefined})}}})},400)}};
  const clearLocal=()=>SYNC.forEach(k=>{try{origRem.call(localStorage,k);origRem.call(sessionStorage,k)}catch(e){}});
  $$('#loginD .dh p.small')[0].textContent='Log in with your Dhanyaatra account.';$$('#signupD .dh p.small')[0].textContent='Your account, settings and trades are saved securely.';
  $('#loginF').insertAdjacentHTML('beforeend','<p id="lErr" class="small" style="margin:10px 0 0;min-height:1.2em"></p>');
@@ -1377,9 +1574,10 @@ if(SB){
  async function enter0(user){uid=user.id;loading=true;clearLocal();
   const {data,error}=await SB.from('user_data').select('key,value').eq('user_id',uid);if(error)console.warn(error.message);
   const got={};(data||[]).forEach(r=>{got[r.key]=r.value;try{origSet.call(localStorage,r.key,JSON.stringify(r.value))}catch(e){}});
+  if(!got.dy_wealth&&got.dy_profile&&got.dy_profile.wealth)try{origSet.call(localStorage,'dy_wealth',JSON.stringify(got.dy_profile.wealth))}catch(e){}
   const md=user.user_metadata||{};PF=Object.assign({name:md.name||md.full_name||'',email:user.email||'',mobile:md.mobile||'',since:(user.created_at||'').slice(0,10)},got.dy_profile||{});PF.email=user.email||PF.email;
   ATL=got.dy_auto||{};AT=[];POS=got.dy_pos||{};loading=false;pfSet({});
-  if(!member)setMember(true);try{presets();wl();savedList();drawTrades();fee();setTimeout(checkAlerts,600)}catch(e){}if(!PF.mobile)askMobile(user);$('#asof').textContent=`Logged in as ${user.email}. Data as of ${D?D.asof:''}`;alertSync()}
+  if(!member)setMember(true);try{presets();wl();savedList();drawTrades();fee();setTimeout(checkAlerts,600);if(location.hash=='#wealth')wlRender()}catch(e){}if(!PF.mobile)askMobile(user);$('#asof').textContent=`Logged in as ${user.email}. Data as of ${D?D.asof:''}`;alertSync()}
  async function alertSync(){if(!uid)return;const me=uid;const [t,l]=await Promise.all([SB.from('tg_links').select('chat_id,username').eq('user_id',me).maybeSingle(),SB.from('alert_log').select('alert_id,hit_price,hit_at,channels').eq('user_id',me)]);if(uid!==me)return;
   TGL=t.error?null:(t.data||false);
   if(!l.error){ALOG={};(l.data||[]).forEach(r=>ALOG[r.alert_id]=r);let ch=false;const a=ALS().map(x=>{const r=ALOG[x.id];if(r&&(x.status!=='hit'||!x.sent)){ch=true;return {...x,status:'hit',hit_on:(r.hit_at||'').slice(0,10),hit_px:+r.hit_price,sent:r.channels}}return x});
