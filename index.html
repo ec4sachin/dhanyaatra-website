@@ -390,6 +390,17 @@ details summary{min-height:28px!important}
 .wl-tab td{vertical-align:top}.wl-loan{background:color-mix(in srgb,var(--dn) 5%,transparent)}
 #wlItemD,#wlMemD,#wlSnapD{max-width:min(720px,96vw)}
 @media print{body.printW>*:not(#wealth){display:none!important}body.printW #wealth{display:block!important;padding:0}body.printW #wealth button,body.printW #wealth select,body.printW #wealth input,body.printW #wlDue{display:none!important}body.printW .panel{break-inside:avoid;border:1px solid #ccc}}
+.onb{border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));background:color-mix(in srgb,var(--gold) 7%,var(--bg));border-radius:14px;padding:12px 16px;margin-bottom:14px}
+.onb.done{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.onb-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.onb-bar{width:90px;height:7px;border-radius:4px;background:var(--line);overflow:hidden}.onb-bar i{display:block;height:100%;background:var(--gold)}
+.onb-s{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.onb-s li{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.onb-s li .btn{margin-top:6px}.onb-s li.ok{opacity:.75}
+.onb-n{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--navy);color:var(--gold)}
+.onb-s li.ok .onb-n{background:var(--up);color:#fff}
+@media(max-width:760px){.onb-s{grid-template-columns:1fr}}
+@media(min-width:900px){#admKpi{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
 <script src="config.js"></script>
 <script src="supabase-2.45.4.js"></script>
@@ -400,7 +411,7 @@ details summary{min-height:28px!important}
   <a class="logo" href="#top"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#132b4f" stroke="#d4a537" stroke-width="2"/><path d="M7 24 L13 18 L17 21 L26 10" fill="none" stroke="#d4a537" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="10" r="2.6" fill="#d4a537"/></svg>Dhanyaatra</a>
   <div class="links">
     <a href="#about" class="pub">About</a><a href="#trends" class="pub">Trends</a><a href="#learn" class="pub">Learning</a><a href="#pricing" class="pub">Pricing</a>
-    <a href="#home" class="member hide">Home</a><a href="#portfolio" class="member hide">Portfolio</a><a href="#wealth" class="member hide">Your Wealth</a><a href="#profile" class="member hide" id="navProfile">Profile</a>
+    <a href="#home" class="member hide">Home</a><a href="#portfolio" class="member hide">Portfolio</a><a href="#wealth" class="member hide">Your Wealth</a><a href="#admin" class="member hide adminOnly" id="navAdmin">Admin</a><a href="#profile" class="member hide" id="navProfile">Profile</a>
     <button class="btn sm ghost" id="signupBtn" type="button" style="color:#fff">Sign up</button><button class="btn sm" id="loginBtn" type="button">Log in</button>
     <button class="btn sm ghost member hide" id="logoutBtn" type="button" style="color:#fff">Log out</button>
   </div>
@@ -579,11 +590,24 @@ details summary{min-height:28px!important}
   <div class="row" style="margin-top:6px"><button class="btn" type="submit">💾 Save record</button><button class="btn ghost" type="button" data-wlclose>Cancel</button></div></form></dialog>
 <dialog id="wlViewD" style="max-width:min(900px,96vw)"><div class="dh"><h3 style="margin:0" id="wvT"></h3><button class="x" type="button" data-wlclose aria-label="Close">×</button></div><div class="db" id="wvB"></div></dialog>
 
+<section class="band hide" id="admin" style="padding-top:22px"><div class="wrap">
+  <div class="wl-head"><div><h2 style="margin:0">Admin · how Dhanyaatra is growing</h2><p class="mute" id="admAsof" style="margin:4px 0 0">Only you can see this page.</p></div>
+   <div class="row" style="gap:8px"><button class="btn ghost" type="button" data-adm-refresh>↻ Refresh</button><button class="btn ghost" type="button" data-adm-csv>⬇ Members (Excel / CSV)</button></div></div>
+  <div class="kv wl-kpi" id="admKpi"></div>
+  <div class="grid2" style="margin-top:16px;align-items:start">
+   <div class="panel"><h3 style="margin-top:0">New members per week</h3><div id="admChart"></div></div>
+   <div class="panel"><h3 style="margin-top:0">Member journey</h3><div id="admFunnel"></div></div></div>
+  <div class="panel" style="margin-top:16px"><div class="row" style="justify-content:space-between;gap:8px"><h3 style="margin:0">Members (<span id="admN">0</span>)</h3>
+   <div class="row" style="gap:6px"><input id="admQ" placeholder="Search name, email or mobile" style="width:240px;min-height:32px;padding:3px 10px"><select id="admF" style="width:auto;min-height:32px;padding:3px 8px" aria-label="Show members"><option value="all">All members</option><option value="active">Active in last 7 days</option><option value="new">Joined in last 7 days</option><option value="idle">Not active for 30+ days</option><option value="notg">No Telegram yet</option><option value="nost">No strategy on</option></select></div></div>
+   <div class="scroll" style="margin-top:8px"><table class="stack" id="admTab"></table></div>
+   <p class="note" style="max-width:none">Active = logged in or saved something in the last 7 days. Steps = how many of the 3 getting-started steps are done (Telegram, strategy, Your Wealth). Wealth amounts are private and never shown here.</p></div>
+</div></section>
 <section class="band navyb hide" id="portfolio"><div class="wrap">
   <div class="lock"><div><h2 style="margin:0">Portfolio terminal</h2><p class="mute" id="asof" style="margin:4px 0 0"></p></div>
     <div class="search" style="flex:1 1 280px"><label for="q" class="small" style="margin-top:0">Search stocks</label><input id="q" placeholder="Name or code, e.g. Delton" autocomplete="off"><div class="res hide" id="qres"></div></div></div>
 </div></section>
 <section class="band hide" id="term" style="padding-top:28px"><div class="wrap">
+  <div id="onb"></div>
   <div class="tabs" role="tablist" id="tabs">
     <button role="tab" aria-selected="true" data-t="ov">Trades</button>
     <button role="tab" aria-selected="false" data-t="wl">SP &amp; DT watchlists</button>
@@ -832,6 +856,47 @@ bhBox.addEventListener('pointermove',e=>{if(!BH)return;const r=bhBox.getBounding
 const endDrag=()=>{drag=null;bhBox.style.cursor='grab'};bhBox.addEventListener('pointerup',endDrag);bhBox.addEventListener('pointercancel',endDrag);bhBox.addEventListener('pointerleave',()=>{hov=null;if(BH){bhDraw();bhRead(vb)}});
 /* global signals: see renderGlob() */
 
+/* ================= Admin page (owner only; data from Supabase function admin_stats) ================= */
+let ADM=null,admQ='',admF='all';
+const admDays=d=>d?(Date.now()-new Date(d))/864e5:1e9;
+const admDate=d=>d?new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'2-digit'}):'—';
+function admRows(){return (ADM&&ADM.members||[]).map(m=>{const last=Math.min(admDays(m.last_login),admDays(m.last_saved)),steps=(m.telegram?1:0)+(m.strategies_on>0?1:0)+(m.wealth_items>0?1:0);return {...m,lastAct:last,steps,active:last<=7}})}
+function admRender(){if(!ADM)return;const R=admRows(),n=R.length,pc=k=>n?Math.round(k/n*100)+'%':'—',cnt=f=>R.filter(f).length,sum=k=>R.reduce((a,m)=>a+(+m[k]||0),0);
+ $('#admAsof').textContent='Only you can see this page · updated '+new Date(ADM.now).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+ const tg=cnt(m=>m.telegram),st=cnt(m=>m.strategies_on>0),wl=cnt(m=>m.wealth_items>0),mob=cnt(m=>m.mobile),all3=cnt(m=>m.steps===3);
+ $('#admKpi').innerHTML=`<div><span>Members</span><b style="font-size:20px">${n}</b></div><div><span>New in last 7 days</span><b class="up">+${cnt(m=>admDays(m.joined)<=7)}</b></div><div><span>Active in last 7 days</span><b>${cnt(m=>m.active)} <span class="small mute">(${pc(cnt(m=>m.active))})</span></b></div>
+  <div><span>Telegram connected</span><b>${tg} <span class="small mute">(${pc(tg)})</span></b></div><div><span>Strategy switched on</span><b>${st} <span class="small mute">(${pc(st)})</span></b></div><div><span>Using Your Wealth</span><b>${wl} <span class="small mute">(${pc(wl)})</span></b></div>
+  <div><span>Price alerts set / sent</span><b>${sum('alerts_set')} / ${sum('alerts_sent')}</b></div><div><span>Daily Telegram updates sent</span><b>${sum('daily_sent')}</b></div><div><span>Weekly emails sent</span><b>${sum('weekly_sent')}</b></div><div><span>All 3 steps done</span><b>${all3} <span class="small mute">(${pc(all3)})</span></b></div>`;
+ // sign-ups per week, last 12 weeks
+ const wk=[...Array(12)].map((_,i)=>{const e=new Date();e.setHours(23,59,59,999);e.setDate(e.getDate()-7*(11-i));const s=new Date(e-7*864e5+1);return {s,e,n:R.filter(m=>{const j=new Date(m.joined);return j>=s&&j<=e}).length}}),mx=Math.max(1,...wk.map(w=>w.n)),W=520,H=170,bw=(W-40)/12;
+ $('#admChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="New members per week">${wk.map((w,i)=>{const bh=w.n/mx*(H-46),x=30+i*bw;return `<rect x="${x+3}" y="${H-24-bh}" width="${bw-6}" height="${Math.max(bh,1)}" rx="3" fill="${css('--gold')}"><title>${w.s.toLocaleDateString('en-IN',{day:'numeric',month:'short'})} – ${w.e.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}: ${w.n}</title></rect>${w.n?`<text x="${x+bw/2}" y="${H-28-bh}" text-anchor="middle" font-size="11" fill="${css('--ink')}">${w.n}</text>`:''}${i%2?'':`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="10" fill="${css('--mute')}">${w.e.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</text>`}`}).join('')}<line x1="30" x2="${W-10}" y1="${H-24}" y2="${H-24}" stroke="${css('--line')}"/></svg>`;
+ const F=[['Signed up',n],['Mobile number added',mob],['Telegram connected',tg],['Strategy switched on',st],['Your Wealth used',wl],['Active in last 7 days',cnt(m=>m.active)]];
+ $('#admFunnel').innerHTML=F.map(([l,v])=>`<div style="margin:6px 0"><div class="row" style="justify-content:space-between"><span>${l}</span><b>${v} <span class="small mute">${pc(v)}</span></b></div><div class="wl-bar"><i style="width:${n?v/n*100:0}%"></i></div></div>`).join('');
+ const q=admQ.toLowerCase(),flt={all:()=>true,active:m=>m.active,new:m=>admDays(m.joined)<=7,idle:m=>m.lastAct>30,notg:m=>!m.telegram,nost:m=>!(m.strategies_on>0)}[admF]||(()=>true);
+ const vis=R.filter(flt).filter(m=>!q||[m.name,m.email,m.mobile].some(x=>(x||'').toLowerCase().includes(q)));$('#admN').textContent=vis.length+(vis.length!==n?' of '+n:'');
+ $('#admTab').innerHTML=vis.length?`<thead><tr><th>Member</th><th>Joined</th><th>Last active</th><th>Telegram</th><th class="n">Strategies on</th><th class="n">Alerts set / sent</th><th class="n">Daily / weekly</th><th class="n">Wealth items / records</th><th>Steps</th></tr></thead><tbody>${vis.map(m=>`<tr><td><b>${esc(m.name||'—')}</b><br><span class="small">${esc(m.email||'')}</span>${m.mobile?`<br><span class="small mute">${esc(m.mobile)}</span>`:''}${m.confirmed?'':' <span class="pill side">email not confirmed</span>'}</td>
+   <td class="small">${admDate(m.joined)}<br><span class="mute">${m.provider==='google'?'Google':'Email'}</span></td><td class="small ${m.active?'up':m.lastAct>30?'dn':''}">${m.lastAct>=1e8?'—':m.lastAct<1?'today':Math.floor(m.lastAct)+' days ago'}</td><td>${m.telegram?'<span class="up">✓</span>':'<span class="mute">—</span>'}</td>
+   <td class="n">${m.strategies_on||0}</td><td class="n">${m.alerts_set||0} / ${m.alerts_sent||0}</td><td class="n">${m.daily_sent||0} / ${m.weekly_sent||0}</td><td class="n">${m.wealth_items||0} / ${m.wealth_records||0}</td><td><span class="pill ${m.steps===3?'bull':m.steps?'side':'bear'}">${m.steps}/3</span></td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="mute">No members match.</td></tr></tbody>'}
+function admCsv(){const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},R=admRows(),rows=[['Name','Email','Mobile','Joined','Sign-in','Last login','Telegram','Strategies on','Alerts set','Alerts sent','Daily updates','Weekly emails','Wealth items','Wealth records','Steps done','Active 7 days']];
+ R.forEach(m=>rows.push([m.name,m.email,m.mobile,(m.joined||'').slice(0,10),m.provider,(m.last_login||'').slice(0,10),m.telegram?'yes':'no',m.strategies_on,m.alerts_set,m.alerts_sent,m.daily_sent,m.weekly_sent,m.wealth_items,m.wealth_records,m.steps,m.active?'yes':'no']));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='Dhanyaatra-members-'+todayStr()+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+$('#admQ').addEventListener('input',e=>{admQ=e.target.value;admRender()});$('#admF').addEventListener('change',e=>{admF=e.target.value;admRender()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-adm-csv]'))admCsv();if(e.target.closest('[data-adm-refresh]')&&window.__admLoad)window.__admLoad(true)});
+/* ================= First-login guide: 3 steps to get value in 5 minutes (2 Dec 2026) ================= */
+function onbState(){let wl=0;try{wl=((JSON.parse(localStorage.getItem('dy_wealth')||'null')||{}).items||[]).length}catch(e){}
+ let st=false;try{st=ensureAT().some(s=>s.on)}catch(e){}
+ return [{k:'tg',t:'Connect Telegram',d:'Get price alerts and a daily update of your trades on your phone. Two taps.',done:!!TGL,btn:'Connect Telegram'},
+  {k:'st',t:'Switch on a strategy',d:'Pick a strategy, set your capital and % per trade. Your own paper trades start from the next buy signal.',done:st,btn:'Open strategies'},
+  {k:'wl',t:"Add your family's wealth",d:'List every investment and loan of your family in one place, then save a 6-month record.',done:wl>0,btn:'Open Your Wealth'}]}
+function onbRender(){const box=$('#onb');if(!box)return;if(!member||!PF||PF.onb_hide){box.innerHTML='';return}const S=onbState(),n=S.filter(x=>x.done).length;
+ if(n===3){if(PF.onb_done){box.innerHTML='';return}box.innerHTML=`<div class="onb done"><div><b>🎉 You're all set!</b> Telegram connected, a strategy is on and your family's wealth is saved. Dhanyaatra now works for you every day.</div><button class="btn sm" type="button" data-onb-close>Close</button></div>`;return}
+ box.innerHTML=`<div class="onb"><div class="onb-h"><div><b>Get started in 3 steps</b> <span class="small mute">· about 5 minutes</span></div><div class="row" style="gap:10px"><span class="small"><b>${n} of 3 done</b></span><div class="onb-bar" aria-hidden="true"><i style="width:${n/3*100}%"></i></div><button class="btn sm ghost" type="button" data-onb-hide>Hide guide</button></div></div>
+  <ol class="onb-s">${S.map((x,i)=>`<li class="${x.done?'ok':''}"><span class="onb-n">${x.done?'✓':i+1}</span><div><b>${x.t}</b><div class="small mute">${x.d}</div>${x.done?'<span class="small up"><b>Done</b></span>':`<button class="btn sm" type="button" data-onb-go="${x.k}">${x.btn} →</button>`}</div></li>`).join('')}</ol></div>`}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-onb-go]');if(g){const k=g.dataset.onbGo;
+  if(k==='tg'){goTab('pf');setTimeout(()=>{const b=$('#pfTgC');if(b&&!b.hidden)b.click();b&&b.scrollIntoView({block:'center'})},200)}
+  else if(k==='st'){goTab('st')}else{location.hash='#wealth'}return}
+ if(e.target.closest('[data-onb-hide]')){pfSet({onb_hide:true});onbRender();toast('Guide hidden. You can do these steps any time from Profile, Strategy and Your Wealth.');return}
+ if(e.target.closest('[data-onb-close]')){pfSet({onb_done:true});onbRender()}});
 /* ================= Your Wealth: family investments register with 6-monthly records (2 Dec 2026) ================= */
 const WCAT={bank:['Savings / current account','Cash'],cash:['Cash at home','Cash'],fd:['Fixed deposit','Debt'],rd:['Recurring deposit','Debt'],
  stock:['Shares (demat)','Equity'],mfe:['Mutual fund – equity / hybrid','Equity'],mfd:['Mutual fund – debt / liquid','Debt'],
@@ -846,7 +911,7 @@ let WL={members:[],items:[],snaps:[],exp:null},wlFilter='all';
 const wlUid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function wlLoad(){try{const v=JSON.parse(localStorage.getItem('dy_wealth')||'null');WL=Object.assign({members:[],items:[],snaps:[],exp:null},v||{})}catch(e){WL={members:[],items:[],snaps:[],exp:null}}
  if(!WL.members.length)WL.members=[{id:'self',name:(PF&&PF.name)||'Me',rel:'Self'}]}
-function wlSave(){try{localStorage.setItem('dy_wealth',JSON.stringify(WL))}catch(e){toast('Could not save on this device (storage full or blocked).')}}
+function wlSave(){try{localStorage.setItem('dy_wealth',JSON.stringify(WL))}catch(e){toast('Could not save on this device (storage full or blocked).')}onbRender()}
 const wInr=v=>{if(v==null||!isFinite(v))return'—';const a=Math.abs(v),s=v<0?'−':'';return a>=1e7?s+'₹'+(a/1e7).toFixed(2)+' Cr':a>=1e5?s+'₹'+(a/1e5).toFixed(2)+' L':s+'₹'+Math.round(a).toLocaleString('en-IN')};
 const wFull=v=>v==null||!isFinite(v)?'—':(v<0?'−':'')+'₹'+Math.round(Math.abs(v)).toLocaleString('en-IN');
 const wPct=v=>v==null||!isFinite(v)?'—':(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'%';
@@ -973,9 +1038,9 @@ function wlView(s){const T=s.t,mem=(s.members||[]).map(m=>{const v=(T.mem||{})[m
 
 /* login */
 let D=null,member=false;
-const setMember=v=>{member=v;try{v?sessionStorage.setItem('dy_member','1'):sessionStorage.removeItem('dy_member')}catch(e){}$$('.member').forEach(e=>e.classList.toggle('hide',!v));$$('.pub,.pubsec').forEach(e=>e.classList.toggle('hide',v));document.body.classList.toggle('mem',v);$('#loginBtn').classList.toggle('hide',v);$('#signupBtn').classList.toggle('hide',v);$('#portfolio').classList.toggle('hide',!v);$('#term').classList.toggle('hide',!v);$('#wealth').classList.add('hide');if(v){terminal();memRoute()}else $('#top').classList.remove('hide')};
+const setMember=v=>{member=v;try{v?sessionStorage.setItem('dy_member','1'):sessionStorage.removeItem('dy_member')}catch(e){}$$('.member').forEach(e=>e.classList.toggle('hide',!v));$$('.pub,.pubsec').forEach(e=>e.classList.toggle('hide',v));document.body.classList.toggle('mem',v);$('#loginBtn').classList.toggle('hide',v);$('#signupBtn').classList.toggle('hide',v);$('#portfolio').classList.toggle('hide',!v);$('#term').classList.toggle('hide',!v);$('#wealth').classList.add('hide');$('#admin').classList.add('hide');if(!v||!ADM)$$('.adminOnly').forEach(e=>e.classList.add('hide'));if(v){terminal();memRoute()}else $('#top').classList.remove('hide')};
 function navHL(k){$$('nav .member[href]').forEach(a=>a.style.color=a.getAttribute('href')==k?'var(--gold)':'')}
-function memRoute(){if(!member)return;const home=location.hash=='#home'||location.hash=='#top',wh=location.hash=='#wealth';$('#top').classList.toggle('hide',!home);$('#portfolio').classList.toggle('hide',home||wh);$('#term').classList.toggle('hide',home||wh);$('#wealth').classList.toggle('hide',!wh);if(wh)wlRender();navHL(home?'#home':wh?'#wealth':$('[data-p="pf"]').classList.contains('hide')?'#portfolio':'#profile');requestAnimationFrame(()=>{draws.forEach(f=>f());scrollTo(0,0)})}
+function memRoute(){if(!member)return;setTimeout(onbRender,0);const home=location.hash=='#home'||location.hash=='#top',wh=location.hash=='#wealth',ad=location.hash=='#admin'&&!!ADM;$('#top').classList.toggle('hide',!home);$('#portfolio').classList.toggle('hide',home||wh||ad);$('#term').classList.toggle('hide',home||wh||ad);$('#wealth').classList.toggle('hide',!wh);$('#admin').classList.toggle('hide',!ad);if(wh)wlRender();if(ad)admRender();navHL(home?'#home':wh?'#wealth':ad?'#admin':$('[data-p="pf"]').classList.contains('hide')?'#portfolio':'#profile');requestAnimationFrame(()=>{draws.forEach(f=>f());scrollTo(0,0)})}
 const openLogin=()=>{if(member){location.hash='#portfolio';memRoute()}else $('#loginD').showModal()};
 ['#loginBtn','#heroLogin'].forEach(i=>$(i).addEventListener('click',openLogin));
 const openSignup=()=>member?location.hash='#portfolio':$('#signupD').showModal();['#signupBtn','#priceLogin'].forEach(i=>$(i).addEventListener('click',openSignup));
@@ -1362,7 +1427,7 @@ $('#pfMobBtn').addEventListener('click',()=>{$('#pfMobF').hidden=false;$('#pfMob
 $('#pfMobX').addEventListener('click',()=>{$('#pfMobF').hidden=true});
 $('#pfMobF').addEventListener('submit',e=>{e.preventDefault();const m=$('#pfMobN').value.trim();if(!/^[6-9]\d{9}$/.test(m)){$('#pfMobMsg').innerHTML='<span class="dn">Enter a 10-digit number starting with 6, 7, 8 or 9.</span>';return}if(m===PF.mobile){$('#pfMobF').hidden=true;return}pfSet({mobile:m});$('#pfMobV').textContent=m;$('#pfMobF').hidden=true;$('#pfMobMsg').textContent=''});
 let TGL=null,ALOG={};const TGBOT=(window.DY_CONFIG||{}).telegramBot||'';
-function tgRender(){const s=$('#pfTgS');if(!s)return;const on=!!TGL;s.textContent=on?('Connected'+(TGL.username?' (@'+TGL.username+')':'')):'Not connected';s.className=on?'up':'';$('#pfTgC').hidden=on;$('#pfTgD').hidden=!on;
+function tgRender(){onbRender();const s=$('#pfTgS');if(!s)return;const on=!!TGL;s.textContent=on?('Connected'+(TGL.username?' (@'+TGL.username+')':'')):'Not connected';s.className=on?'up':'';$('#pfTgC').hidden=on;$('#pfTgD').hidden=!on;
  $('#pfTgN').textContent=on?'Price alerts come to this Telegram chat.':(PF.tg_code&&TGL===false?'Pressed START in Telegram? It connects within a few minutes.':'Two taps: open Telegram and press START. No chat ID needed.')}
 $('#pfTgC').addEventListener('click',()=>{$('#pfTgN').innerHTML='<span class="dn">Telegram alerts work with a real Dhanyaatra account (not the demo).</span>'});
 function pfRender(){const nm=PF.name||(PF.email?PF.email.split('@')[0]:'Member');$('#pfAv').textContent=nm.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();$('#pfHead').textContent=nm;$('#pfSub').textContent=PF.email||'Add your email below';
@@ -1439,7 +1504,7 @@ function atCard(i){const s=AT[i],id=s.id,A=D.auto,B=book(),op=B.open.filter(t=>t
 function presets(){ensureAT();$('#presets').innerHTML=AT.map((_,i)=>atCard(i)).join('')}
 const atMsg=(i,t)=>{const el=$('#atMsg'+i);if(el)el.innerHTML=t};
 $('#presets').addEventListener('click',e=>{const on=e.target.closest('[data-at-on]'),mo=e.target.closest('[data-at-mode]'),sv=e.target.closest('[data-at-save]'),b=e.target.closest('[data-pre]');
- if(on){const i=+on.dataset.atOn,s=AT[i],td=PERMEM?todayStr():D.asof;s.ranges=rangesOf(s).map(r=>r.slice());s.on=!s.on;if(s.on){s.on_since=td;s.ranges.push([td,null])}else{const l=s.ranges[s.ranges.length-1];if(l&&!l[1])l[1]=td}ATL[s.id]=Object.assign(ATL[s.id]||{},{on:s.on,on_since:s.on_since,ranges:s.ranges});atSave();refreshMember();atMsg(i,s.on?(PERMEM?'Auto trading is ON. Your paper trades start from the next buy signal, sized to your capital and % per trade.':'Auto trading is ON. The robot will place buy orders from the next session.'):'Auto trading is OFF. No new buys; open trades keep their stop loss and exits until they close.');return}
+ if(on){setTimeout(onbRender,50);const i=+on.dataset.atOn,s=AT[i],td=PERMEM?todayStr():D.asof;s.ranges=rangesOf(s).map(r=>r.slice());s.on=!s.on;if(s.on){s.on_since=td;s.ranges.push([td,null])}else{const l=s.ranges[s.ranges.length-1];if(l&&!l[1])l[1]=td}ATL[s.id]=Object.assign(ATL[s.id]||{},{on:s.on,on_since:s.on_since,ranges:s.ranges});atSave();refreshMember();atMsg(i,s.on?(PERMEM?'Auto trading is ON. Your paper trades start from the next buy signal, sized to your capital and % per trade.':'Auto trading is ON. The robot will place buy orders from the next session.'):'Auto trading is OFF. No new buys; open trades keep their stop loss and exits until they close.');return}
  if(mo){const [i,m]=mo.dataset.atMode.split(':');if(m=='live'){atMsg(+i,'<span class="dn">Live mode needs a connected broker. Connect your broker first; until then the strategy stays in Paper mode.</span>');return}atMsg(+i,'Paper mode: trades use virtual money.');return}
  if(sv){const i=+sv.dataset.atSave,s=AT[i],c=Math.min(1e9,Math.max(1e4,+$('#atC'+i).value||s.capital)),p=Math.min(100,Math.max(1,+$('#atP'+i).value||s.pct));Object.assign(s,{list:$('#atL'+i).value,capital:c,pct:p,rank:$('#atR'+i).value});ATL[s.id]=Object.assign(ATL[s.id]||{},{list:s.list,capital:c,pct:p,rank:s.rank});atSave();if(PERMEM)refreshMember();atMsg(i,`Saved: ${ALISTS[s.list]}, ${big(c)} capital, ${p}% per trade (${big(c*p/100)} per trade). The robot uses it from the next run.`);return}
  if(!b)return;sbShow(true);const p=PRE[b.dataset.pre];const v=p[3];$('#bName').value=p[0]+' (my copy)';$('#bTgt').value=v.tgt;$('#bBook').value=v.book;$('#bTrail').value=v.trail;$('#bTd').value=v.td;$('#bSize').value=v.size;$('#bStack').checked=true;$('#bA200').checked=true;$('#bN').value=5;$('#bRange').value=6;$('#bTrig').value=1;$('#bGap').value=5;$('#bSl').value=6;$('#bMsg').textContent='Rules copied. Change any rule, then run the backtest.';$('#bName').scrollIntoView({block:'center'})});
@@ -1578,7 +1643,9 @@ if(SB){
   if(!got.dy_wealth&&got.dy_profile&&got.dy_profile.wealth)try{origSet.call(localStorage,'dy_wealth',JSON.stringify(got.dy_profile.wealth))}catch(e){}
   const md=user.user_metadata||{};PF=Object.assign({name:md.name||md.full_name||'',email:user.email||'',mobile:md.mobile||'',since:(user.created_at||'').slice(0,10)},got.dy_profile||{});PF.email=user.email||PF.email;
   ATL=got.dy_auto||{};AT=[];POS=got.dy_pos||{};loading=false;pfSet({});
-  if(!member)setMember(true);try{presets();wl();savedList();drawTrades();fee();setTimeout(checkAlerts,600);if(location.hash=='#wealth')wlRender()}catch(e){}if(!PF.mobile)askMobile(user);$('#asof').textContent=`Logged in as ${user.email}. Data as of ${D?D.asof:''}`;alertSync()}
+  if(!member)setMember(true);try{presets();wl();savedList();drawTrades();fee();setTimeout(checkAlerts,600);if(location.hash=='#wealth')wlRender()}catch(e){}if(!PF.mobile)askMobile(user);$('#asof').textContent=`Logged in as ${user.email}. Data as of ${D?D.asof:''}`;alertSync();admLoad()}
+ async function admLoad(show){const me=uid;const {data,error}=await SB.rpc('admin_stats');if(uid!==me)return;if(error||!data){ADM=null;$$('.adminOnly').forEach(e=>e.classList.add('hide'));return}ADM=data;$$('.adminOnly').forEach(e=>e.classList.remove('hide'));if(location.hash=='#admin')memRoute();else if(show)admRender();if(show)toast('Admin numbers refreshed')}
+ window.__admLoad=admLoad;
  async function alertSync(){if(!uid)return;const me=uid;const [t,l]=await Promise.all([SB.from('tg_links').select('chat_id,username').eq('user_id',me).maybeSingle(),SB.from('alert_log').select('alert_id,hit_price,hit_at,channels').eq('user_id',me)]);if(uid!==me)return;
   TGL=t.error?null:(t.data||false);
   if(!l.error){ALOG={};(l.data||[]).forEach(r=>ALOG[r.alert_id]=r);let ch=false;const a=ALS().map(x=>{const r=ALOG[x.id];if(r&&(x.status!=='hit'||!x.sent)){ch=true;return {...x,status:'hit',hit_on:(r.hit_at||'').slice(0,10),hit_px:+r.hit_price,sent:r.channels}}return x});
@@ -1606,7 +1673,7 @@ if(SB){
  $('#mobOut').addEventListener('click',async()=>{$('#mobD').close();await SB.auth.signOut();leave();location.hash='#top'});
  document.addEventListener('submit',async e=>{if(e.target.id!=='pfMobF')return;e.preventDefault();e.stopImmediatePropagation();const m=$('#pfMobN').value.trim(),msg=$('#pfMobMsg');if(!/^[6-9]\d{9}$/.test(m)){msg.innerHTML='<span class="dn">Enter a 10-digit number starting with 6, 7, 8 or 9.</span>';return}if(m===PF.mobile){$('#pfMobF').hidden=true;return}
   msg.textContent='Saving…';const r1=await SB.auth.updateUser({data:{mobile:m}}),r2=await SB.from('profiles').update({mobile:m}).eq('id',uid);if(r1.error||r2.error){msg.innerHTML=`<span class="dn">${esc((r1.error||r2.error).message)}</span>`;return}pfSet({mobile:m});$('#pfMobV').textContent=m;msg.textContent='';$('#pfMobF').hidden=true},true);
- function leave(){TGL=null;ALOG={};uid=null;entering=null;clearLocal();PF={};ATL={};AT=[];POS={};if(member)setMember(false)}
+ function leave(){TGL=null;ALOG={};ADM=null;$$('.adminOnly').forEach(e=>e.classList.add('hide'));uid=null;entering=null;clearLocal();PF={};ATL={};AT=[];POS={};if(member)setMember(false)}
  // take over the demo handlers (document capture runs first, then stops the demo code)
  document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='loginF'&&f.id!=='signupF')return;e.preventDefault();e.stopImmediatePropagation();
   if(f.id==='loginF'){lErr('Logging in…');const {data,error}=await SB.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lPw').value});$('#lPw').value='';
