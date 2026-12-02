@@ -101,6 +101,14 @@ try:
 except Exception as e:  # keep the site working if the robot changes
     print("Business overview not built:", e)
     data["biz"] = {}
+# Overall Rank Score of each SP / DT stock (the robot's data/overall_rank.json, 2 Dec 2026)
+try:
+    rk = load("overall_rank.json", {}) or {}
+    data["rank"] = {"as_of": rk.get("as_of"), "weights": rk.get("weights"),
+                    "stocks": {k: v for k, v in (rk.get("stocks") or {}).items() if k in syms}}
+except Exception as e:
+    print("Overall rank not built:", e)
+    data["rank"] = {}
 shutil.copyfile(os.path.join(SRC, "docs", "sectors.json"), os.path.join(OUT, "sectors.json"))
 json.dump(data, open(os.path.join(OUT, "data.json"), "w"), separators=(",", ":"))
 print(f"data.json: {len(wl['SP'])} SP, {len(wl['DT'])} DT, {len(have)} charts, as of {data['asof']}")
