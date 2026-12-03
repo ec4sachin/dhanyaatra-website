@@ -24,16 +24,6 @@ on:
 concurrency:
   group: update-data
   cancel-in-progress: false
-  workflow_dispatch:
-    inputs:
-      full:
-        description: "Rebuild the whole Trends breadth history (slower)"
-        type: boolean
-        default: false
-      weekly:
-        description: "Send the weekly email report now (normally on Saturdays)"
-        type: boolean
-        default: false
 permissions:
   contents: write
 jobs:
