@@ -209,7 +209,7 @@ To stop these emails: Profile → Alerts and notifications → untick "Email: we
     return f"📈 Your Dhanyaatra week: {pl(len(buys), 'buy')}, {pl(len(sells), 'exit')}, P&L {inr(wk, True)}", body
 
 
-# ---------------------------------------------------------------- Your Wealth: 6-month record reminder
+# ---------------------------------------------------------------- My Wealth: 6-month record reminder
 def wealth_reminder(uid, W, mine, chats, emails, today):
     """Remind once a month (Telegram, else email) when the family wealth record is 6+ months old."""
     items, snaps = W.get("items") or [], W.get("snaps") or []
@@ -224,12 +224,12 @@ def wealth_reminder(uid, W, mine, chats, emails, today):
         return
     when = f"Your last family wealth record was {days} days ago ({nice(last)})." if last else "You have not saved a family wealth record yet."
     sent = []
-    if uid in chats and ma.TG and ma.tg_send(chats[uid], f"💰 <b>Your Wealth – time for your 6-month record</b>\n{when}\nUpdate the current values of your family's investments and loans, then click <b>Save 6-month record</b>.\n<a href=\"{SITE}#wealth\">Open Your Wealth</a>"):
+    if uid in chats and ma.TG and ma.tg_send(chats[uid], f"💰 <b>My Wealth – time for your 6-month record</b>\n{when}\nUpdate the current values of your family's investments and loans, then click <b>Save 6-month record</b>.\n<a href=\"{SITE}#wealth\">Open My Wealth</a>"):
         sent.append("telegram")
     elif (emails.get(uid) or (None,))[0]:
-        body = (f"<div style='font-family:Arial,sans-serif;max-width:560px'><p><b>💰 Your Wealth – time for your 6-month record</b></p><p>{html.escape(when)}</p>"
+        body = (f"<div style='font-family:Arial,sans-serif;max-width:560px'><p><b>💰 My Wealth – time for your 6-month record</b></p><p>{html.escape(when)}</p>"
                 "<p>Update the current values of your family's investments and loans, then click <b>Save 6-month record</b>, so you can see how your wealth grows.</p>"
-                f"<p><a href='{SITE}#wealth' style='background:#d4a537;color:#0b1f3a;padding:9px 16px;border-radius:8px;text-decoration:none;font-weight:bold'>Open Your Wealth</a></p></div>")
+                f"<p><a href='{SITE}#wealth' style='background:#d4a537;color:#0b1f3a;padding:9px 16px;border-radius:8px;text-decoration:none;font-weight:bold'>Open My Wealth</a></p></div>")
         if ma.send_mail(emails[uid][0], "💰 Time to update your family wealth record", body):
             sent.append("email")
     if sent:

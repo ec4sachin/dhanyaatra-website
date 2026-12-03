@@ -19,6 +19,6 @@
   ],
   "shortcuts": [
     {"name": "Portfolio", "url": "./#portfolio", "icons": [{"src": "img/icon-192.png", "sizes": "192x192"}]},
-    {"name": "Your Wealth", "url": "./#wealth", "icons": [{"src": "img/icon-192.png", "sizes": "192x192"}]}
+    {"name": "My Wealth", "url": "./#wealth", "icons": [{"src": "img/icon-192.png", "sizes": "192x192"}]}
   ]
 }
