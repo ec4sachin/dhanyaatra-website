@@ -1,0 +1,24 @@
+{
+  "name": "Dhanyaatra – journey toward wealth creation",
+  "short_name": "Dhanyaatra",
+  "description": "Automated swing and positional trading tool: watchlists, strategies, price alerts, market trends and your family's wealth in one place.",
+  "id": "./",
+  "start_url": "./?source=app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1f3a",
+  "theme_color": "#0b1f3a",
+  "lang": "en-IN",
+  "categories": ["finance", "education"],
+  "icons": [
+    {"src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "img/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "img/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Portfolio", "url": "./#portfolio", "icons": [{"src": "img/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Your Wealth", "url": "./#wealth", "icons": [{"src": "img/icon-192.png", "sizes": "192x192"}]}
+  ]
+}

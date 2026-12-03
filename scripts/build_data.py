@@ -124,6 +124,13 @@ try:
 except Exception as e:
     print("Overall rank not built:", e)
     data["rank"] = {}
+# Paper-trading scorecard: the robot's report card (src/report_card.py, 3 Dec 2026) with its daily equity history
+try:
+    rc = load("report_card.json", {}) or {}
+    data["score"] = {"as_of": rc.get("as_of"), "cards": rc.get("cards") or [], "equity": rc.get("equity") or {}}
+except Exception as e:
+    print("Scorecard not built:", e)
+    data["score"] = {}
 shutil.copyfile(os.path.join(SRC, "docs", "sectors.json"), os.path.join(OUT, "sectors.json"))
 json.dump(data, open(os.path.join(OUT, "data.json"), "w"), separators=(",", ":"))
 print(f"data.json: {len(wl['SP'])} SP, {len(wl['DT'])} DT, {len(have)} charts, as of {data['asof']}")
