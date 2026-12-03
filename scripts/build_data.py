@@ -23,6 +23,21 @@ def load(name, default=None):
         return default
 
 
+def rules():
+    """Full marks and pass mark from the robot's config/rules.yaml (13 and 5.9 since 1 Dec 2026)."""
+    import re
+    out = {"full": 13, "pass": 5.9}
+    try:
+        txt = open(os.path.join(SRC, "config", "rules.yaml"), encoding="utf-8").read()
+        for key, name in (("full", "full_marks"), ("pass", "new_stock_pass")):
+            m = re.search(rf"^{name}:\s*([\d.]+)", txt, re.M)
+            if m:
+                out[key] = float(m.group(1))
+    except OSError:
+        pass
+    return out
+
+
 sub, fund = load("subsectors.json", {}), load("fundamentals.json", {})
 # 1-2 years of daily OHLC used by the backtester and sector math
 dates, oh = set(), {}
@@ -69,7 +84,7 @@ data = {
     "dates": dates, "idx": [ix.get(d) for d in dates], "asof": dates[-1],
     "idxhist": [[d, c] for d, c in ix.items() if d >= "2023-11-01"],
     "idxfull": [[d, round(c, 1)] for d, c in ix.items()],
-    "stocks": stocks, "wl": wl, "cfg": {"full": 11, "pass": 5},
+    "stocks": stocks, "wl": wl, "cfg": rules(),
     "open": [{k: x.get(k) for k in tk} for x in t.get("open", [])],
     "closed": [{k: x.get(k) for k in tk} for x in t.get("closed", [])],
     "auto": {"settings": st["strategies"],

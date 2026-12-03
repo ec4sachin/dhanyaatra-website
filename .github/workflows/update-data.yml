@@ -1,9 +1,29 @@
 name: Update data from the robot
-# Every morning (after the technofunda-watchlist robot has run) copy its latest lists, trades,
-# charts and sector rotation into this website. Can also be started by hand from the Actions tab.
+# Copy the robot's latest lists, trades, charts and sector rotation into this website – as soon as the
+# technofunda-watchlist robot has saved a new run (its 7 AM run is often started late by GitHub).
+# Started every hour by the Google timer (and by these GitHub schedules as a backup); it does nothing when the
+# robot has no new data since the last copy. Can also be started by hand from the Actions tab (always copies).
 on:
   schedule:
-    - cron: "15 3 * * *"   # every day 08:45 IST
+    - cron: "15 3 * * *"     # 08:45 IST
+    - cron: "45 5-14 * * *"  # 11:15 AM – 8:15 PM IST, every hour (backup)
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Rebuild the whole Trends breadth history (slower)"
+        type: boolean
+        default: false
+      weekly:
+        description: "Send the weekly email report now (normally on Saturdays)"
+        type: boolean
+        default: false
+      check_only:
+        description: "Copy only if the robot has new data (the Google timer uses this)"
+        type: boolean
+        default: false
+concurrency:
+  group: update-data
+  cancel-in-progress: false
   workflow_dispatch:
     inputs:
       full:
@@ -25,24 +45,42 @@ jobs:
         with:
           repository: ec4sachin/technofunda-watchlist
           path: tw
+      - name: Has the robot saved new data since the last copy?
+        id: new
+        run: |
+          now=$(git -C tw rev-parse HEAD); last=$(cat .sync/robot-commit.txt 2>/dev/null || true)
+          manual=${{ github.event_name == 'workflow_dispatch' && github.event.inputs.check_only != 'true' }}
+          if [ "$now" = "$last" ] && [ "$manual" != "true" ]; then echo "go=false" >> $GITHUB_OUTPUT; echo "No new robot data – nothing to copy"
+          else echo "go=true" >> $GITHUB_OUTPUT; echo "$now" > .sync/robot-commit.txt; fi
+          # members' daily report only once the robot has run today (India time)
+          run_day=$(python3 -c "import json;print(json.load(open('tw/data/state.json')).get('last_run','')[:10])")
+          today=$(TZ=Asia/Kolkata date +%F)
+          if [ "$run_day" = "$today" ]; then echo "fresh=true" >> $GITHUB_OUTPUT; else echo "fresh=false" >> $GITHUB_OUTPUT; fi
       - uses: actions/setup-python@v5
+        if: steps.new.outputs.go == 'true'
         with:
           python-version: "3.12"
-      - run: python scripts/build_data.py tw .
-      - run: pip install -q pandas yfinance requests
+      - if: steps.new.outputs.go == 'true'
+        run: python scripts/build_data.py tw .
+      - if: steps.new.outputs.go == 'true'
+        run: pip install -q pandas yfinance requests
       - name: Trends (India breadth and global signals)
+        if: steps.new.outputs.go == 'true'
         run: python scripts/build_trends.py --lists tw/data/index_lists ${{ github.event.inputs.full == 'true' && '--full' || '' }}
         continue-on-error: true
       - run: rm -rf tw
       - name: Save the new data
+        if: steps.new.outputs.go == 'true'
         run: |
           git config user.name "dhanyaatra-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data.json sectors.json charts trends/lists
+          git add data.json sectors.json charts trends/lists .sync/robot-commit.txt
           if [ -f trends.json ]; then git add trends.json; fi
           git diff --cached --quiet || git commit -m "Update data from technofunda-watchlist"
           git push
       - name: Member reports (daily Telegram update, weekly email)
+        # once a day (the alert_log stops repeats), and only when the robot has run today
+        if: steps.new.outputs.go == 'true' && (steps.new.outputs.fresh == 'true' || github.event.inputs.weekly == 'true')
         continue-on-error: true
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}

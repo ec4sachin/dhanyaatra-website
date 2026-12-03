@@ -482,7 +482,7 @@ details summary{min-height:28px!important}
   <h2>Learning: the TechnoFunda system, step by step</h2>
   <div class="grid2" style="margin-top:18px">
     <div class="panel"><h3>TechnoFunda analysis</h3><p><b>Fundamental analysis</b> tells you <i>what</i> to buy: a business whose sales, profits and cash are growing, with clean balance sheet and honest management.</p><p><b>Technical analysis</b> tells you <i>when</i> to buy and sell: price trend, moving averages, volume and breakouts show when big money is moving in or out.</p><p>Using only one is like driving with one eye closed. TechnoFunda uses both: fundamentals choose the list, technicals choose the moment.</p></div>
-    <div class="panel"><h3>The 11-mark fundamental score</h3>
+    <div class="panel"><h3>The 13-mark fundamental score</h3>
       <div class="scroll"><table><thead><tr><th>Area</th><th>What we check</th><th class="n">Marks</th></tr></thead><tbody>
       <tr><td>Business</td><td>ROE and ROCE holding near their 4-quarter average</td><td class="n">2</td></tr>
       <tr><td>P&amp;L</td><td>Quarter sales growth, EPS, margins</td><td class="n">3</td></tr>
@@ -490,12 +490,13 @@ details summary{min-height:28px!important}
       <tr><td>Management</td><td>Promoter holding, cash from operations vs profit</td><td class="n">1</td></tr>
       <tr><td>Holding pattern</td><td>FII + DII buying, shareholders stable or falling</td><td class="n">1.5</td></tr>
       <tr><td>Future</td><td>TTM profit growth, PEG, management outlook</td><td class="n">2</td></tr>
-      </tbody></table></div><p class="note">A stock needs 5 or more out of 11 to enter the watchlist.</p></div>
+      <tr><td>Sunrise sector</td><td>Sector score 7+ out of 10 = 2, above 4 = 1, 4 or less = 0.5</td><td class="n">2</td></tr>
+      </tbody></table></div><p class="note">A stock needs 5.9 or more out of 13 to enter the watchlist and to stay at each monthly review.</p></div>
   </div>
 
   <h3 style="margin-top:40px;font-size:26px">5 steps for investing</h3>
   <div class="steps">
-    <div class="step"><div class="dot">1</div><div><h3>How a stock comes on the radar</h3><p>Daily Screener alerts (52-week high, volume scan, TTM profit growth above 30%) bring in fresh names. Each one is scored on the 11 marks; scores of 5+ join the <b>SP</b> list. Stocks that close below the 200-day EMA move to the <b>DT</b> list, and come back when they recover.</p></div></div>
+    <div class="step"><div class="dot">1</div><div><h3>How a stock comes on the radar</h3><p>Daily Screener alerts (52-week high, volume scan, TTM profit growth above 30%) bring in fresh names. Each one is scored on the 13 marks; scores of 5.9+ join the <b>SP</b> list. Stocks that close below the 200-day EMA move to the <b>DT</b> list, and come back when they recover.</p></div></div>
     <div class="step"><div class="dot">2</div><div><h3>What to buy</h3><p>Only growing businesses with a fundamental trigger (new orders, capacity, margin expansion, new product demand, new catalyst) and a reasonable valuation. Score and relative strength (RS rating) decide the shortlist.</p></div></div>
     <div class="step"><div class="dot">3</div><div><h3>When to buy</h3><ul><li>Trend aligned: EMA 10 &gt; EMA 20 &gt; EMA 50 &gt; EMA 200.</li><li>A tight base.</li><li>Buy above the base high; skip big gap-ups.</li><li>Price not stretched more than 10% above EMA 10.</li></ul></div></div>
     <div class="step"><div class="dot">4</div><div><h3>How much to buy</h3><p>Decide the loss you accept first, then the quantity. Stop just below the base, never more than 6–10% away. Keep each position at about 10–13% of capital so no single stock can hurt the portfolio.</p>
@@ -1072,7 +1073,7 @@ function drawTrades(){const B=book();
 /* watchlists + stock card */
 /* ===== SP & DT watchlists: stock cards and stock panel, ported from technofunda-watchlist ===== */
 const num=v=>{const x=parseFloat(v);return isFinite(x)?x:null},fmtINR=v=>v==null||!isFinite(v)?'—':'₹'+Number(v).toLocaleString('en-IN',{maximumFractionDigits:2}),fmtN=(v,d=2)=>v==null||!isFinite(v)?'—':Number(v).toLocaleString('en-IN',{maximumFractionDigits:d});
-const W=()=>D.wl||{SP:[],DT:[]},FULL=()=>(D.cfg||{}).full||11,PASS=()=>(D.cfg||{}).pass||5,CATS=()=>D.cat||{},ANNS=()=>D.ann||{};
+const W=()=>D.wl||{SP:[],DT:[]},FULL=()=>(D.cfg||{}).full||13,PASS=()=>(D.cfg||{}).pass||5.9,CATS=()=>D.cat||{},ANNS=()=>D.ann||{};
 const safeUrl=u=>/^https?:\/\//i.test(String(u||''))?String(u):'#';
 const findRow=sym=>{for(const k of ['SP','DT']){const r=W()[k].find(x=>x.symbol===sym);if(r)return [r,k]}return [null,null]};
 const tvUrl=r=>'https://www.tradingview.com/chart/?symbol='+encodeURIComponent(r.nse?'NSE:'+r.nse:/^\d+$/.test(r.symbol)?'BSE:'+r.symbol:'NSE:'+r.symbol);
