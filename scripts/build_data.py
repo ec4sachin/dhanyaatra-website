@@ -113,7 +113,9 @@ for f in os.listdir(src_charts):
         shutil.copyfile(os.path.join(src_charts, f), os.path.join(cdir, f))
         have.add(f[:-5])
 for f in os.listdir(cdir):
-    if f[:-5] not in syms:
+    if f[:-5] in mrs:            # MR charts come from scripts/build_mr_charts.py (Yahoo); keep yesterday's
+        have.add(f[:-5])
+    elif f[:-5] not in syms:
         os.remove(os.path.join(cdir, f))
 data["charts"] = sorted(have)
 # Business Overview: sub-sector + sunrise-sector score of each stock (the robot's src/sunrise.py)

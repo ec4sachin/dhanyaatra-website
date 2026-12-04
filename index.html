@@ -418,7 +418,7 @@ details summary{min-height:28px!important}
 @media(prefers-reduced-motion:reduce){.hbDots i{animation:none}}
 .toast{bottom:84px}
 #lRst label{margin:8px 0 3px}#lRst label:first-child{margin-top:0}.rRow{display:flex;gap:8px;align-items:stretch}.rRow input{flex:1;min-width:0;margin:0}.rRow .btn{flex:0 0 auto;white-space:nowrap}.rTwo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rTwo input{width:100%}@media(max-width:480px){.rTwo{grid-template-columns:1fr;gap:0}}#loginD{max-height:calc(100dvh - 16px);overflow-y:auto}
-.wrow.mr{grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) minmax(120px,.7fr)}.wrow.mr a.nm{text-decoration:none;color:inherit}.wrow.mr a.nm:hover{text-decoration:underline}.mrWhen{margin:6px 0 0;font-size:12.5px;color:var(--mute)}.mrWhy{margin:4px 0 0;font-size:12.5px;line-height:1.45;color:var(--dn)}@media(max-width:720px){.wrow.mr{grid-template-columns:1fr}}
+.mrWhy{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--dn)}.mrWhy b{font-weight:600}
 #ovK div{background:light-dark(#ffffff,var(--card));border:1px solid var(--line)}.ovP{margin-top:14px;background:light-dark(#ffffff,var(--bg))}.ovP h3{margin:0 0 8px}
 #catD{max-width:min(980px,96vw)}
 #catD .dh,#stockD .dh,#secD .dh{background-color:light-dark(#e3eefc,#12284a);background-image:linear-gradient(135deg,light-dark(#f3f8ff,#1a3560),transparent 70%);color:light-dark(#0b1f3a,#e3eefc);border-bottom:3px solid light-dark(#5b8fd6,#4f86d1);align-items:center;padding:12px 18px}
@@ -1159,7 +1159,7 @@ function drawTrades(){const B=book();
 const num=v=>{const x=parseFloat(v);return isFinite(x)?x:null},fmtINR=v=>v==null||!isFinite(v)?'—':'₹'+Number(v).toLocaleString('en-IN',{maximumFractionDigits:2}),fmtN=(v,d=2)=>v==null||!isFinite(v)?'—':Number(v).toLocaleString('en-IN',{maximumFractionDigits:d});
 const W=()=>{const w=D.wl||{};return {SP:w.SP||[],DT:w.DT||[],MR:w.MR||[]}},FULL=()=>(D.cfg||{}).full||13,PASS=()=>(D.cfg||{}).pass||5.9,CATS=()=>D.cat||{},ANNS=()=>D.ann||{};
 const safeUrl=u=>/^https?:\/\//i.test(String(u||''))?String(u):'#';
-const findRow=sym=>{for(const k of ['SP','DT']){const r=W()[k].find(x=>x.symbol===sym);if(r)return [r,k]}return [null,null]};
+const findRow=sym=>{for(const k of ['SP','DT','MR']){const r=W()[k].find(x=>x.symbol===sym);if(r)return [r,k]}return [null,null]};
 const tvUrl=r=>'https://www.tradingview.com/chart/?symbol='+encodeURIComponent(r.nse?'NSE:'+r.nse:/^\d+$/.test(r.symbol)?'BSE:'+r.symbol:'NSE:'+r.symbol);
 const scUrl=r=>'https://www.screener.in/company/'+encodeURIComponent(r.nse||r.symbol)+'/'+(r.consolidated!=='no'?'consolidated/':'');
 function marksOf(r){const m=String(r.fund_result||'').match(/^([\d.]+)\s*\/\s*([\d.]+)/);return m?+m[1]:null}
@@ -1367,23 +1367,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rank]');if
 // the explanation box above the SP/DT list remembers whether you closed it
 (()=>{const ex=document.getElementById('wlEx');if(!ex)return;try{if(localStorage.getItem('dy_wlex')==='closed')ex.open=false}catch(e){}ex.addEventListener('toggle',()=>{try{localStorage.setItem('dy_wlex',ex.open?'open':'closed')}catch(e){}})})();
 function stockRow(r,list){const mk=marksOf(r),c=num(r.last_close),pct=mk==null?0:Math.min(100,mk/FULL()*100);
- return `<article class="wrow ${list==='DT'?'dt':''}"><div><div class="nmline"><button class="nm" data-open="${esc(r.symbol)}" data-tab="chart">${esc(r.name||r.symbol)}</button><span class="wpx">${c?fmtINR(c):'—'}</span>${rankChip(r)}</div><div class="wmeta">${codesHTML(r)}${tgtChip(r)}</div></div>
+ return `<article class="wrow ${list==='DT'?'dt':''}"><div><div class="nmline"><button class="nm" data-open="${esc(r.symbol)}" data-tab="chart">${esc(r.name||r.symbol)}</button><span class="wpx">${c?fmtINR(c):'—'}</span>${rankChip(r)}</div><div class="wmeta">${codesHTML(r)}${tgtChip(r)}</div>${list==="MR"?`<p class="mrWhy"><b>Removed ${esc(r.mr_date||"")}${r.mr_checked&&r.mr_checked!==r.mr_date?` · checked ${esc(r.mr_checked)}`:""}:</b> ${esc(r.mr_reason||"")}</p>`:""}</div>
  ${catBox(r)}
  <div class="wmk" title="${r.last_fund_check?'Marks checked '+esc(r.last_fund_check):''}"><div class="top"><span>Marks</span><b>${mk==null?'not marked':mk+'/'+FULL()}</b></div><div class="wbar ${mk!=null&&mk<PASS()?'low':''}" role="img" aria-label="${mk==null?'No marks yet':mk+' of '+FULL()+' marks, pass mark '+PASS()}"><i style="width:${pct}%"></i><u style="left:${PASS()/FULL()*100}%"></u></div></div>
  <div class="acts"><div class="r1"><button class="btn sm" type="button" data-open="${esc(r.symbol)}" data-tab="chart">Chart</button><button class="btn sm ghost" type="button" data-open="${esc(r.symbol)}" data-tab="fund">Screener</button></div><div class="r2"><button class="btn sm bs buy" type="button" data-order="BUY" data-sym="${esc(r.symbol)}" aria-label="Buy ${esc(r.name||r.symbol)}" title="Buy">B</button><button class="btn sm bs sell" type="button" data-order="SELL" data-sym="${esc(r.symbol)}" aria-label="Sell ${esc(r.name||r.symbol)}" title="Sell">S</button></div></div>
  ${posStrip(r)}</article>`}
-// MR row (Monthly Removed, robot 4 Dec 2026): name, codes, marks, when removed / last checked, the reason, Business / Catalyst
-function mrRow(r){const mk=marksOf(r),c=num(r.last_close),pct=mk==null?0:Math.min(100,mk/FULL()*100);
- return `<article class="wrow mr"><div><div class="nmline"><a class="nm" href="${esc(scUrl(r))}" target="_blank" rel="noopener" title="Open on Screener">${esc(r.name||r.symbol)} ↗</a><span class="wpx">${c?fmtINR(c):'—'}</span></div><div class="wmeta">${codesHTML(r)}</div>
- <p class="mrWhen">Removed ${esc(r.mr_date||'—')}${r.mr_checked&&r.mr_checked!==r.mr_date?` · last checked ${esc(r.mr_checked)}`:''}</p><p class="mrWhy">${esc(r.mr_reason||'')}</p></div>
- ${catBox(r)}
- <div class="wmk"><div class="top"><span>Marks</span><b>${mk==null?'not marked':mk+'/'+FULL()}</b></div><div class="wbar ${mk!=null&&mk<PASS()?'low':''}" role="img" aria-label="${mk==null?'No marks yet':mk+' of '+FULL()+' marks, pass mark '+PASS()}"><i style="width:${pct}%"></i><u style="left:${PASS()/FULL()*100}%"></u></div></div></article>`}
 let wlName='SP';
 function listRows(key){const q=$('#wlF').value.trim().toLowerCase();let rows=W()[key].filter(r=>[r.symbol,r.name,r.nse,r.bse].join(' ').toLowerCase().includes(q));const s=$('#wlSort').value;
  const by={rank:r=>{const o=ORANK()[r.symbol];return o?o.rank:1e6-(marksOf(r)??0)},marks:r=>-(marksOf(r)??-1),ema:r=>Math.abs(emaGap(r)??999),new:r=>-Date.parse(r.added_on||0),name:r=>(r.name||r.symbol).toLowerCase(),sun:r=>-((((BIZ().stocks||{})[r.symbol]||{}).score??-1)*100+(marksOf(r)??0))}[s]||(r=>0);rows.sort((a,b)=>{const x=by(a),y=by(b);return x<y?-1:x>y?1:0});return rows}
 function wl(){if(!D||!D.wl)return;const rows=listRows(wlName),q=$('#wlF').value.trim();
  $('#wlInfo').textContent=`${rows.length} stocks · ${wlName=='SP'?'passed the marks and trade above the 200 EMA':wlName=='MR'?'Monthly Removed: failed the monthly review. Kept, not thrown away; every monthly review (1st of the month) checks them again and moves those that pass back to SP or DT':'passed the marks but closed below the 200 EMA; they return to SP when they recover'}`;
- $('#wlList').innerHTML=rows.length?rows.map(r=>wlName=='MR'?mrRow(r):stockRow(r,wlName)).join(''):`<p class="mute">${q?'No stock matches “'+esc(q)+'”.':'This list is empty.'}</p>`}
+ $('#wlList').innerHTML=rows.length?rows.map(r=>stockRow(r,wlName)).join(''):`<p class="mute">${q?'No stock matches “'+esc(q)+'”.':'This list is empty.'}</p>`}
 $('#wlTabs').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;wlName=b.dataset.w;$$('#wlTabs button').forEach(x=>x.setAttribute('aria-selected',x==b));wl()});
 $('#wlSort').addEventListener('change',wl);$('#wlF').addEventListener('input',wl);
 /* stock panel */
@@ -1412,7 +1406,7 @@ function spClose(){if(!spCur)return;if(chartObj){chartObj.remove();chartObj=null
 function spRequestClose(){if(history.state&&history.state.viewer)history.back();else spClose()}
 try{history.scrollRestoration='manual'}catch(e){}
 addEventListener('popstate',()=>{if(spCur)spClose()});
-function openCat(sym){const r=findRow(sym)[0]||W().MR.find(x=>x.symbol===sym);if(!r)return;$('#catT').textContent=r.name||sym;$('#catB').innerHTML=catHTML(r);const d=$('#catD');if(!d.open)d.showModal()}
+function openCat(sym){const [r]=findRow(sym);if(!r)return;$('#catT').textContent=r.name||sym;$('#catB').innerHTML=catHTML(r);const d=$('#catD');if(!d.open)d.showModal()}
 $('#catD').addEventListener('click',e=>{if(e.target.closest('[data-catclose]')||e.target===e.currentTarget)$('#catD').close()});
 function toast(t,ms){const el=$('#toast');el.innerHTML=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,ms||4200)}
 /* price alerts: saved to the member's account (inside the profile) */

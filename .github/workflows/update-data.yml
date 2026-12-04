@@ -58,6 +58,10 @@ jobs:
         if: steps.new.outputs.go == 'true'
         run: python scripts/build_trends.py --lists tw/data/index_lists ${{ github.event.inputs.full == 'true' && '--full' || '' }}
         continue-on-error: true
+      - name: Charts for the MR list (Monthly Removed) from Yahoo
+        if: steps.new.outputs.go == 'true'
+        run: python scripts/build_mr_charts.py .
+        continue-on-error: true
       - run: rm -rf tw
       - name: Save the new data
         if: steps.new.outputs.go == 'true'
