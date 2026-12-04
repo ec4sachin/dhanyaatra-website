@@ -74,6 +74,14 @@ for L in ("SP", "DT"):
             s.update(o=first, op=O, h=H, lo=Lo, cl=C)
         stocks.append(s)
 syms = {r["symbol"] for L in wl for r in wl[L]}
+# MR list (Monthly Removed, robot 4 Dec 2026): stocks that failed a monthly review, kept with the reason and checked
+# again every month. Shown as a list only (no charts); its stocks are not used by strategies, sectors or backtests.
+try:
+    wl["MR"] = [{k: r.get(k, "") for k in keep + ["mr_reason", "mr_date", "mr_checked"]}
+                for r in csv.DictReader(open(R + "MR.csv"))]
+except FileNotFoundError:
+    wl["MR"] = []
+mrs = {r["symbol"] for r in wl["MR"]}
 t, st = load("strategy_trades.json", {}), load("strategies.json", {"strategies": []})
 tk = ("strategy", "strategy_name", "symbol", "name", "entry_date", "entry", "qty", "remaining", "stop", "target", "pnl",
       "status", "ltp", "exits", "money", "booked", "signal_low", "days")
@@ -91,9 +99,9 @@ data = {
              "setups": {k: [{kk: x.get(kk) for kk in sk} for x in v] for k, v in t.get("setups", {}).items()},
              "capital": t.get("capital", {}), "guard": t.get("guard", {}), "mood": t.get("mood", {}),
              "realized": t.get("realized", {})},
-    "fund": {k: {kk: vv for kk, vv in v.items() if kk != "sector_path"} for k, v in fund.items() if k in syms},
-    "cat": {k: v for k, v in cat.items() if k in syms},
-    "ann": {k: v for k, v in ann.items() if k in syms},
+    "fund": {k: {kk: vv for kk, vv in v.items() if kk != "sector_path"} for k, v in fund.items() if k in syms or k in mrs},
+    "cat": {k: v for k, v in cat.items() if k in syms or k in mrs},
+    "ann": {k: v for k, v in ann.items() if k in syms or k in mrs},
 }
 # stock charts (one file per stock) and sector rotation, as published by the robot's dashboard
 cdir = os.path.join(OUT, "charts")
@@ -113,6 +121,9 @@ try:
     sys.path.insert(0, os.path.join(SRC, "src"))
     import sunrise
     data["biz"] = sunrise.view([r["symbol"] for r in wl["SP"]], [r["symbol"] for r in wl["DT"]], fund)
+    if mrs:   # business score for MR stocks too (shown in their Business / Catalyst box)
+        mb = sunrise.view([], sorted(mrs), fund).get("stocks", {})
+        data["biz"].setdefault("stocks", {}).update({k: v for k, v in mb.items() if k not in data["biz"]["stocks"]})
 except Exception as e:  # keep the site working if the robot changes
     print("Business overview not built:", e)
     data["biz"] = {}
@@ -133,4 +144,4 @@ except Exception as e:
     data["score"] = {}
 shutil.copyfile(os.path.join(SRC, "docs", "sectors.json"), os.path.join(OUT, "sectors.json"))
 json.dump(data, open(os.path.join(OUT, "data.json"), "w"), separators=(",", ":"))
-print(f"data.json: {len(wl['SP'])} SP, {len(wl['DT'])} DT, {len(have)} charts, as of {data['asof']}")
+print(f"data.json: {len(wl['SP'])} SP, {len(wl['DT'])} DT, {len(wl['MR'])} MR, {len(have)} charts, as of {data['asof']}")
