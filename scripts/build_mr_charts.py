@@ -87,7 +87,8 @@ def main():
         return
     cdir = os.path.join(OUT, "charts")
     os.makedirs(cdir, exist_ok=True)
-    want = {r["symbol"]: tickers_for(r) for r in mr}
+    robot = set(data.get("mr_robot") or [])   # charts the robot now publishes itself (5 Dec 2026)
+    want = {r["symbol"]: tickers_for(r) for r in mr if r["symbol"] not in robot}
     got = {}
     try:
         first = download(sorted({t[0] for t in want.values() if t}))
@@ -105,6 +106,8 @@ def main():
     for s, ch in got.items():
         json.dump(ch, open(os.path.join(cdir, s + ".json"), "w"), separators=(",", ":"))
     have = set(data.get("charts") or [])
+    if not want:
+        log("All MR charts come from the robot – no Yahoo download needed")
     for r in mr:
         f = os.path.join(cdir, r["symbol"] + ".json")
         if os.path.exists(f):

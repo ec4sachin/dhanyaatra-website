@@ -1149,7 +1149,7 @@ $$('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog')
 let P=[];
 const rows=(cols,data)=>`<thead><tr>${cols.map(c=>`<th class="${c[2]||''}">${c[0]}</th>`).join('')}</tr></thead><tbody>${data.map(r=>`<tr>${cols.map(c=>`<td class="${c[2]||''}">${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody>`;
 let termDone=false;
-function terminal(){if(!D||termDone)return;termDone=true;$('#asof').textContent=`Data as of ${D.asof} · ${D.stocks.length} stocks tracked`;
+function terminal(){if(!D||termDone)return;termDone=true;$('#asof').textContent=`Data as of ${D.asof}${D.charts_at?` · charts updated ${D.charts_at}`:''} · ${D.stocks.length} stocks tracked`;
  drawTrades();wl();presets();drawSectors();fee();savedList();setTimeout(checkAlerts,600)}
 function drawTrades(){const B=book();
  const O=B.open.map(t=>({...t,u:(t.ltp-t.entry)*t.remaining,up:(t.ltp/t.entry-1)*100})),C=B.closed;const inv=O.reduce((a,t)=>a+t.entry*t.remaining,0),un=O.reduce((a,t)=>a+t.u,0),re=C.reduce((a,t)=>a+(t.pnl||0),0),w=C.filter(t=>t.pnl>0).length;

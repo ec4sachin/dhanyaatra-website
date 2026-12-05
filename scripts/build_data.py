@@ -107,17 +107,28 @@ data = {
 cdir = os.path.join(OUT, "charts")
 os.makedirs(cdir, exist_ok=True)
 src_charts = os.path.join(SRC, "docs", "charts")
-have = set()
+have, mr_robot = set(), []
 for f in os.listdir(src_charts):
     if f[:-5] in syms:
         shutil.copyfile(os.path.join(src_charts, f), os.path.join(cdir, f))
         have.add(f[:-5])
+    elif f[:-5] in mrs:          # robot 5 Dec 2026: MR charts are updated every daily run like SP / DT
+        try:
+            shutil.copyfile(os.path.join(src_charts, f), os.path.join(cdir, f))
+            have.add(f[:-5]); mr_robot.append(f[:-5])
+        except OSError:
+            pass
 for f in os.listdir(cdir):
-    if f[:-5] in mrs:            # MR charts come from scripts/build_mr_charts.py (Yahoo); keep yesterday's
+    if f[:-5] in mrs:            # MR charts the robot does not publish come from scripts/build_mr_charts.py (Yahoo); keep yesterday's
         have.add(f[:-5])
     elif f[:-5] not in syms:
         os.remove(os.path.join(cdir, f))
 data["charts"] = sorted(have)
+try:   # robot 5 Dec 2026: same-day chart update (3:50 PM) – shown as "charts updated" next to the data date
+    data["charts_at"] = (load("last_run.json", {}) or {}).get("charts_at", "")
+except Exception:
+    data["charts_at"] = ""
+data["mr_robot"] = sorted(mr_robot)   # build_mr_charts.py leaves these (the robot's own chart and price)
 # Business Overview: sub-sector + sunrise-sector score of each stock (the robot's src/sunrise.py)
 try:
     sys.path.insert(0, os.path.join(SRC, "src"))
