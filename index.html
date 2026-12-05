@@ -420,6 +420,11 @@ details summary{min-height:28px!important}
 #lRst label{margin:8px 0 3px}#lRst label:first-child{margin-top:0}.rRow{display:flex;gap:8px;align-items:stretch}.rRow input{flex:1;min-width:0;margin:0}.rRow .btn{flex:0 0 auto;white-space:nowrap}.rTwo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rTwo input{width:100%}@media(max-width:480px){.rTwo{grid-template-columns:1fr;gap:0}}#loginD{max-height:calc(100dvh - 16px);overflow-y:auto}
 .mrWhy{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--dn)}.mrWhy b{font-weight:600}
 #ovK div{background:light-dark(#ffffff,var(--card));border:1px solid var(--line)}.ovP{margin-top:14px;background:light-dark(#ffffff,var(--bg))}.ovP h3{margin:0 0 8px}
+/* compact stock-view bar (5 Dec 2026): smaller tab row so the chart gets the space */
+.pbar #spTabs{margin:0}.pbar .ptabs button{padding:4px 12px;min-height:32px;font-size:13.5px}
+.pn{padding:3px 0}.pn .btn{min-height:28px;padding:2px 10px;font-size:12.5px}
+.spb{padding:6px 12px 4px}
+@media(max-width:720px){.pbar .ptabs button{padding:3px 9px;min-height:30px;font-size:13px}.pn{padding:2px 0}.pn .btn{min-height:26px;padding:2px 8px;font-size:12px}.spb{padding:6px 8px 4px}}
 #catD{max-width:min(980px,96vw)}
 #catD .dh,#stockD .dh,#secD .dh{background-color:light-dark(#1d4ed8,#1e3a8a);background-image:linear-gradient(135deg,light-dark(#2563eb,#1d4ed8),transparent 75%);color:#fff;border-bottom:3px solid light-dark(#1e3a8a,#3b82f6);align-items:center;padding:12px 18px}
 #catD .dh .x,#stockD .dh .x,#secD .dh .x{color:inherit;min-height:36px}
@@ -1395,7 +1400,7 @@ function openSP(sym,tab,seq){const [r,list]=findRow(sym);if(!r)return false;cons
  closeCtx();spCur={r,list};curTab=tab||curTab||'chart';if(curTab==='cat')curTab='chart';
  $$('#term [data-p]').forEach(p=>p.classList.add('hide'));$('#spV').hidden=false;spHead();spDraw();if(!was)spTop();fitChart();return true}
 function spTop(){const n=$('nav'),y=$('#tabs').getBoundingClientRect().top+scrollY-(n?n.offsetHeight:0)-2;scrollTo({top:Math.max(0,y),behavior:'instant'})}
-function fitChart(){const box=$('#chartbox');if(!box||!spCur||curTab!=='chart')return;const note=box.nextElementSibling,nh=note?note.offsetHeight+14:30,top=box.getBoundingClientRect().top;box.style.height=Math.max(innerWidth<720?300:240,Math.round(innerHeight-top-nh))+'px'}
+function fitChart(){const box=$('#chartbox');if(!box||!spCur||curTab!=='chart')return;const note=box.nextElementSibling,nh=note?note.offsetHeight+8:24,top=box.getBoundingClientRect().top;box.style.height=Math.max(innerWidth<720?220:240,Math.round(innerHeight-top-nh))+'px'}
 addEventListener('resize',()=>{clearTimeout(fitChart.t);fitChart.t=setTimeout(fitChart,120)});
 function spHead(){if(!spCur)return;const i=VSEQ.indexOf(spCur.r.symbol),n=VSEQ.length;$('#spCnt').textContent=n?`${i+1} of ${n} · ${VLIST}`:'';$('#spRow').innerHTML=stockRow(spCur.r,spCur.list);$('#spPrev').disabled=$('#spNext').disabled=n<2;
  $('#spBackL').textContent=secBack!=null&&SEC&&SEC.subs[secBack]?SEC.subs[secBack].name:({ov:'Trades',st:'Strategy',sr:'Sector rotation',pf:'Profile'}[spFrom]||spCur.list.toUpperCase())}
