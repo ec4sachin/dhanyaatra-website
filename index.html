@@ -425,6 +425,14 @@ details summary{min-height:28px!important}
 .pn{padding:3px 0}.pn .btn{min-height:28px;padding:2px 10px;font-size:12.5px}
 .spb{padding:6px 12px 4px}
 @media(max-width:720px){.pbar .ptabs button{padding:3px 9px;min-height:30px;font-size:13px}.pn{padding:2px 0}.pn .btn{min-height:26px;padding:2px 8px;font-size:12px}.spb{padding:6px 8px 4px}}
+/* compact member header + tabs (7 Dec 2026): more room for the chart */
+#portfolio{padding-top:10px!important;padding-bottom:10px!important}#portfolio .lock{align-items:center;gap:8px 20px}
+#portfolio h2{font-size:20px;line-height:1.2}#portfolio #asof{font-size:13px;margin-top:2px!important}
+#portfolio .search label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#portfolio #q{min-height:38px;padding-top:6px;padding-bottom:6px;margin:0}
+#term{padding-top:8px!important}
+#tabs{margin-bottom:8px}#tabs button{padding:5px 12px;min-height:32px;font-size:14px}
+@media(max-width:720px){#tabs button{padding:4px 9px;min-height:30px;font-size:13px}#portfolio h2{font-size:18px}}
 #catD{max-width:min(980px,96vw)}
 #catD .dh,#stockD .dh,#secD .dh{background-color:light-dark(#1d4ed8,#1e3a8a);background-image:linear-gradient(135deg,light-dark(#2563eb,#1d4ed8),transparent 75%);color:#fff;border-bottom:3px solid light-dark(#1e3a8a,#3b82f6);align-items:center;padding:12px 18px}
 #catD .dh .x,#stockD .dh .x,#secD .dh .x{color:inherit;min-height:36px}
@@ -1398,9 +1406,9 @@ function openSP(sym,tab,seq){const [r,list]=findRow(sym);if(!r)return false;cons
  if(!was){spBackY=scrollY;const vis=$$('#term [data-p]').find(p=>!p.classList.contains('hide'));spFrom=vis?vis.dataset.p:'wl';if(!seq)secBack=null;try{history.pushState({viewer:1},'')}catch(e){}}
  if(location.hash!='#portfolio'){location.hash='#portfolio';memRoute()}
  closeCtx();spCur={r,list};curTab=tab||curTab||'chart';if(curTab==='cat')curTab='chart';
- $$('#term [data-p]').forEach(p=>p.classList.add('hide'));$('#spV').hidden=false;spHead();spDraw();if(!was)spTop();fitChart();return true}
+ $$('#term [data-p]').forEach(p=>p.classList.add('hide'));$('#spV').hidden=false;spHead();spDraw();spTop();fitChart();return true}
 function spTop(){const n=$('nav'),y=$('#tabs').getBoundingClientRect().top+scrollY-(n?n.offsetHeight:0)-2;scrollTo({top:Math.max(0,y),behavior:'instant'})}
-function fitChart(){const box=$('#chartbox');if(!box||!spCur||curTab!=='chart')return;const note=box.nextElementSibling,nh=note?note.offsetHeight+8:24,top=box.getBoundingClientRect().top;box.style.height=Math.max(innerWidth<720?220:240,Math.round(innerHeight-top-nh))+'px'}
+function fitChart(){const box=$('#chartbox');if(!box||!spCur||curTab!=='chart')return;if(!$('#spV').hidden)spTop();const note=box.nextElementSibling,nh=note?note.offsetHeight+8:24,n=$('nav'),tb=$('#tabs'),top=box.getBoundingClientRect().top-(tb?tb.getBoundingClientRect().top:0)+(n?n.offsetHeight:0)+2;box.style.height=Math.max(innerWidth<720?220:240,Math.round(innerHeight-top-nh))+'px'}
 addEventListener('resize',()=>{clearTimeout(fitChart.t);fitChart.t=setTimeout(fitChart,120)});
 function spHead(){if(!spCur)return;const i=VSEQ.indexOf(spCur.r.symbol),n=VSEQ.length;$('#spCnt').textContent=n?`${i+1} of ${n} · ${VLIST}`:'';$('#spRow').innerHTML=stockRow(spCur.r,spCur.list);$('#spPrev').disabled=$('#spNext').disabled=n<2;
  $('#spBackL').textContent=secBack!=null&&SEC&&SEC.subs[secBack]?SEC.subs[secBack].name:({ov:'Trades',st:'Strategy',sr:'Sector rotation',pf:'Profile'}[spFrom]||spCur.list.toUpperCase())}
