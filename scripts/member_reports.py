@@ -3,7 +3,7 @@
 1. Telegram daily update (members who connected Telegram and ticked "Telegram: every buy and sell"):
    the paper buys and sells in their own account since the last update, and a short summary of their paper
    portfolio and the market. Sent once for each new trading day of data.
-2. Weekly email report (members who ticked "Email: weekly performance report"), on Saturdays:
+2. Weekly email report (members who ticked "Email: weekly performance report"), on Fridays:
    buys, exits and profit/loss of the week, the whole paper portfolio, and the market's health.
 
 Each member's trades are worked out exactly like the website does (scripts/../index.html, function book()):
@@ -249,7 +249,7 @@ def main():
         return
     force_weekly = "--weekly" in sys.argv
     today = datetime.now(ma.IST).date()
-    weekly = force_weekly or today.weekday() == 5  # Saturday
+    weekly = force_weekly or today.weekday() == 4  # Friday
     wk_to = asof
     wk_from = (datetime.strptime(asof, "%Y-%m-%d") - timedelta(days=7)).strftime("%Y-%m-%d")
     wk_key = "weekly:" + "%d-W%02d" % datetime.strptime(asof, "%Y-%m-%d").isocalendar()[:2]
