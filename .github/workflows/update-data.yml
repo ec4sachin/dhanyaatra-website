@@ -55,10 +55,12 @@ jobs:
       - if: steps.new.outputs.go == 'true'
         run: pip install -q pandas yfinance requests
       - name: Trends (India breadth and global signals)
+        id: trends
         if: steps.new.outputs.go == 'true'
         run: python scripts/build_trends.py --lists tw/data/index_lists ${{ github.event.inputs.full == 'true' && '--full' || '' }}
         continue-on-error: true
       - name: Charts for the MR list (Monthly Removed) from Yahoo
+        id: mrc
         if: steps.new.outputs.go == 'true'
         run: python scripts/build_mr_charts.py .
         continue-on-error: true
@@ -73,6 +75,7 @@ jobs:
           git diff --cached --quiet || git commit -m "Update data from technofunda-watchlist"
           git push
       - name: Member reports (daily Telegram update, weekly email)
+        id: reports
         # once a day (the alert_log stops repeats), and only when the robot has run today
         if: steps.new.outputs.go == 'true' && (steps.new.outputs.fresh == 'true' || github.event.inputs.weekly == 'true')
         continue-on-error: true
@@ -86,3 +89,22 @@ jobs:
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           SMTP_FROM: ${{ secrets.SMTP_FROM }}
         run: python scripts/member_reports.py ${{ github.event.inputs.weekly == 'true' && '--weekly' || '' }}
+      - uses: actions/setup-python@v5
+        if: always() && (failure() || steps.trends.outcome == 'failure' || steps.mrc.outcome == 'failure' || steps.reports.outcome == 'failure')
+        with:
+          python-version: "3.12"
+      - name: Tell the owner if something failed (Telegram, once a day)
+        if: always() && (failure() || steps.trends.outcome == 'failure' || steps.mrc.outcome == 'failure' || steps.reports.outcome == 'failure')
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+          WHAT: ${{ failure() && 'Website data was not updated.' || format('Data updated, but these parts failed:{0}{1}{2}', steps.trends.outcome == 'failure' && ' Trends' || '', steps.mrc.outcome == 'failure' && ' MR charts' || '', steps.reports.outcome == 'failure' && ' Member reports' || '') }}
+        run: |
+          pip install -q requests
+          python scripts/notify_owner.py "Update data from the robot" "$WHAT"

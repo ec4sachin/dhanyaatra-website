@@ -41,3 +41,15 @@ jobs:
           SMTP_FROM: ${{ secrets.SMTP_FROM }}
           TEST_EMAIL: ${{ github.event.inputs.test_email }}
         run: python scripts/member_alerts.py ${{ github.event.inputs.force == 'true' && '--force' || '' }}
+      - name: Tell the owner if price alerts failed (Telegram, once a day)
+        if: failure()
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+        run: python scripts/notify_owner.py "Member price alerts" "Members' price alerts could not be checked in this run."
