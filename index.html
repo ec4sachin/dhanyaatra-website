@@ -1522,7 +1522,7 @@ document.addEventListener('keydown',e=>{if(!spCur||document.querySelector('dialo
  if(e.key==='Escape'){if(!$('#ctx').hidden){closeCtx();return}spRequestClose();return}if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&$('#ctx').hidden){e.preventDefault();spStep(e.key==='ArrowLeft'?-1:1)}});
 
 const qDone=()=>{const q=$('#q');q.value='';q.blur();$('#qres').classList.add('hide')};// search: clear the box once a stock is chosen
-document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||!D)return;if(b.closest('#qres'))qDone();if(!openSP(b.dataset.s))card(b.dataset.s)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||!D)return;if(b.closest('#qres')){qDone();if(findRow(b.dataset.s)[0])goTab('wl')}if(!openSP(b.dataset.s))card(b.dataset.s)});
 function card(code){const s=D.stocks.find(x=>x.s==code)||D.stocks.find(x=>x.nse==code)||D.stocks.find(x=>x.n.toLowerCase().includes(String(code).toLowerCase()));if(!s){return}$('#qres').classList.add('hide');
  const d=dist(s),tv=/^\d+$/.test(s.s)?'BSE:'+s.s:'NSE:'+s.s,f=s.f||{};
  $('#sdHead').innerHTML=`<h3 style="margin:0">${esc(s.n)}</h3><p class="small" style="margin:4px 0 0;color:#c9d3e3">${esc(s.s)} · ${esc(s.sec)}${s.sub?' · '+esc(s.sub):''} · <span class="pill ${s.l=='SP'?'bull':'bear'}">${s.l}</span></p>`;
@@ -1537,7 +1537,7 @@ function card(code){const s=D.stocks.find(x=>x.s==code)||D.stocks.find(x=>x.nse=
 
 /* search */
 $('#q').addEventListener('input',()=>{const v=$('#q').value.trim().toLowerCase(),r=$('#qres');if(!v||!D){r.classList.add('hide');return}const L=D.stocks.filter(s=>(s.n+' '+s.s+' '+s.nse).toLowerCase().includes(v)).slice(0,8);r.innerHTML=L.map(s=>`<button data-s="${esc(s.s)}"><span>${esc(s.n)}</span><span class="pill ${s.l=='SP'?'bull':'bear'}">${s.l}</span></button>`).join('')||'<p class="mute" style="padding:10px 14px;margin:0">Not in SP or DT.</p>';r.classList.remove('hide')});
-$('#q').addEventListener('keydown',e=>{if(e.key=='Enter'){const b=$('#qres button');if(b){const c=b.dataset.s;qDone();if(!openSP(c))card(c)}}});
+$('#q').addEventListener('keydown',e=>{if(e.key=='Enter'){const b=$('#qres button');if(b){const c=b.dataset.s;qDone();if(findRow(c)[0])goTab('wl');if(!openSP(c))card(c)}}});
 
 /* tabs */
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;if(spCur){spQuit();if(history.state&&history.state.viewer)try{history.replaceState(null,'')}catch(x){}}navHL('#portfolio');if(b.dataset.t=='pf')pfRender();if(b.dataset.t=='sc')scRender();$$('#tabs button').forEach(x=>x.setAttribute('aria-selected',x==b));$$('[data-p]').forEach(p=>p.classList.toggle('hide',p.dataset.p!=b.dataset.t));requestAnimationFrame(()=>draws.forEach(f=>f()))});
