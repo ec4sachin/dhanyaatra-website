@@ -112,7 +112,16 @@ jobs:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           SMTP_FROM: ${{ secrets.SMTP_FROM }}
-          WHAT: ${{ failure() && 'Website data was not updated.' || format('Data updated, but these parts failed:{0}{1}{2}', steps.trends.outcome == 'failure' && ' Trends' || '', steps.mrc.outcome == 'failure' && ' MR charts' || '', steps.reports.outcome == 'failure' && ' Member reports' || '') }}
+          JOB: ${{ job.status }}
+          T_OUT: ${{ steps.trends.outcome }}
+          M_OUT: ${{ steps.mrc.outcome }}
+          R_OUT: ${{ steps.reports.outcome }}
         run: |
+          if [ "$JOB" = "failure" ]; then WHAT="Website data was not updated."
+          else WHAT="Data updated, but these parts failed:"
+            [ "$T_OUT" = "failure" ] && WHAT="$WHAT Trends"
+            [ "$M_OUT" = "failure" ] && WHAT="$WHAT MR charts"
+            [ "$R_OUT" = "failure" ] && WHAT="$WHAT Member reports"
+          fi
           pip install -q requests
           python scripts/notify_owner.py "Update data from the robot" "$WHAT"
