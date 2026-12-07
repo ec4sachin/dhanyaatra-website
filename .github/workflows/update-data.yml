@@ -14,7 +14,7 @@ on:
         type: boolean
         default: false
       weekly:
-        description: "Send the weekly email report now (normally on Fridays)"
+        description: "Send the weekly email report now (normally on Fridays at 4:00 PM)"
         type: boolean
         default: false
       check_only:
@@ -46,6 +46,8 @@ jobs:
           run_day=$(python3 -c "import json;print(json.load(open('tw/data/state.json')).get('last_run','')[:10])")
           today=$(TZ=Asia/Kolkata date +%F)
           if [ "$run_day" = "$today" ]; then echo "fresh=true" >> $GITHUB_OUTPUT; else echo "fresh=false" >> $GITHUB_OUTPUT; fi
+          # weekly email: Friday from 4:00 PM India time (sent even when there is no new robot data then)
+          if [ "$(TZ=Asia/Kolkata date +%u)" = "5" ] && [ "$(TZ=Asia/Kolkata date +%H%M)" -ge 1555 ]; then echo "weekly=true" >> $GITHUB_OUTPUT; else echo "weekly=false" >> $GITHUB_OUTPUT; fi
       - uses: actions/setup-python@v5
         if: steps.new.outputs.go == 'true'
         with:
@@ -74,10 +76,14 @@ jobs:
           if [ -f trends.json ]; then git add trends.json; fi
           git diff --cached --quiet || git commit -m "Update data from technofunda-watchlist"
           git push
+      - uses: actions/setup-python@v5
+        if: steps.new.outputs.go != 'true' && steps.new.outputs.weekly == 'true'
+        with:
+          python-version: "3.12"
       - name: Member reports (daily Telegram update, weekly email)
         id: reports
         # once a day (the alert_log stops repeats), and only when the robot has run today
-        if: steps.new.outputs.go == 'true' && (steps.new.outputs.fresh == 'true' || github.event.inputs.weekly == 'true')
+        if: (steps.new.outputs.go == 'true' && (steps.new.outputs.fresh == 'true' || github.event.inputs.weekly == 'true')) || steps.new.outputs.weekly == 'true'
         continue-on-error: true
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -88,7 +94,9 @@ jobs:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           SMTP_FROM: ${{ secrets.SMTP_FROM }}
-        run: python scripts/member_reports.py ${{ github.event.inputs.weekly == 'true' && '--weekly' || '' }}
+        run: |
+          pip install -q requests
+          python scripts/member_reports.py ${{ github.event.inputs.weekly == 'true' && '--weekly' || '' }}
       - uses: actions/setup-python@v5
         if: always() && (failure() || steps.trends.outcome == 'failure' || steps.mrc.outcome == 'failure' || steps.reports.outcome == 'failure')
         with:
