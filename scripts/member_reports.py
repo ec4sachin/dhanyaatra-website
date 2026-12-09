@@ -47,9 +47,11 @@ def in_range(rg, d):
     return any(d >= a and (not b or d < b) for a, b in rg)
 
 
-def mirror(t, s):
+def mirror(t, s, qmax=None):
     entry = float(t["entry"])
     q = math.floor(float(s["capital"]) * float(s["pct"]) / 100 / entry) if entry > 0 else 0
+    if qmax is not None:
+        q = min(q, qmax)
     if q < 1:
         return None
     f, left, xs, exits = q / float(t["qty"] or 1), q, t.get("exits") or [], []
@@ -58,6 +60,14 @@ def mirror(t, s):
         left -= xq
         exits.append({**x, "qty": xq, "pnl": (float(x.get("pnl") or 0) * xq / float(x["qty"])) if x.get("qty") else 0.0})
     return {**t, "qty": q, "remaining": left, "exits": exits, "pnl": sum(x["pnl"] for x in exits)}
+
+
+def cap_pct(dy_auto):
+    """Member's max % of total capital in one stock across all strategies (website default 15, allowed 5–50)."""
+    try:
+        return min(50.0, max(5.0, float((dy_auto or {}).get("__cap") or 15)))
+    except (TypeError, ValueError):
+        return 15.0
 
 
 def settings(D, dy_auto):
@@ -70,33 +80,47 @@ def settings(D, dy_auto):
     return out
 
 
-def book(D, sts):
+def book(D, sts, cap=15.0):
+    """Same as the website's book(): all switched-on strategies together in date order; one stock never takes more
+    than cap % of the member's total capital across strategies (smaller buy, or skipped when under a quarter fits)."""
     trades = (D.get("open") or []) + (D.get("closed") or [])
-    taken_all = []
-    for s in sts:
-        rg = ranges_of(s)
-        if not rg:
-            continue
-        cand = sorted([t for t in trades if t.get("strategy") == s["id"] and in_range(rg, t["entry_date"])], key=lambda t: t["entry_date"])
-        cash, taken, done = float(s["capital"]), [], set()
+    st = [{"s": s, "k": k, "rg": ranges_of(s), "cash": float(s["capital"]), "taken": []}
+          for k, s in enumerate(x for x in sts if ranges_of(x))]
+    cand = [(t, x) for x in st for t in trades if t.get("strategy") == x["s"]["id"] and in_range(x["rg"], t["entry_date"])]
+    cand.sort(key=lambda p: (p[0]["entry_date"], p[1]["k"]))
+    done = set()
 
-        def settle(d):
-            nonlocal cash
-            for m in taken:
-                for k, x in enumerate(m["exits"]):
-                    if (id(m), k) not in done and x["date"] <= d:
-                        cash += x["qty"] * float(m["entry"]) + x["pnl"]
+    def settle(d):
+        for x in st:
+            for m in x["taken"]:
+                for k, e in enumerate(m["exits"]):
+                    if (id(m), k) not in done and e["date"] <= d:
+                        x["cash"] += e["qty"] * float(m["entry"]) + e["pnl"]
                         done.add((id(m), k))
-        for t in cand:
-            settle(t["entry_date"])
-            m = mirror(t, s)
-            if not m or m["qty"] * float(m["entry"]) > cash + 1e-6:
+
+    def held(sym, d):
+        return sum(float(m["entry"]) * (m["qty"] - sum(e["qty"] for e in m["exits"] if e["date"] <= d))
+                   for x in st for m in x["taken"] if m.get("symbol") == sym)
+
+    for t, x in cand:
+        settle(t["entry_date"])
+        m = mirror(t, x["s"])
+        if not m:
+            continue
+        entry = float(m["entry"])
+        lim = cap / 100 * sum(float(y["s"]["capital"]) for y in st if in_range(y["rg"], t["entry_date"]))
+        room = lim - held(t.get("symbol"), t["entry_date"])
+        if m["qty"] * entry > room + 1e-6:
+            q = math.floor(max(0.0, room) / entry)
+            if q < 1 or q < m["qty"] / 4:
                 continue
-            cash -= m["qty"] * float(m["entry"])
-            m["_sname"] = s.get("name") or s["id"]
-            taken.append(m)
-        taken_all += taken
-    return taken_all
+            m = mirror(t, x["s"], q)
+        if m["qty"] * entry > x["cash"] + 1e-6:
+            continue
+        x["cash"] -= m["qty"] * entry
+        m["_sname"] = x["s"].get("name") or x["s"]["id"]
+        x["taken"].append(m)
+    return [m for x in st for m in x["taken"]]
 
 
 def totals(trades, sts):
@@ -273,7 +297,7 @@ def main():
         n = pf.get("n") if isinstance(pf.get("n"), list) else []
         tg_on = n[0] if len(n) > 0 else True
         mail_on = n[1] if len(n) > 1 else True
-        trades = book(D, sts)
+        trades = book(D, sts, cap_pct(u.get("dy_auto")))
         mine = log.get(uid, set())
         # 1. daily Telegram, once per new data date
         if tg_on and uid in chats and ma.TG and ("daily:" + asof) not in mine:
