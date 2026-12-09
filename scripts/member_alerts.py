@@ -15,6 +15,7 @@ Secrets (GitHub → Settings → Secrets and variables → Actions):
 import html
 import json
 import os
+import re
 import smtplib
 import ssl
 import sys
@@ -52,6 +53,40 @@ def sb(method, path, **kw):
     if r.status_code >= 300:
         raise RuntimeError(f"Supabase {method} {path.split('?')[0]}: {r.status_code} {r.text[:200]}")
     return r.json() if r.text else None
+
+
+def auth_emails():
+    """{user id: email} for members with a CONFIRMED email, from Supabase Auth (members cannot change it there).
+    Security fix 9 Dec 2026: emails are no longer read from the profiles table, which members can edit."""
+    out, page = {}, 1
+    h = {"apikey": SB_KEY}
+    if not SB_KEY.startswith("sb_"):
+        h["Authorization"] = f"Bearer {SB_KEY}"
+    try:
+        while page < 200:
+            r = requests.get(f"{SB_URL}/auth/v1/admin/users", params={"page": page, "per_page": 1000}, headers=h, timeout=30)
+            if r.status_code >= 300:
+                raise RuntimeError(f"{r.status_code} {r.text[:150]}")
+            users = (r.json() or {}).get("users") or []
+            for u in users:
+                if u.get("email") and u.get("email_confirmed_at"):
+                    out[u["id"]] = u["email"].strip()
+            if len(users) < 1000:
+                return out
+            page += 1
+    except (requests.RequestException, ValueError, RuntimeError) as e:
+        log("Could not read member emails from Supabase Auth, using profiles instead:", e)
+        # safe once supabase/security-2026-12.sql is run (members can no longer change profiles.email)
+        return {r["id"]: r["email"].strip() for r in sb_all("profiles?select=id,email") if r.get("email")}
+    return out
+
+
+SYM_OK = re.compile(r"[A-Za-z0-9&\-]{1,20}")
+
+
+def obj(v):
+    """Member data must be a JSON object; anything else (a list, a number) is treated as empty."""
+    return v if isinstance(v, dict) else {}
 
 
 def sb_all(path):
@@ -103,10 +138,15 @@ def link_telegram(profiles):
     items = upd.get("result") or []
     if not items:
         return
-    by_code = {}
+    by_code, now_ms = {}, datetime.now(timezone.utc).timestamp() * 1000
     for p in profiles:
-        code = str((p.get("value") or {}).get("tg_code") or "")
-        if len(code) >= 8:
+        v = obj(p.get("value"))
+        code = str(v.get("tg_code") or "")
+        try:   # security fix 9 Dec 2026: a code works only for 30 minutes after "Connect Telegram" was opened
+            fresh = 0 <= now_ms - float(v.get("tg_ts") or 0) <= 30 * 60 * 1000
+        except (TypeError, ValueError):
+            fresh = False
+        if len(code) >= 8 and fresh:
             by_code[code] = p["user_id"]
     for u in items:
         m = u.get("message") or {}
@@ -115,7 +155,7 @@ def link_telegram(profiles):
             continue
         if text.startswith("/start"):
             code = text[6:].strip()
-            uid = by_code.get(code)
+            uid = by_code.pop(code, None) if code else None
             if uid:
                 sb("POST", "tg_links?on_conflict=user_id", json={"user_id": uid, "chat_id": chat["id"],
                    "username": (m.get("from") or {}).get("username"), "linked_at": datetime.now(timezone.utc).isoformat()},
@@ -124,8 +164,9 @@ def link_telegram(profiles):
                                     "To stop, use Profile → Alerts and notifications → Disconnect on the website.")
                 log("Linked a Telegram chat")
             else:
-                tg_send(chat["id"], "Namaste 🙏 To get your Dhanyaatra alerts here, log in at "
-                                    f"<a href=\"{SITE}\">Dhanyaatra</a> → Profile → <b>Connect Telegram</b>.")
+                tg_send(chat["id"], ("This link has expired. Open " if code else "Namaste 🙏 To get your Dhanyaatra alerts here, log in at ")
+                        + f"<a href=\"{SITE}\">Dhanyaatra</a> → Profile → <b>Connect Telegram</b>"
+                        + (" again for a new link (links work for 30 minutes)." if code else "."))
         elif text:
             tg_send(chat["id"], "This bot only sends your Dhanyaatra price alerts. Set alerts on the website: "
                                 f"<a href=\"{SITE}\">Dhanyaatra</a>.")
@@ -136,8 +177,11 @@ def link_telegram(profiles):
 def send_mail(to, subject, body_html):
     if not (SMTP["host"] and SMTP["user"] and SMTP["pass"] and to):
         return False
+    to = str(to).strip()
+    if not re.fullmatch(r"[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+", to):
+        return False
     msg = MIMEText(body_html, "html", "utf-8")
-    msg["Subject"], msg["To"] = subject, to
+    msg["Subject"], msg["To"] = re.sub(r"[\r\n]+", " ", str(subject))[:150], to
     msg["From"] = formataddr(("Dhanyaatra Alerts", SMTP["from"] or SMTP["user"]))
     try:
         port = int(SMTP["port"] or 465)
@@ -151,8 +195,8 @@ def send_mail(to, subject, body_html):
                 s.login(SMTP["user"], SMTP["pass"])
                 s.send_message(msg)
         return True
-    except (smtplib.SMTPException, OSError) as e:
-        log("Email failed:", e)
+    except Exception as e:  # never let one bad email stop the robot
+        log("Email failed:", type(e).__name__, e)
         return False
 
 
@@ -265,17 +309,26 @@ def main():
         return
     sent = {(r["user_id"], r["alert_id"]) for r in sb_all("alert_log?select=user_id,alert_id")}
     chats = {r["user_id"]: r["chat_id"] for r in sb_all("tg_links?select=user_id,chat_id")}
-    emails = {r["id"]: r.get("email") for r in sb_all("profiles?select=id,email")}
+    emails = auth_emails()
     if test_email:  # test run for one member only, using the latest price even when the market is closed
         keep = {u for u, e in emails.items() if (e or "").lower() == test_email}
         profiles = [p for p in profiles if p["user_id"] in keep]
         log(f"TEST run for one member ({len(profiles)} found), latest price used.")
     todo = []
     for p in profiles:
-        v = p.get("value") or {}
-        for a in v.get("alerts") or []:
-            if a.get("status") == "active" and a.get("id") and a.get("sym") and (p["user_id"], a["id"]) not in sent:
-                todo.append((p["user_id"], v, a))
+        v = obj(p.get("value"))
+        al = v.get("alerts") if isinstance(v.get("alerts"), list) else []
+        for a in al[:50]:   # at most 50 alerts per member
+            if not isinstance(a, dict) or a.get("status") != "active" or not a.get("id") or (p["user_id"], a["id"]) in sent:
+                continue
+            if not isinstance(a.get("sym"), str) or not SYM_OK.fullmatch(a["sym"]) or a.get("op") not in ("above", "below"):
+                continue
+            try:
+                if float(a.get("price")) <= 0:
+                    continue
+            except (TypeError, ValueError):
+                continue
+            todo.append((p["user_id"], v, a))
     if not todo:
         log("No active alerts.")
         return
@@ -292,7 +345,7 @@ def main():
         target = float(a.get("price") or 0)
         if not ((a.get("op") == "above" and touched >= target) or (a.get("op") == "below" and touched <= target)):
             continue
-        name, sym = str(a.get("name") or a["sym"]), a["sym"]
+        name, sym = str(a.get("name") or a["sym"])[:80], a["sym"]
         word = "at or above" if a.get("op") == "above" else "at or below"
         up = a.get("op") == "above"
         arrow = "🟢⬆️" if up else "🔴⬇️"   # green for an up move, red for a down move

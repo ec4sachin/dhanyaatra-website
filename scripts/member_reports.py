@@ -282,40 +282,44 @@ def main():
     rows = ma.sb_all("user_data?key=in.(dy_profile,dy_auto,dy_wealth)&select=user_id,key,value")
     users = {}
     for r in rows:
-        users.setdefault(r["user_id"], {})[r["key"]] = r.get("value") or {}
+        users.setdefault(r["user_id"], {})[r["key"]] = ma.obj(r.get("value"))
     log = {}
     for r in ma.sb_all("alert_log?select=user_id,alert_id&or=(alert_id.like.daily:*,alert_id.like.weekly:*,alert_id.like.wremind:*)"):
         log.setdefault(r["user_id"], set()).add(r["alert_id"])
     chats = {r["user_id"]: r["chat_id"] for r in ma.sb_all("tg_links?select=user_id,chat_id")}
-    emails = {r["id"]: (r.get("email"), r.get("name")) for r in ma.sb_all("profiles?select=id,email,name")}
+    names = {r["id"]: r.get("name") for r in ma.sb_all("profiles?select=id,name")}
+    emails = {u: (e, names.get(u)) for u, e in ma.auth_emails().items()}   # confirmed emails from Supabase Auth only
     sent_d = sent_w = 0
     for uid, u in users.items():
-        pf, sts = u.get("dy_profile") or {}, settings(D, u.get("dy_auto"))
-        wealth_reminder(uid, u.get("dy_wealth") or pf.get("wealth") or {}, log.get(uid, set()), chats, emails, today)
-        if not any(ranges_of(s) for s in sts):
-            continue  # no strategy ever switched on: nothing to report
-        n = pf.get("n") if isinstance(pf.get("n"), list) else []
-        tg_on = n[0] if len(n) > 0 else True
-        mail_on = n[1] if len(n) > 1 else True
-        trades = book(D, sts, cap_pct(u.get("dy_auto")))
-        mine = log.get(uid, set())
-        # 1. daily Telegram, once per new data date
-        if tg_on and uid in chats and ma.TG and ("daily:" + asof) not in mine:
-            last = max([k[6:] for k in mine if k.startswith("daily:")] or [""])
-            frm = last or (datetime.strptime(asof, "%Y-%m-%d") - timedelta(days=1)).strftime("%Y-%m-%d")
-            if ma.tg_send(chats[uid], daily_message(trades, sts, frm, asof, T)):
-                ma.sb("POST", "alert_log", json={"user_id": uid, "alert_id": "daily:" + asof, "name": "Daily Telegram update",
-                                                 "channels": "telegram"}, headers={"Prefer": "resolution=ignore-duplicates,return=minimal"})
-                sent_d += 1
-        # 2. weekly email
-        if weekly and mail_on and wk_key not in mine:
-            em, nm = emails.get(uid, (None, None))
-            if em:
-                subj, body = weekly_email(pf.get("name") or nm, trades, sts, wk_from, wk_to, T)
-                if ma.send_mail(em, subj, body):
-                    ma.sb("POST", "alert_log", json={"user_id": uid, "alert_id": wk_key, "name": "Weekly email report", "channels": "email"},
-                          headers={"Prefer": "resolution=ignore-duplicates,return=minimal"})
-                    sent_w += 1
+        try:   # one member's broken data must never stop the reports for everyone
+            pf, sts = u.get("dy_profile") or {}, settings(D, u.get("dy_auto"))
+            wealth_reminder(uid, u.get("dy_wealth") or pf.get("wealth") or {}, log.get(uid, set()), chats, emails, today)
+            if not any(ranges_of(s) for s in sts):
+                continue  # no strategy ever switched on: nothing to report
+            n = pf.get("n") if isinstance(pf.get("n"), list) else []
+            tg_on = n[0] if len(n) > 0 else True
+            mail_on = n[1] if len(n) > 1 else True
+            trades = book(D, sts, cap_pct(u.get("dy_auto")))
+            mine = log.get(uid, set())
+            # 1. daily Telegram, once per new data date
+            if tg_on and uid in chats and ma.TG and ("daily:" + asof) not in mine:
+                last = max([k[6:] for k in mine if k.startswith("daily:")] or [""])
+                frm = last or (datetime.strptime(asof, "%Y-%m-%d") - timedelta(days=1)).strftime("%Y-%m-%d")
+                if ma.tg_send(chats[uid], daily_message(trades, sts, frm, asof, T)):
+                    ma.sb("POST", "alert_log", json={"user_id": uid, "alert_id": "daily:" + asof, "name": "Daily Telegram update",
+                                                     "channels": "telegram"}, headers={"Prefer": "resolution=ignore-duplicates,return=minimal"})
+                    sent_d += 1
+            # 2. weekly email
+            if weekly and mail_on and wk_key not in mine:
+                em, nm = emails.get(uid, (None, None))
+                if em:
+                    subj, body = weekly_email(pf.get("name") or nm, trades, sts, wk_from, wk_to, T)
+                    if ma.send_mail(em, subj, body):
+                        ma.sb("POST", "alert_log", json={"user_id": uid, "alert_id": wk_key, "name": "Weekly email report", "channels": "email"},
+                              headers={"Prefer": "resolution=ignore-duplicates,return=minimal"})
+                        sent_w += 1
+        except Exception as e:
+            ma.log("Skipped one member (bad data):", type(e).__name__)
     ma.log(f"Reports: {sent_d} daily Telegram update(s), {sent_w} weekly email(s). Data as of {asof}.")
 
 

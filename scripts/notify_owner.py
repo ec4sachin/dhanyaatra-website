@@ -27,7 +27,7 @@ def main():
         ma.log("Supabase not set – cannot find the admin to tell")
         return
     admins = {r["email"].lower() for r in ma.sb_all("admins?select=email") if r.get("email")}
-    users = {r["id"]: (r.get("email") or "").lower() for r in ma.sb_all("profiles?select=id,email")}
+    users = {u: e.lower() for u, e in ma.auth_emails().items()}   # confirmed emails from Supabase Auth only
     ids = [u for u, e in users.items() if e in admins]
     chats = {r["user_id"]: r["chat_id"] for r in ma.sb_all("tg_links?select=user_id,chat_id")}
     done = {r["user_id"] for r in ma.sb_all(f"alert_log?select=user_id&alert_id=eq.{key}")}

@@ -21,7 +21,8 @@ create table if not exists public.user_data (
 
 -- Let logged-in members use these tables through the website (Row Level Security below still limits each member to their own rows)
 grant usage on schema public to anon, authenticated;
-grant select, update on public.profiles to authenticated;
+grant select on public.profiles to authenticated;
+grant update (name, mobile) on public.profiles to authenticated;   -- members cannot change their email here
 grant select, insert, update, delete on public.user_data to authenticated;
 
 alter table public.profiles enable row level security;

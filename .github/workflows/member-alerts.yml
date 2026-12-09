@@ -14,6 +14,8 @@ on:
         description: "TEST: check only this member's alerts (their login email) with the latest price, even on holidays"
         type: string
         default: ""
+permissions:
+  contents: read
 concurrency:
   group: member-alerts
   cancel-in-progress: false
@@ -23,6 +25,8 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
