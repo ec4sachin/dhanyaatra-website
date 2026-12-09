@@ -45,12 +45,13 @@ def main():
         if uid in done:
             continue
         ok = ma.tg_send(chats[uid], text) if uid in chats and ma.TG else False
+        via = "telegram"
         if not ok:
-            ok = ma.send_mail(users[uid], f"⚠️ Dhanyaatra: {job} failed", html_mail)
+            ok, via = ma.send_mail(users[uid], f"⚠️ Dhanyaatra: {job} failed", html_mail), "email"
         if ok:
             sent_any = True
             ma.sb("POST", "alert_log", json={"user_id": uid, "alert_id": key, "symbol": "", "name": job,
-                                             "op": "fail", "channels": "telegram" if uid in chats else "email"})
+                                             "op": "fail", "channels": via})
     if not ids:   # no admin account yet: email the site address instead
         sent_any = ma.send_mail(ma.SMTP["from"] or ma.SMTP["user"], f"⚠️ Dhanyaatra: {job} failed", html_mail)
     ma.log("Owner told" if sent_any else "Owner already told today (or nothing could be sent)")

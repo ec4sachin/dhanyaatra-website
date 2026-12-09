@@ -77,7 +77,8 @@ def settings(D, dy_auto):
         s = {**base, "on": False, "on_since": "", "ranges": []}
         s.update((dy_auto or {}).get(base["id"]) or {})
         out.append(s)
-    return out
+    order = ["swing", "positional", "switch", "growth_switch"]   # same order as the website (AID)
+    return sorted([s for s in out if s.get("id") in order], key=lambda s: order.index(s["id"]))
 
 
 def book(D, sts, cap=15.0):

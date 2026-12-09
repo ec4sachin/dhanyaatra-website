@@ -854,9 +854,9 @@ details summary{min-height:28px!important}
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const inr=(n,d=0)=>n==null||isNaN(n)?'–':(n<0?'−':'')+'₹'+Math.abs(Number(n)).toLocaleString('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d});
+const inr=(n,d=0)=>n==null||!isFinite(n)?'–':(Number(Number(n).toFixed(d))<0?'−':'')+'₹'+Math.abs(Number(n)).toLocaleString('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d});
 const big=n=>{const a=Math.abs(n);return (n<0?'−':'')+(a>=1e7?'₹'+(a/1e7).toFixed(2)+' Cr':a>=1e5?'₹'+(a/1e5).toFixed(2)+' L':inr(a))};
-const pc=(n,d=1)=>n==null||isNaN(n)?'–':(n>0?'+':'')+n.toFixed(d)+'%';
+const pc=(n,d=1)=>n==null||!isFinite(n)?'–':(n>0?'+':'')+n.toFixed(d)+'%';
 const cls=n=>n>0?'up':n<0?'dn':'';
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const draws=[];const ro=new ResizeObserver(()=>draws.forEach(f=>f()));
@@ -900,7 +900,7 @@ IND.forEach((g,i)=>fig('#g'+i,(W,H)=>{const r=Math.min(W/2-10,H-14),cx=W/2,cy=H-
 let BH=null,BHS=[],cur=0,va=0,vb=0,hov=null;const ZT=i=>`<b style="color:#ffad5c">Orange zone</b> above ${CT[i]}% - Cautious, <b style="color:#5fe0a0">green</b> for ${BT[i]}–${CT[i]}% - Bullish, <b style="color:#f0b429">amber</b> for 40–${BT[i]}% - Sideways and <b style="color:#ff8a8a">red</b> below 40% - Bearish.`;const bst=v=>state(v,cur);
 let TR=null;
 /* Health: breadth today vs 30 calendar days ago (same or higher = Positive, lower = Negative) */
-function health(s,i){if(!s||i==null||i<1)return null;const t=new Date(s.d[i]+'T00:00:00');t.setDate(t.getDate()-30);const ts=t.toISOString().slice(0,10);let j=i;while(j>0&&s.d[j]>ts)j--;if(s.d[j]>ts)return null;const now=s.v[i],then=s.v[j];const ch=now-then;return {pos:now>=then,st:ch>2?'up':ch<-2?'dn':'flat',now,then,ch,d:s.d[j]}}
+function health(s,i){if(!s||i==null||i<1)return null;const t=new Date(s.d[i]+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-30);const ts=t.toISOString().slice(0,10);let j=i;while(j>0&&s.d[j]>ts)j--;if(s.d[j]>ts)return null;const now=s.v[i],then=s.v[j];const ch=now-then;return {pos:now>=then,st:ch>2?'up':ch<-2?'dn':'flat',now,then,ch,d:s.d[j]}}
 const HL={up:['Positive ▲','bull'],flat:['Flat ▶','side'],dn:['Negative ▼','bear']};
 function zoneSince(s,i,k){const z=state(s.v[i],k)[0];let j=i;while(j>0&&state(s.v[j-1],k)[0]===z)j--;return {d:s.d[j],n:i-j+1}}
 const hlTxt=(z,h)=>{if(!h)return '';const k=h.st==='up'?0:h.st==='flat'?1:2;return ({Bearish:['Weak, but starting to recover','Weak and not improving yet','Weak and getting weaker'],Sideways:['Improving: more stocks turning up','Range-bound: waiting for a direction','Losing strength'],Bullish:['Strong and getting stronger','Strong and holding steady','Strong, but fewer stocks taking part'],Cautious:['Very strong; stretched, be selective','Very strong and steady; be selective','Very strong but cooling from the top']}[z]||[])[k]||''};
@@ -1009,7 +1009,7 @@ const WCLS={Equity:'#2e7d5b',Debt:'#2d6cdf',Cash:'#7a8aa5',Retirement:'#8a5cc7',
 const isLoan=c=>(WCAT[c]||[])[1]==='Loan';
 let WL={members:[],items:[],snaps:[],exp:null},wlFilter='all';
 const wlUid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-function wlLoad(){try{const v=JSON.parse(localStorage.getItem('dy_wealth')||'null');WL=Object.assign({members:[],items:[],snaps:[],exp:null},v||{})}catch(e){WL={members:[],items:[],snaps:[],exp:null}}
+function wlLoad(){try{const v=JSON.parse(localStorage.getItem('dy_wealth')||'null');WL=Object.assign({members:[],items:[],snaps:[],exp:null},v&&typeof v=='object'?v:{})}catch(e){WL={members:[],items:[],snaps:[],exp:null}}for(const k of ['members','items','snaps'])if(!Array.isArray(WL[k]))WL[k]=[];
  if(!WL.members.length)WL.members=[{id:'self',name:(PF&&PF.name)||'Me',rel:'Self'}]}
 function wlSave(){try{localStorage.setItem('dy_wealth',JSON.stringify(WL))}catch(e){toast('Could not save on this device (storage full or blocked).')}onbRender()}
 const wInr=v=>{if(v==null||!isFinite(v))return'—';const a=Math.abs(v),s=v<0?'−':'';return a>=1e7?s+'₹'+(a/1e7).toFixed(2)+' Cr':a>=1e5?s+'₹'+(a/1e5).toFixed(2)+' L':s+'₹'+Math.round(a).toLocaleString('en-IN')};
@@ -1060,7 +1060,7 @@ function wlRender(){if(!$('#wealth'))return;wlLoad();const items=WL.items,T=wlTo
     <td><div class="row" style="gap:4px;flex-wrap:nowrap"><button class="btn sm ghost" type="button" data-wl-view="${esc(s.id)}">View</button><button class="btn sm ghost" type="button" data-wl-sdel="${esc(s.id)}" aria-label="Delete record ${esc(halfLabel(s.d))}">✕</button></div></td></tr>`}).join('')}</tbody>`
   :`<tbody><tr><td class="mute">No records yet. Your first record will be the starting point of your wealth journey.</td></tr></tbody>`}
 function wlChart(S,T){const box=$('#wlChart');const pts=S.map(s=>({d:s.d,v:s.t.net,lab:halfLabel(s.d)}));if(WL.items.length)pts.push({d:todayStr(),v:T.net,lab:'Now',now:1});
- if(pts.length<2){box.innerHTML='';return}const W=760,H=200,m={l:70,r:20,t:16,b:34},vs=pts.map(p=>p.v),lo=Math.min(0,...vs),hi=Math.max(...vs)*1.08||1,X=i=>m.l+i*(W-m.l-m.r)/(pts.length-1),Y=v=>m.t+(hi-v)/(hi-lo)*(H-m.t-m.b);
+ if(pts.length<2){box.innerHTML='';return}const W=760,H=200,m={l:70,r:20,t:16,b:34},vs=pts.map(p=>p.v),lo0=Math.min(0,...vs),hi0=Math.max(0,...vs),pad=(hi0-lo0)*0.08||1,lo=lo0<0?lo0-pad:0,hi=hi0+pad,X=i=>m.l+i*(W-m.l-m.r)/(pts.length-1),Y=v=>m.t+(hi-v)/(hi-lo)*(H-m.t-m.b);
  const ticks=[0,.25,.5,.75,1].map(f=>lo+f*(hi-lo));
  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;max-height:240px" role="img" aria-label="Family net worth over time">${ticks.map(t=>`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="${css('--line')}"/><text x="${m.l-8}" y="${Y(t)+4}" text-anchor="end" font-size="11" fill="${css('--mute')}">${wInr(t)}</text>`).join('')}
   <path d="${pts.map((p,i)=>(i?'L':'M')+X(i)+' '+Y(p.v)).join(' ')} L${X(pts.length-1)} ${Y(lo)} L${X(0)} ${Y(lo)}Z" fill="${css('--gold')}" opacity=".15"/>
@@ -1119,7 +1119,7 @@ $('#wlFilt').addEventListener('change',e=>{wlFilter=e.target.value;wlRender()});
 $('#wlExp').addEventListener('change',e=>{wlLoad();const v=+e.target.value;WL.exp=v>0?Math.round(v):null;wlSave();wlRender()});
 $('#wlItemF').addEventListener('submit',e=>{e.preventDefault();wlLoad();const val=+$('#wiVal').value,inv=$('#wiInv').value===''?null:+$('#wiInv').value,ref=$('#wiRef').value.trim();
  if(!(val>=0)){$('#wiMsg').innerHTML='<span class="dn">Enter the current value (0 or more).</span>';return}
- if(/\d{5,}/.test(ref)){$('#wiMsg').innerHTML='<span class="dn">For safety, enter only the last 4 digits of the account number.</span>';return}
+ if(ref.replace(/\D/g,'').length>4){$('#wiMsg').innerHTML='<span class="dn">For safety, enter only the last 4 digits of the account number.</span>';return}
  const it={id:wlEditId||wlUid(),mid:$('#wiMem').value,cat:$('#wiCat').value,name:$('#wiName').value.trim(),inst:$('#wiInst').value.trim(),ref,inv:inv>0?inv:null,val,mat:$('#wiMat').value||'',nom:isLoan($('#wiCat').value)?'':$('#wiNom').value.trim(),notes:$('#wiNote').value.trim(),upd:todayStr()};
  const k=WL.items.findIndex(x=>x.id===it.id);if(k>=0)WL.items[k]=it;else WL.items.push(it);wlSave();$('#wlItemD').close();wlRender();toast(k>=0?'Updated '+esc(it.name):'Added '+esc(it.name))});
 $('#wlMemF').addEventListener('submit',e=>{e.preventDefault();wlLoad();const n=$('#wmName').value.trim();if(!n)return;if(WL.members.length>=20){$('#wmMsg').textContent='Up to 20 members.';return}
@@ -1409,7 +1409,7 @@ function openSP(sym,tab,seq){const [r,list]=findRow(sym);if(!r)return false;cons
  closeCtx();spCur={r,list};curTab=tab||curTab||'chart';if(curTab==='cat')curTab='chart';
  $$('#term [data-p]').forEach(p=>p.classList.add('hide'));$('#spV').hidden=false;spHead();spDraw();spTop();fitChart();return true}
 function spTop(){if(innerWidth>720){scrollTo({top:0,behavior:'instant'});return}const n=$('nav'),y=$('#tabs').getBoundingClientRect().top+scrollY-(n?n.offsetHeight:0)-2;scrollTo({top:Math.max(0,y),behavior:'instant'})}
-function fitChart(){const box=$('#chartbox');if(!box||!spCur||curTab!=='chart')return;if(!$('#spV').hidden)spTop();const note=box.nextElementSibling,nh=note?note.offsetHeight+8:24,n=$('nav'),tb=$('#tabs'),top=innerWidth>720?box.getBoundingClientRect().top+scrollY:box.getBoundingClientRect().top-(tb?tb.getBoundingClientRect().top:0)+(n?n.offsetHeight:0)+2;box.style.height=Math.max(innerWidth<720?220:200,Math.round(innerHeight-top-nh))+'px'}
+function fitChart(){const box=$('#chartbox');if(!box||!spCur||curTab!=='chart')return;if(!$('#spV').hidden)spTop();const note=box.nextElementSibling,nh=note?note.offsetHeight+8:24,n=$('nav'),tb=$('#tabs'),top=innerWidth>720?box.getBoundingClientRect().top+scrollY:Math.max(box.getBoundingClientRect().top,box.getBoundingClientRect().top-(tb?tb.getBoundingClientRect().top:0)+(n?n.offsetHeight:0)+2);box.style.height=Math.max(innerWidth<720?220:200,Math.round(innerHeight-top-nh))+'px'}
 addEventListener('resize',()=>{clearTimeout(fitChart.t);fitChart.t=setTimeout(fitChart,120)});
 function spHead(){if(!spCur)return;const i=VSEQ.indexOf(spCur.r.symbol),n=VSEQ.length;$('#spCnt').textContent=n?`${i+1} of ${n} · ${VLIST}`:'';$('#spRow').innerHTML=stockRow(spCur.r,spCur.list);$('#spPrev').disabled=$('#spNext').disabled=n<2;
  $('#spBackL').textContent=secBack!=null&&SEC&&SEC.subs[secBack]?SEC.subs[secBack].name:({ov:'Trades',st:'Strategy',sr:'Sector rotation',pf:'Profile'}[spFrom]||spCur.list.toUpperCase())}
@@ -1492,7 +1492,7 @@ const RIGHT_GAP=0.2;let ZOOM={};try{ZOOM=JSON.parse(localStorage.getItem('dy_zoo
 const saveZoom=()=>{try{localStorage.setItem('dy_zoom',JSON.stringify(ZOOM))}catch(e){}};
 function showBars(width){const n=spBars.length,last=n-1+0.5;zoomBusy=true;chartObj.timeScale().setVisibleLogicalRange({from:last-width*(1-RIGHT_GAP),to:last+width*RIGHT_GAP});setTimeout(()=>{zoomBusy=false},80)}
 function setRange(){if(!chartObj||!spBars||!spBars.length)return;const b=spBars,n=b.length,ts=chartObj.timeScale();
- ts.subscribeVisibleLogicalRangeChange(r=>{if(zoomBusy||!r)return;const w=r.to-r.from;if(w>3&&Math.abs(w-(ZOOM[curTf]||0))>0.5){ZOOM[curTf]=Math.round(w*10)/10;saveZoom();$$('[data-range]').forEach(x=>x.setAttribute('aria-pressed','false'))}});
+ if(!chartObj.__zoomSub)chartObj.__zoomSub=1,ts.subscribeVisibleLogicalRangeChange(r=>{if(zoomBusy||!r)return;const w=r.to-r.from;if(w>3&&Math.abs(w-(ZOOM[curTf]||0))>0.5){ZOOM[curTf]=Math.round(w*10)/10;saveZoom();$$('[data-range]').forEach(x=>x.setAttribute('aria-pressed','false'))}});
  if(ZOOM[curTf]){showBars(ZOOM[curTf]);return}
  let k=n;if(curRange){const lastDay=new Date(b[n-1].end+'T00:00:00Z'),from=new Date(lastDay);from.setUTCDate(from.getUTCDate()-Math.round(curRange*7/5));const fs=from.toISOString().slice(0,10),i=b.findIndex(x=>x.end>=fs);k=n-Math.max(0,i)}
  showBars(Math.max(k,5)/(1-RIGHT_GAP))}
@@ -1523,7 +1523,8 @@ document.addEventListener('keydown',e=>{if(!spCur||document.querySelector('dialo
 
 const qDone=()=>{const q=$('#q');q.value='';q.blur();$('#qres').classList.add('hide')};// search: clear the box once a stock is chosen
 document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||!D)return;if(b.closest('#qres')){qDone();if(findRow(b.dataset.s)[0])goTab('wl')}if(!openSP(b.dataset.s))card(b.dataset.s)});
-function card(code){const s=D.stocks.find(x=>x.s==code)||D.stocks.find(x=>x.nse==code)||D.stocks.find(x=>x.n.toLowerCase().includes(String(code).toLowerCase()));if(!s){return}$('#qres').classList.add('hide');
+const dist=s=>s&&+s.c&&+s.e?(s.c/s.e-1)*100:null;
+function card(code){const s=D.stocks.find(x=>x.s==code)||D.stocks.find(x=>x.nse&&x.nse==code);if(!s){toast(`${esc(code)} is no longer on the SP / DT / MR lists. <a href="https://www.screener.in/company/${encodeURIComponent(code)}/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Open it on Screener ↗</a>`,6000);return}$('#qres').classList.add('hide');
  const d=dist(s),tv=/^\d+$/.test(s.s)?'BSE:'+s.s:'NSE:'+s.s,f=s.f||{};
  $('#sdHead').innerHTML=`<h3 style="margin:0">${esc(s.n)}</h3><p class="small" style="margin:4px 0 0;color:#c9d3e3">${esc(s.s)} · ${esc(s.sec)}${s.sub?' · '+esc(s.sub):''} · <span class="pill ${s.l=='SP'?'bull':'bear'}">${esc(s.l)}</span></p>`;
  const mk=s.md.map(m=>`<tr><td>${esc(m[0])}</td><td class="mute small">${esc(m[3])}</td><td class="n">${esc(m[1])} / ${esc(m[2])}</td></tr>`).join('');
@@ -1563,7 +1564,7 @@ $('#pfPw1').addEventListener('input',pfRules);pfRules();
 $('#pfPwF').addEventListener('submit',e=>{e.preventDefault();const m=$('#pfPwMsg'),r=pwOk($('#pfPw1').value);if(!(r.len&&r.cap&&r.dig&&r.sym)){m.innerHTML='<span class="dn">New password needs 8+ characters, a capital letter, a digit and a symbol.</span>';return}if($('#pfPw1').value!==$('#pfPw2').value){m.innerHTML='<span class="dn">The new passwords do not match.</span>';return}['#pfPw0','#pfPw1','#pfPw2'].forEach(i=>$(i).value='');pfRules();m.innerHTML='<span class="up">Password changed (demo: nothing is stored).</span>'});
 $('#pf2fa').addEventListener('change',()=>pfSet({tfa:$('#pf2fa').checked}));
 $('#pfOutAll').addEventListener('click',()=>{setMember(false);location.hash='#top'});
-const goTab=t=>{spQuit();if(location.hash!='#portfolio')location.hash='#portfolio';memRoute();$('#tabs').classList.toggle('hide',t=='pf');const tb=$('#tabs [data-t="'+t+'"]');if(tb){tb.click();return}$$('#tabs button').forEach(x=>x.setAttribute('aria-selected','false'));$$('[data-p]').forEach(p=>p.classList.toggle('hide',p.dataset.p!=t));if(t=='pf'){pfRender();navHL('#profile')}requestAnimationFrame(()=>draws.forEach(f=>f()))};
+const goTab=t=>{spQuit();if(history.state&&history.state.viewer)history.replaceState(null,'');if(location.hash!='#portfolio')location.hash='#portfolio';memRoute();$('#tabs').classList.toggle('hide',t=='pf');const tb=$('#tabs [data-t="'+t+'"]');if(tb){tb.click();return}$$('#tabs button').forEach(x=>x.setAttribute('aria-selected','false'));$$('[data-p]').forEach(p=>p.classList.toggle('hide',p.dataset.p!=t));if(t=='pf'){pfRender();navHL('#profile')}requestAnimationFrame(()=>draws.forEach(f=>f()))};
 $('#pfToBroker').addEventListener('click',()=>goTab('st'));$('#pfToFee').addEventListener('click',()=>$('#pfSubs').scrollIntoView({behavior:'smooth'}));
 $('#navProfile').addEventListener('click',e=>{e.preventDefault();goTab('pf')});
 $('nav a[href="#portfolio"]').addEventListener('click',()=>{if(!$('[data-p="pf"]').classList.contains('hide'))goTab('ov')});
@@ -1587,7 +1588,7 @@ function mirror(t,s,qmax){let q=Math.floor((+s.capital)*(+s.pct)/100/t.entry);if
 // Member paper trades (9 Dec 2026): all switched-on strategies are booked together in date order, so one stock can never
 // take more than the member's limit (default 15%) of their total capital across all strategies. A buy that would cross it
 // is made smaller; if less than a quarter of the planned buy fits, it is skipped and shown in "Skipped trades".
-const GRP=['swing','positional','switch'],capPct=()=>Math.min(50,Math.max(5,+(ATL.__cap||15)));
+const GRP=['swing','positional','switch'],capPct=()=>{const v=+ATL.__cap;return Math.min(50,Math.max(5,isFinite(v)&&v>0?v:15))};
 function book(){if(!PERMEM)return {open:D.open,closed:D.closed,skip:[]};ensureAT();const CP=capPct(),o=[],c=[],sk=[];
  const st=AT.filter(s=>rangesOf(s).length).map((s,k)=>({s,k,rg:rangesOf(s),cash:+s.capital,taken:[]})),all=D.open.concat(D.closed),cand=[];
  st.forEach(x=>all.forEach(t=>{if(t.strategy===x.s.id&&inRange(x.rg,t.entry_date))cand.push([t,x])}));
@@ -1799,7 +1800,7 @@ $('#secD').addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='Arro
 /* fee */
 
 function feeHist(){const B=book(),all=B.open.concat(B.closed),cap=(PERMEM?ensureAT().filter(s=>rangesOf(s).length):(D.auto.settings||[])).reduce((a,s)=>a+(+s.capital||0),0)||1,first=all.map(t=>t.entry_date).sort()[0]||D.asof;
- const ymd=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`,addM=(d,m)=>{const [y,mo,da]=d.split('-').map(Number);return ymd(new Date(y,mo-1+m,da))},dayBefore=d=>{const [y,mo,da]=d.split('-').map(Number);return ymd(new Date(y,mo-1,da-1))};
+ const ymd=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`,addM=addMonths,dayBefore=d=>{const [y,mo,da]=d.split('-').map(Number);return ymd(new Date(y,mo-1,da-1))};
  const ex=[];all.forEach(t=>(t.exits||[]).forEach(x=>ex.push({d:x.date,p:+x.pnl||0})));const unr=B.open.reduce((a,t)=>a+(t.ltp-t.entry)*t.remaining,0);
  const P=[];for(let s=first;s<=D.asof;s=addM(s,6)){const e=dayBefore(addM(s,6)),cur=D.asof<=e,re=ex.filter(x=>x.d>=s&&x.d<=e).reduce((a,x)=>a+x.p,0),op=cur?unr:0,net=re+op,f=net>0?net*.05:0;P.push({s,e,cur,re,op,net,f,paid:cur?0:f})}
  const tot=P.reduce((a,p)=>a+p.net,0),paid=P.reduce((a,p)=>a+p.paid,0),due=P.filter(p=>p.cur).reduce((a,p)=>a+p.f,0);
@@ -1809,7 +1810,9 @@ function feeHist(){const B=book(),all=B.open.concat(B.closed),cap=(PERMEM?ensure
  const ms=Object.keys(M).sort().reverse(),mn=k=>new Date(k+'-01T00:00:00').toLocaleString('en-IN',{month:'long',year:'numeric'});
  $('#fMon').innerHTML=rows([['Month',k=>esc(mn(k))],['Sells',k=>M[k].n,'n'],['Booked P&amp;L',k=>`<span class="${cls(M[k].b)}">${inr(M[k].b)}</span>`,'n'],['Open P&amp;L',k=>M[k].o!=null?`<span class="${cls(M[k].o)}">${inr(M[k].o)}</span>`:'–','n'],['Total',k=>{const t=M[k].b+(M[k].o||0);return `<b class="${cls(t)}">${inr(t)}</b>`},'n']],ms);
  $('#fNote').textContent=`Returns are on ${big(cap)} paper capital across your strategies, after brokerage and taxes. A period is billed on its last day; the first one ends on ${P[0].e}.`}
-function fee(){const B=book(),st=B.open.map(t=>t.entry_date).concat(B.closed.map(t=>t.entry_date)).sort()[0]||D.asof,re=B.closed.reduce((a,t)=>a+(t.pnl||0),0),un=B.open.reduce((a,t)=>a+(t.ltp-t.entry)*t.remaining+(t.pnl||0),0),p=re+un,f=p>0?p*.05:0;$('#fPeriod').textContent=`Current period: ${st} to ${D.asof} · all your strategies, closed and open trades`;$('#fP').innerHTML=`<span class="${cls(p)}">${big(p)}</span>`;$('#fF').textContent=inr(f);$('#fWhy').textContent=p<=0?'Loss this period: no fee.':`5% of ${big(p)} profit. Final fee is worked out at the end of the 6 months.`;feeHist()}
+const addMonths=(d,m)=>{const [y,mo,da]=d.split('-').map(Number),t=new Date(Date.UTC(y,mo-1+m,1)),last=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,0)).getUTCDate();t.setUTCDate(Math.min(da,last));return t.toISOString().slice(0,10)};
+function fee(){const B=book(),first=B.open.map(t=>t.entry_date).concat(B.closed.map(t=>t.entry_date)).sort()[0]||D.asof;let st=first;while(addMonths(st,6)<=D.asof)st=addMonths(st,6);
+ const re=B.open.concat(B.closed).reduce((a,t)=>a+(t.exits||[]).reduce((b,x)=>b+(x.date>=st?(+x.pnl||0):0),0),0),un=B.open.reduce((a,t)=>a+(t.ltp-t.entry)*t.remaining,0),p=re+un,f=p>0?p*.05:0;$('#fPeriod').textContent=`Current period: ${st} to ${D.asof} · all your strategies, closed and open trades`;$('#fP').innerHTML=`<span class="${cls(p)}">${big(p)}</span>`;$('#fF').textContent=inr(f);$('#fWhy').textContent=p<=0?'Loss this period: no fee.':`5% of ${big(p)} profit. Final fee is worked out at the end of the 6 months.`;feeHist()}
 
 
 /* ===== Real accounts (Supabase). Runs only when config.js has a project URL and key; otherwise the site stays in demo mode. ===== */
@@ -1986,7 +1989,7 @@ function hbAct(a){const [k,v]=a.split(':');const need=()=>{if(member)return fals
  if(k==='login'){hbClose();$('#loginBtn').click()}else if(k==='signup'){hbClose();$('#signupBtn').click()}
  else if(k==='tab'){if(need())return;hbClose();goTab(v)}
  else if(k==='tg'){if(need())return;hbClose();goTab('pf');setTimeout(()=>{const b=$('#pfTgC');if(b&&!b.hidden)b.click();b&&b.scrollIntoView({block:'center'})},250)}
- else if(k==='hash'){if((v==='wealth')&&need())return;hbClose();if(member&&['learn','trends','about','pricing','faq'].includes(v)){location.hash='#home';setTimeout(()=>{const t=document.getElementById(v);t&&t.scrollIntoView({behavior:'smooth'})},120)}else location.hash='#'+v}
+ else if(k==='hash'){if((v==='wealth')&&need())return;hbClose();if(member&&['learn','trends','about','pricing','faq'].includes(v)){location.hash='#home';setTimeout(()=>{const t=document.getElementById(v);if(t){t.classList.remove('hide');t.scrollIntoView({behavior:'smooth'})}},120)}else location.hash='#'+v}
  else if(k==='url'){open(v,'_blank','noopener')}
  else if(k==='install'){const b=$('#instBtn');if(b&&!b.hidden){hbClose();b.click()}else hbSay('bot',matchMedia('(display-mode: standalone)').matches?'You are already using the installed app. 👍':'On iPhone: Safari → <b>Share</b> → <b>Add to Home Screen</b>. On Android: Chrome menu ⋮ → <b>Install app</b> (or Add to Home screen).')}
  else if(k==='mail'){const last=(HBLOG.filter(m=>m.w==='me').slice(-1)[0]||{}).h||'';location.href='mailto:dhanyaatra.official@gmail.com?subject='+encodeURIComponent('Help: '+(last?last.replace(/<[^>]+>/g,'').slice(0,60):'Dhanyaatra question'))+'&body='+encodeURIComponent((last?'My question: '+last.replace(/<[^>]+>/g,'')+'\n\n':'')+'Details:\n\n(Login email: '+(member&&PF.email?PF.email:'')+')')}}

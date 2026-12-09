@@ -148,6 +148,13 @@ def link_telegram(profiles):
             fresh = False
         if len(code) >= 8 and fresh:
             by_code[code] = p["user_id"]
+    try:
+        _link_items(items, by_code)
+    finally:   # always mark these messages as read, so nothing is answered twice
+        tg_call("getUpdates", offset=items[-1]["update_id"] + 1, timeout=0)
+
+
+def _link_items(items, by_code):
     for u in items:
         m = u.get("message") or {}
         chat, text = m.get("chat") or {}, (m.get("text") or "").strip()
@@ -170,7 +177,6 @@ def link_telegram(profiles):
         elif text:
             tg_send(chat["id"], "This bot only sends your Dhanyaatra price alerts. Set alerts on the website: "
                                 f"<a href=\"{SITE}\">Dhanyaatra</a>.")
-    tg_call("getUpdates", offset=items[-1]["update_id"] + 1, timeout=0)  # mark these messages as read
 
 
 # ---------------------------------------------------------------- email
@@ -367,9 +373,13 @@ def main():
                 channels.append("email")
         if not channels:
             continue  # nothing delivered: try again on the next run
-        sb("POST", "alert_log", json={"user_id": uid, "alert_id": a["id"], "symbol": sym, "name": name, "op": a.get("op"),
-                                       "price": target, "hit_price": p, "channels": ",".join(channels)},
-           headers={"Prefer": "resolution=ignore-duplicates,return=minimal"})
+        sent.add((uid, a["id"]))
+        try:   # an error here must not stop the other alerts (and must not crash after sending)
+            sb("POST", "alert_log", json={"user_id": uid, "alert_id": a["id"], "symbol": sym, "name": name, "op": a.get("op"),
+                                           "price": target, "hit_price": p, "channels": ",".join(channels)},
+               headers={"Prefer": "resolution=ignore-duplicates,return=minimal"})
+        except RuntimeError as e:
+            log("Alert sent but not logged:", e)
         fired += 1
     log(f"Checked {len(todo)} alert(s), sent {fired}.")
 
