@@ -31,6 +31,7 @@ import requests
 IST = timezone(timedelta(hours=5, minutes=30))
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 OUT = os.path.join(ROOT, "trends.json")
+LIQ_OUT = os.path.join(ROOT, "liquidity.json")   # full liquidity history for the big chart (loaded only when opened)
 LISTS = os.path.join(ROOT, "trends", "lists")
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36",
       "Accept-Language": "en-IN,en;q=0.9"}
@@ -87,6 +88,7 @@ def members(fname):
 
 
 # ---------------------------------------------------------------- prices
+LIQ_FULL = {}   # filled by liquidity() for the index just computed
 VOLS = {}   # ticker -> daily volume series, filled by download() (used for liquidity)
 
 
@@ -184,6 +186,12 @@ def liquidity(closes, vols, keep=300):
            ("down", "flat"): ("r", "Downtrend with steady selling")}.get((price, liq), ("n", "Sideways"))
     t = med.tail(keep)
     rd = lambda x: None if x != x else round(float(x), 2)
+    ewr = chg.clip(-0.2, 0.2).mean(axis=1)
+    LIQ_FULL.clear()   # whole history for liquidity.json: date -> [20-day, 100-day, equal-weight index daily return]
+    for d in med.index:
+        a, b, r = a20.get(d), a100.get(d), ewr.get(d)
+        if a == a and b == b:
+            LIQ_FULL[d.strftime("%Y-%m-%d")] = [rd(a), rd(b), None if r != r else round(float(r), 5)]
     return {"d": [d.strftime("%Y-%m-%d") for d in t.index], "m": [rd(x) for x in t],
             "a20": [rd(x) for x in a20.reindex(t.index)], "a100": [rd(x) for x in a100.reindex(t.index)],
             "ratio": round(r, 1), "liq": liq, "price": price, "gap": round(gap, 1), "up20": up_share,
@@ -306,6 +314,14 @@ def main():
     px = download(tick, period)
     log(f"Got prices for {len(px)} stocks")
     india = {}
+    liq_old = {}
+    if os.path.exists(LIQ_OUT):
+        try:
+            with open(LIQ_OUT, encoding="utf-8") as f:
+                liq_old = json.load(f)
+        except ValueError:
+            liq_old = {}
+    liq_hist = {}
     for k, name, fname in INDEXES:
         cl = {s: px[s + ".NS"] for s in lists[k] if s + ".NS" in px}
         b = breadth(cl)
@@ -332,9 +348,23 @@ def main():
             lq = None
         if lq:
             india[k]["liq"] = lq
+            po = liq_old.get(k) or {}
+            hist = {d: [a, b, r] for d, a, b, r in zip(po.get("d") or [], po.get("a20") or [], po.get("a100") or [], po.get("r") or [])} if period != "max" else {}
+            new = dict(LIQ_FULL)
+            if hist and new:   # keep older history, refresh the last 400 days
+                cut = sorted(new)[-400] if len(new) > 400 else sorted(new)[0]
+                hist = {d: v for d, v in hist.items() if d < cut}
+                hist.update({d: v for d, v in new.items() if d >= cut})
+            else:
+                hist.update(new)
+            ds = sorted(hist)
+            liq_hist[k] = {"name": name, "d": ds, "a20": [hist[d][0] for d in ds], "a100": [hist[d][1] for d in ds],
+                           "r": [hist[d][2] for d in ds]}
             log(f"{name}: liquidity {lq['liq']} ({lq['ratio']:+}%), price {lq['price']}, {lq['say']}")
         elif prev.get("liq"):
             india[k]["liq"] = prev["liq"]
+        if k not in liq_hist and liq_old.get(k):
+            liq_hist[k] = liq_old[k]
         log(f"{name}: {len(cl)} priced, {len(ds)} days, latest {ds[-1]} = {series[ds[-1]]}%")
     gp = download(["^GSPC", "^NDX", "DX-Y.NYB", "^TNX", "BZ=F", "^VIX", "EEM"], "2y")
     glob = global_signals(gp, old)
@@ -344,6 +374,10 @@ def main():
            "fii": FII_HIST}
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, separators=(",", ":"))
+    if liq_hist:
+        with open(LIQ_OUT, "w", encoding="utf-8") as f:
+            json.dump(liq_hist, f, separators=(",", ":"))
+        log("Wrote liquidity.json:", {k: f"{v['d'][0]}..{v['d'][-1]}" for k, v in liq_hist.items() if v.get("d")})
     log("Wrote trends.json, as of", asof)
 
 

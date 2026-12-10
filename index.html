@@ -442,6 +442,7 @@ details summary{min-height:28px!important}
 .liqChip{font-size:12px;font-weight:700;border:1.5px solid;border-radius:99px;padding:1px 9px;white-space:nowrap}
 .liqSig{border-left:4px solid;padding:4px 0 4px 10px;margin:8px 0;font-size:14px;line-height:1.4}
 .liqSvg{width:100%;height:120px;display:block}.liqLeg{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--mute)}.liqLeg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.liqC{position:relative}.liqSvg{cursor:zoom-in}.liqOpen{position:absolute;right:12px;margin-top:-2px;background:none;border:0;padding:2px 4px;font:600 12px Poppins,system-ui,sans-serif;color:light-dark(#1f5fb8,#7fb0f0);cursor:pointer;z-index:1}
 #catD{max-width:min(980px,96vw)}
 #catD .dh,#stockD .dh,#secD .dh{background-color:light-dark(#1d4ed8,#1e3a8a);background-image:linear-gradient(135deg,light-dark(#2563eb,#1d4ed8),transparent 75%);color:#fff;border-bottom:3px solid light-dark(#1e3a8a,#3b82f6);align-items:center;padding:12px 18px}
 #catD .dh .x,#stockD .dh .x,#secD .dh .x{color:inherit;min-height:36px}
@@ -856,6 +857,13 @@ details summary{min-height:28px!important}
 <dialog id="resetD" style="max-width:min(440px,94vw)"><div class="dh"><h3 style="margin:0">Set a new password</h3><button class="x" type="button" data-close aria-label="Close">×</button></div>
  <form class="db" id="resetF"><label for="rPw1">New password</label><input id="rPw1" type="password" required minlength="8" autocomplete="new-password" placeholder="e.g. Dhan@2026"><label for="rPw2">Confirm new password</label><input id="rPw2" type="password" required minlength="8" autocomplete="new-password">
  <p class="small mute" style="margin:6px 0 0">At least 8 characters, one capital letter, one digit and one symbol.</p><div class="row" style="margin-top:14px"><button class="btn" type="submit">Save new password</button></div><p id="rMsg" class="small" style="margin:10px 0 0;min-height:1.2em"></p></form></dialog>
+<dialog id="liqD" style="max-width:min(1100px,96vw);width:96vw"><div class="dh"><div><h3 style="margin:0" id="liqDT">Liquidity: full history</h3><p class="small" style="margin:2px 0 0" id="liqDS"></p></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+ <div class="db"><div class="row" style="justify-content:space-between;gap:8px">
+  <div class="row" style="gap:6px" id="liqDI"><button class="btn sm" type="button" data-lqi="small">Smallcap 250</button><button class="btn sm ghost" type="button" data-lqi="mid">Midcap 150</button><button class="btn sm ghost" type="button" data-lqi="large">Nifty 50</button></div>
+  <div class="row" style="gap:4px" id="liqDR"><button class="btn sm ghost" type="button" data-lqr="1">1Y</button><button class="btn sm ghost" type="button" data-lqr="3">3Y</button><button class="btn sm ghost" type="button" data-lqr="5">5Y</button><button class="btn sm ghost" type="button" data-lqr="10">10Y</button><button class="btn sm" type="button" data-lqr="0">All</button></div></div>
+  <div class="liqLeg small" style="margin:8px 0 4px"><span><i style="background:#5b8fd6"></i>Liquidity 20-day (left, ₹ Cr per stock)</span><span><i style="background:#d4a537"></i>Liquidity 100-day (left)</span><span><i style="background:#8a94a6"></i>Index (right, equal-weight)</span></div>
+  <div id="liqChart" style="height:min(62vh,520px);border:1px solid var(--line);border-radius:10px;overflow:hidden"></div>
+  <p class="note" style="max-width:none;margin:8px 0 0">Scroll or pinch to zoom, drag to move. Shaded green = liquidity rising (20-day more than 10% above 100-day), red = falling. The index line is an equal-weight average of today's members of the index, so very old years are approximate (companies that left the index are missing). Data from Yahoo Finance.</p></div></dialog>
 <dialog id="instD" style="max-width:min(440px,94vw)"><div class="dh"><h3 style="margin:0">Install Dhanyaatra on your iPhone</h3><button class="x" type="button" data-close aria-label="Close">×</button></div><div class="db">
  <ol style="margin:0 0 8px;padding-left:20px;line-height:1.9"><li>Tap the <b>Share</b> button <span aria-hidden="true">(□ with ↑)</span> at the bottom of Safari.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Dhanyaatra now opens like an app.</li></ol>
  <p class="note" style="margin:0">On Android or a computer, use Chrome or Edge and tap <b>📲 Install app</b> at the top.</p></div></dialog>
@@ -957,7 +965,7 @@ function renderLiq(){const box=$('#liqBox');if(!box||!TR||!TR.india)return;const
  <div class="liqG">${ks.map(k=>{const L=TR.india[k].liq,c=LQC[L.sig]||LQC.n,l=LQL[L.liq]||LQL.flat,pr={up:'above',down:'below',flat:'near'}[L.price]||'near';
   return `<div class="liqC"><div class="row" style="justify-content:space-between;gap:6px"><b>${nm[k]}</b><span class="liqChip" style="color:${l[1]};border-color:${l[1]}">Liquidity ${l[0]} ${L.ratio>0?'+':''}${esc(L.ratio)}%</span></div>
   <div class="liqSig" style="border-left-color:${c[0]}">${c[1]} <b>${esc(L.say)}</b><div class="mute small">Price ${pr} its 50-day average (${L.gap>0?'+':''}${esc(L.gap)}%) · money into rising stocks, 20 days: <b>${L.up20==null?'–':esc(L.up20)+'%'}</b></div></div>
-  <svg id="liqSvg_${k}" class="liqSvg" role="img" aria-label="${nm[k]} median traded value per stock, last 12 months"></svg>
+  <button type="button" class="liqOpen" data-lqopen="${k}" title="Open the full history">⤢ Full history</button><svg id="liqSvg_${k}" class="liqSvg" data-lqopen="${k}" role="img" aria-label="${nm[k]} median traded value per stock, last 12 months"></svg>
   <div class="liqLeg small"><span><i style="background:#5b8fd6"></i>20-day ${cr(L.a20.at(-1))}</span><span><i style="background:#d4a537"></i>100-day ${cr(L.a100.at(-1))}</span></div></div>`}).join('')}</div>
  <p class="note" style="max-width:none;margin-top:8px">Traded value = price × volume (₹), so cheap stocks and bonus/split shares do not distort it; the median ignores one-day block deals. Liquidity is <b>Rising</b> when the 20-day average is more than 10% above the 100-day average, <b>Falling</b> when more than 10% below. Volume alone does not show direction (it also rises in panic selling), so it is read together with price: rising price + rising liquidity = healthy bull; falling price + rising liquidity = distribution. An extra indicator to read with breadth, not a buy or sell signal.</p>`;
  ks.forEach(k=>{const L=TR.india[k].liq;fig('#liqSvg_'+k,(W,H)=>{const m={l:40,r:8,t:8,b:20},n=L.d.length,av=[...L.a20,...L.a100].filter(v=>v!=null),dm=L.m.filter(v=>v!=null).sort((a,b)=>a-b),q=f=>dm[Math.floor(f*(dm.length-1))],mx=Math.max(...av)*1.04,mn=Math.min(...av)*.96,cl=v=>v==null?null:Math.max(mn,Math.min(mx,v)),Y=v=>m.t+(1-(v-mn)/(mx-mn))*(H-m.t-m.b);
@@ -965,6 +973,27 @@ function renderLiq(){const box=$('#liqBox');if(!box||!TR||!TR.india)return;const
   const dl=i=>new Date(L.d[i]+'T00:00:00Z').toLocaleDateString('en-IN',{month:'short',year:'2-digit',timeZone:'UTC'});
   return `${ticks}<text x="${m.l}" y="${H-4}" font-size="10" fill="${css('--mute')}">${dl(0)}</text><text x="${W-m.r}" y="${H-4}" text-anchor="end" font-size="10" fill="${css('--mute')}">${dl(n-1)}</text>
   <path d="${line(L.a100,W,H,m,mn,mx,n)}" fill="none" stroke="#d4a537" stroke-width="2"/><path d="${line(L.a20,W,H,m,mn,mx,n)}" fill="none" stroke="#5b8fd6" stroke-width="2.2"/>`})})}
+let LQH=null,lqChart=null,lqCur='small',lqRange=0;
+async function liqOpen(k){lqCur=k||lqCur;const d=$('#liqD');if(!d.open)d.showModal();$('#liqChart').innerHTML='<p class="mute" style="padding:16px">Loading the full history…</p>';
+ try{if(!LQH)LQH=await fetch('liquidity.json').then(r=>{if(!r.ok)throw 0;return r.json()});await loadLW()}catch(e){$('#liqChart').innerHTML='<p class="mute" style="padding:16px">The full history is not ready yet. It appears after the next data update.</p>';return}
+ liqDraw()}
+function liqDraw(){const H=LQH&&LQH[lqCur],box=$('#liqChart');$$('#liqDI [data-lqi]').forEach(b=>b.classList.toggle('ghost',b.dataset.lqi!==lqCur));$$('#liqDR [data-lqr]').forEach(b=>b.classList.toggle('ghost',+b.dataset.lqr!==lqRange));
+ if(!H||!H.d||!H.d.length){box.innerHTML='<p class="mute" style="padding:16px">No history for this index yet.</p>';return}
+ $('#liqDT').textContent=`Liquidity: ${H.name}`;$('#liqDS').textContent=`${new Date(H.d[0]+'T00:00:00Z').toLocaleDateString('en-IN',{month:'short',year:'numeric',timeZone:'UTC'})} to ${new Date(H.d.at(-1)+'T00:00:00Z').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})} · ${H.d.length.toLocaleString('en-IN')} trading days`;
+ if(lqChart){lqChart.remove();lqChart=null}box.innerHTML='';
+ const rc=v=>{const x=document.createElement('span');x.style.color=`var(${v})`;document.body.appendChild(x);const c=getComputedStyle(x).color;x.remove();return c},ink=rc('--mute'),ln=rc('--line');
+ lqChart=LightweightCharts.createChart(box,{autoSize:true,layout:{background:{type:'solid',color:chartBg()},textColor:ink,fontFamily:'Poppins, sans-serif',fontSize:11},grid:{vertLines:{color:ln},horzLines:{color:ln}},
+  leftPriceScale:{visible:true,borderColor:ln},rightPriceScale:{visible:true,borderColor:ln},timeScale:{borderColor:ln,minBarSpacing:0.02},crosshair:{mode:0}});
+ let lv=1;const idx=[],a20=[],a100=[],zone=[];H.d.forEach((d,i)=>{lv*=1+(H.r[i]||0);idx.push({time:d,value:+lv.toFixed(4)});if(H.a20[i]!=null)a20.push({time:d,value:H.a20[i]});if(H.a100[i]!=null)a100.push({time:d,value:H.a100[i]});
+  const q=H.a20[i]!=null&&H.a100[i]?H.a20[i]/H.a100[i]-1:0;zone.push({time:d,value:1,color:q>.1?'rgba(46,160,90,.13)':q<-.1?'rgba(214,69,69,.13)':'rgba(0,0,0,0)'})});
+ const z=lqChart.addHistogramSeries({priceScaleId:'zone',priceLineVisible:false,lastValueVisible:false});lqChart.priceScale('zone').applyOptions({scaleMargins:{top:0,bottom:0},visible:false});z.setData(zone);
+ const ix=lqChart.addLineSeries({priceScaleId:'right',color:'#8a94a6',lineWidth:1.5,priceLineVisible:false,lastValueVisible:false,priceFormat:{type:'price',precision:2,minMove:.01}});ix.setData(idx);
+ const s1=lqChart.addLineSeries({priceScaleId:'left',color:'#d4a537',lineWidth:2,priceLineVisible:false});s1.setData(a100);
+ const s2=lqChart.addLineSeries({priceScaleId:'left',color:'#5b8fd6',lineWidth:2.2,priceLineVisible:false});s2.setData(a20);
+ if(lqRange){const end=H.d.at(-1),st=new Date(end+'T00:00:00Z');st.setUTCFullYear(st.getUTCFullYear()-lqRange);lqChart.timeScale().setVisibleRange({from:st.toISOString().slice(0,10),to:end})}else lqChart.timeScale().fitContent()}
+document.addEventListener('click',e=>{const o=e.target.closest('[data-lqopen]');if(o){liqOpen(o.dataset.lqopen);return}
+ const i=e.target.closest('[data-lqi]');if(i){lqCur=i.dataset.lqi;liqDraw();return}const r=e.target.closest('[data-lqr]');if(r){lqRange=+r.dataset.lqr;liqDraw();return}
+ if(e.target.closest('#liqD [data-close]')||e.target===$('#liqD'))$('#liqD').close()});
 fetch('trends.json').then(r=>r.json()).then(t=>{TR=t;updLine(t);buildBH();renderLiq();if(t.global&&t.global.length)renderGlob(t.global,t.global_asof);moodLine();topSubs()}).catch(()=>{$('#indNote').textContent='Trend data could not load. Please refresh the page.'});
 const bhM={l:44,r:16,t:12,b:28};
 const bhDraw=fig('#bhSvg',(W,H)=>{if(!BH)return'';const m=bhM,n=vb-va,X=i=>m.l+(i-va)/n*(W-m.l-m.r),Y=p=>m.t+(1-p/100)*(H-m.t-m.b);
