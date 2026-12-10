@@ -1344,8 +1344,18 @@ function guideHTML(G,f,OB){const ly=lastFY(f);if(!G&&OB)G={};if(!G)return `<div 
  const pk=(P&&P.kind)||'PAT',mk=(M&&M.kind)||'EBITDA',pBase=!ly?null:pk==='EBITDA'?ly.ebitda:ly.profit,mBase=!ly?null:mk==='PAT'?ly.npm:ly.opm;
  const marginLine=!M?`<span class="mut">Not given by management</span>${mBase!=null?` <span class="mut">· ${ly.fy} ${mBase.toFixed(1)}%</span>`:''}`:`${M.pct?`<b>${rng(M.pct,v=>v.toFixed(v%1?1:0)+'%')}</b>`:''}${M.text?` <span class="mut">${M.pct?'· ':''}${esc(M.text)}</span>`:''}`+(mBase!=null?` vs ${ly.fy} <b>${mBase.toFixed(1)}%</b>${M.pct?` (${M.pct[0]>=mBase?'+':'−'}${Math.abs(M.pct[0]-mBase).toFixed(1)} pts)`:''}`:'');
  const fy=g=>g&&g.fy?` <small>${esc(g.fy)}</small>`:'';
- let ob=`<div class="gl"><span class="gk">Order book</span><span class="mut">Not disclosed${ly&&ly.sales?` · ${ly.fy} revenue ${crTxt(ly.sales)}`:''}</span></div>`;
- if(OB&&OB.cr){const v=mid(OB.cr),pcv=ly&&ly.sales>0?v/ly.sales*100:null;ob=`<div class="gl${pcv!=null&&pcv>=100?' inc':''}"><span class="gk">Order book${OB.asof?` <small>${esc(OB.asof)}</small>`:''}</span><span><b>${rng(OB.cr,v=>'₹'+Math.round(v).toLocaleString('en-IN'))} cr</b>${pcv!=null?` = <b>${Math.round(pcv)}%</b> of ${ly.fy} revenue ${crTxt(ly.sales)} (${(pcv/100).toFixed(1)}× a year of sales)`:''}${OB.text?` <span class="mut">· ${esc(OB.text)}</span>`:''}</span></div>`}
+ // unexecuted order book (orders won, not yet billed): company's last figure + new orders since (OB.new) − revenue of quarters reported since = estimated today
+ let ob=`<div class="gl"><span class="gk">Unexecuted order book</span><span class="mut">Not disclosed${ly&&ly.sales?` · ${ly.fy} revenue ${crTxt(ly.sales)}`:''}</span></div>`;
+ if(OB&&OB.cr){const MON={Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
+  const key=x=>{const m=/([A-Z][a-z]{2})[a-z]* (\d{4})/.exec(x||'');return m&&MON[m[1]]?+m[2]*12+MON[m[1]]:null};
+  const k0=key(OB.asof),base=mid(OB.cr);
+  const nw=(OB.new||[]).filter(o=>o&&o.cr&&(k0==null||key(new Date(o.date+'T00:00:00').toLocaleString('en-US',{month:'short',year:'numeric'}))>=k0));
+  const added=nw.reduce((a,o)=>a+(+o.cr||0),0),q=f&&f.quarters;let done=0;const qs=[];
+  if(q&&q.t&&q.sales&&k0!=null)q.t.forEach((t,i)=>{const k=key(t);if(k!=null&&k>k0&&q.sales[i]!=null){done+=q.sales[i];qs.push(t)}});
+  const now=Math.max(0,base+added-done),ttm=q&&q.sales?q.sales.slice(-4).reduce((a,v)=>a+(v||0),0):null;
+  const pcv=ly&&ly.sales>0?now/ly.sales*100:null,months=ttm>0?now/(ttm/12):null,est=added||done;
+  const steps=est?`<div class="how" style="margin-top:4px">${crTxt(base)} unexecuted as of ${esc(OB.asof||'—')} (company)${added?` + <b>${crTxt(added)}</b> new orders since (${nw.length}: ${nw.map(o=>`${esc(o.date)} ${crTxt(o.cr)}${o.text?' '+esc(o.text):''}`).join('; ')})`:''}${done?` − <b>${crTxt(done)}</b> executed (revenue of ${qs.map(esc).join(', ')})`:''} = <b>${crTxt(now)}</b> estimated today</div>`:'';
+  ob=`<div class="gl${pcv!=null&&pcv>=100?' inc':''}"><span class="gk">Unexecuted order book${est?' <small>estimated today</small>':OB.asof?` <small>${esc(OB.asof)}</small>`:''}</span><span><b>${est?crTxt(now):rng(OB.cr,v=>'₹'+Math.round(v).toLocaleString('en-IN'))+' cr'}</b>${pcv!=null?` = <b>${Math.round(pcv)}%</b> of ${ly.fy} revenue ${crTxt(ly.sales)} (${(pcv/100).toFixed(1)}× a year of sales)`:''}${months!=null?` · about <b>${Math.round(months)} months</b> of revenue ahead`:''}${OB.text?` <span class="mut">· ${esc(OB.text)}</span>`:''}</span></div>${steps}`}
  let warn='';if(R){let yr=null;if(R.pct)yr=mid(R.pct);else if(R.cr&&ly&&ly.sales>0){const n=yrs(R);if(n>=1)yr=(Math.pow(mid(R.cr)/ly.sales,1/n)-1)*100}if(yr!=null&&yr<20)warn=`<div class="gwarn">Revenue guidance ${pctTxt(yr)} a year is below 20%: removed from SP / DT at the monthly review.</div>`}
  return `<div class="gd"><h5>Guidance and order book${ly?` <small>last year = ${ly.fy}, from Screener results</small>`:''}</h5>
   <div class="gl${dir(R,ly&&ly.sales)}"><span class="gk">Revenue${fy(R)}</span><span>${amount(R,ly&&ly.sales)}</span></div>
