@@ -8,6 +8,11 @@ close is above their own 200-day EMA, for every trading day (history chart) and 
   - A stock counts only once it has 200 days of prices.
   - Daily runs download 3 years of prices and refresh the last 400 days; "--full" rebuilds the whole history.
 
+Liquidity (10 Dec 2026): for each index, the MEDIAN daily traded value (close x volume, Rs crore) of its stocks, with
+20-day and 100-day averages: 20-day more than 10% above the 100-day = Rising, more than 10% below = Falling, else Flat.
+Read together with price (equal-weight index of the same stocks vs its 50-day EMA) into one signal, plus the share of
+traded value in rising stocks over the last 20 days ("money into rising stocks").
+
 Global: 8 signals that move Indian markets, each Positive / Neutral / Negative, from Yahoo daily prices,
 plus FII net buying/selling in Indian cash market from NSE (one value a day, summed over the last 20 sessions).
 """
@@ -82,8 +87,12 @@ def members(fname):
 
 
 # ---------------------------------------------------------------- prices
+VOLS = {}   # ticker -> daily volume series, filled by download() (used for liquidity)
+
+
 def download(tickers, period):
-    """{ticker: pd.Series of daily closes}. Downloads in chunks so one bad name or a busy Yahoo does not stop all."""
+    """{ticker: pd.Series of daily closes}. Downloads in chunks so one bad name or a busy Yahoo does not stop all.
+    Daily volumes go to VOLS."""
     import yfinance as yf
     out, chunk = {}, 80
     for k in range(0, len(tickers), chunk):
@@ -105,6 +114,12 @@ def download(tickers, period):
                 c.index = pd.DatetimeIndex(c.index).tz_localize(None).normalize()
                 if len(c) > 20:
                     out[t] = c[~c.index.duplicated(keep="last")]
+                    try:
+                        v = (df[t] if isinstance(df.columns, pd.MultiIndex) else df)["Volume"].dropna()
+                        v.index = pd.DatetimeIndex(v.index).tz_localize(None).normalize()
+                        VOLS[t] = v[~v.index.duplicated(keep="last")]
+                    except (KeyError, TypeError, ValueError, AttributeError):
+                        pass
             except (KeyError, TypeError, ValueError, AttributeError):
                 pass
         time.sleep(2)
@@ -128,6 +143,51 @@ def breadth(closes):
     need = max(10, int(0.5 * df.shape[1]))
     res = (n_up / n_ok * 100).where(n_ok >= need).dropna()
     return {d.strftime("%Y-%m-%d"): round(float(v), 1) for d, v in res.items()}
+
+
+def liquidity(closes, vols, keep=300):
+    """Median daily traded value of the index's stocks (Rs crore), its 20/100-day averages, status and signal."""
+    tick = [t for t in closes if t in vols]
+    if len(tick) < 10:
+        return None
+    px = pd.DataFrame({t: closes[t] for t in tick}).sort_index()
+    vo = pd.DataFrame({t: vols[t] for t in tick}).reindex(px.index)
+    keep_rows = px.index.day_of_week < 5
+    now = datetime.now(IST)
+    if now.hour * 60 + now.minute < 15 * 60 + 45:  # today's candle is not final during market hours
+        keep_rows &= px.index < pd.Timestamp(now.date())
+    px, vo = px[keep_rows], vo[keep_rows]
+    tv = (px * vo) / 1e7                                    # Rs crore traded per stock per day
+    tv = tv.where(tv > 0)
+    need = max(10, int(0.5 * len(tick)))
+    med = tv.median(axis=1).where(tv.notna().sum(axis=1) >= need).dropna()
+    if len(med) < 120:
+        return None
+    a20, a100 = med.rolling(20).mean(), med.rolling(100).mean()
+    chg = px.pct_change(fill_method=None)
+    upv = tv.where(chg > 0).sum(axis=1)
+    dnv = tv.where(chg < 0).sum(axis=1)
+    u20, d20 = upv.tail(20).sum(), dnv.tail(20).sum()
+    up_share = round(float(u20 / (u20 + d20) * 100), 1) if (u20 + d20) > 0 else None
+    # price direction: equal-weight index of the same stocks vs its 50-day EMA
+    ew = (1 + chg.clip(-0.2, 0.2).mean(axis=1).fillna(0)).cumprod()
+    e50 = ew.ewm(span=50, adjust=False).mean()
+    gap = float(ew.iloc[-1] / e50.iloc[-1] - 1) * 100
+    price = "up" if gap > 1 else "down" if gap < -1 else "flat"
+    r = float(a20.iloc[-1] / a100.iloc[-1] - 1) * 100
+    liq = "up" if r > 10 else "down" if r < -10 else "flat"
+    sig = {("up", "up"): ("b", "Healthy bull: new money is buying"),
+           ("up", "down"): ("a", "Weak rally: prices rise but fewer buyers"),
+           ("up", "flat"): ("b", "Uptrend with steady money"),
+           ("down", "up"): ("r", "Distribution / panic selling"),
+           ("down", "down"): ("o", "Selling is drying up: often a base forms"),
+           ("down", "flat"): ("r", "Downtrend with steady selling")}.get((price, liq), ("n", "Sideways"))
+    t = med.tail(keep)
+    rd = lambda x: None if x != x else round(float(x), 2)
+    return {"d": [d.strftime("%Y-%m-%d") for d in t.index], "m": [rd(x) for x in t],
+            "a20": [rd(x) for x in a20.reindex(t.index)], "a100": [rd(x) for x in a100.reindex(t.index)],
+            "ratio": round(r, 1), "liq": liq, "price": price, "gap": round(gap, 1), "up20": up_share,
+            "sig": sig[0], "say": sig[1], "stocks": int(tv.iloc[-1].notna().sum())}
 
 
 # ---------------------------------------------------------------- global signals
@@ -265,6 +325,16 @@ def main():
         ds = sorted(series)
         india[k] = {"name": name, "stocks": len(lists[k]), "priced": len(cl), "list": src[k],
                     "d": ds, "v": [series[d] for d in ds]}
+        try:
+            lq = liquidity(cl, {s: VOLS[s + ".NS"] for s in lists[k] if s + ".NS" in VOLS})
+        except Exception as e:  # liquidity must never stop the breadth data
+            log(f"{name}: liquidity failed:", e)
+            lq = None
+        if lq:
+            india[k]["liq"] = lq
+            log(f"{name}: liquidity {lq['liq']} ({lq['ratio']:+}%), price {lq['price']}, {lq['say']}")
+        elif prev.get("liq"):
+            india[k]["liq"] = prev["liq"]
         log(f"{name}: {len(cl)} priced, {len(ds)} days, latest {ds[-1]} = {series[ds[-1]]}%")
     gp = download(["^GSPC", "^NDX", "DX-Y.NYB", "^TNX", "BZ=F", "^VIX", "EEM"], "2y")
     glob = global_signals(gp, old)

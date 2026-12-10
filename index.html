@@ -437,6 +437,11 @@ details summary{min-height:28px!important}
 .atRule{margin-bottom:14px;background:light-dark(#ffffff,var(--bg))}.atRuleRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:start}.atRuleRow .mute.small{display:block;margin-top:3px;line-height:1.5}.atCap{border-left:1px solid var(--line);padding-left:18px;min-width:250px}@media(max-width:720px){.atRuleRow{grid-template-columns:1fr}.atCap{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:10px}}
 .ovEarly{background:light-dark(#ffffff,var(--card));border:1px solid var(--line);border-left:4px solid #5b8fd6;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:13.5px;line-height:1.5}.lnk{background:none;border:0;padding:0;font:inherit;font-weight:600;color:light-dark(#1f5fb8,#7fb0f0);text-decoration:underline;cursor:pointer}
 .glos>summary{cursor:pointer;min-height:36px;padding:8px 0;list-style:none}.glos>summary::-webkit-details-marker{display:none}
+.liqG{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}@media(max-width:900px){.liqG{grid-template-columns:1fr}}
+.liqC{background:light-dark(#ffffff,var(--card));border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.liqChip{font-size:12px;font-weight:700;border:1.5px solid;border-radius:99px;padding:1px 9px;white-space:nowrap}
+.liqSig{border-left:4px solid;padding:4px 0 4px 10px;margin:8px 0;font-size:14px;line-height:1.4}
+.liqSvg{width:100%;height:120px;display:block}.liqLeg{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--mute)}.liqLeg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
 #catD{max-width:min(980px,96vw)}
 #catD .dh,#stockD .dh,#secD .dh{background-color:light-dark(#1d4ed8,#1e3a8a);background-image:linear-gradient(135deg,light-dark(#2563eb,#1d4ed8),transparent 75%);color:#fff;border-bottom:3px solid light-dark(#1e3a8a,#3b82f6);align-items:center;padding:12px 18px}
 #catD .dh .x,#stockD .dh .x,#secD .dh .x{color:inherit;min-height:36px}
@@ -539,6 +544,7 @@ details summary{min-height:28px!important}
   <h3 style="margin-top:24px">India</h3>
   <p id="indAll" style="margin:-4px 0 12px"></p><div class="gauges" id="gauges"></div>
   <p class="note" id="indNote">Breadth = share of the index's stocks closing above their own 200-day EMA. Loading…</p>
+  <div id="liqBox" hidden style="margin-top:20px"></div>
   <div class="panel" id="topSubs" hidden style="margin-top:20px"></div>
   <h3 style="margin-top:36px">Global</h3>
   <p class="mute small">Eight signals that move Indian markets. Each is scored Positive, Neutral or Negative for Indian stocks.</p>
@@ -943,7 +949,23 @@ async function topSubs(){const s=await loadSectors();if(!s||!s.subs||!s.subs.len
  <p class="note" style="margin:8px 0 0;max-width:none">Only sub-sectors in the <b>Leading</b> phase (beating the Nifty Smallcap 100 over 3 months and 1 month) or <b>Improving</b> phase (behind over 3 months but beating it over the last month) with at least ${MIN} stocks are included (${pool.length} today), ranked by their last trading day's move, so several stocks are moving together. Each sub-sector is an equal-weight average of its SP + DT stocks. Prices of ${esc(s.as_of||'')}.</p>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-loginteaser]'))$('#loginD').showModal()});
 {const v=$('#demoVid');if(v&&'IntersectionObserver' in window){new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){v.play().catch(()=>{})}else v.pause()}),{threshold:.4}).observe(v)}}
-fetch('trends.json').then(r=>r.json()).then(t=>{TR=t;updLine(t);buildBH();if(t.global&&t.global.length)renderGlob(t.global,t.global_asof);moodLine();topSubs()}).catch(()=>{$('#indNote').textContent='Trend data could not load. Please refresh the page.'});
+/* Liquidity (10 Dec 2026): median daily traded value of each index's stocks, 20-day vs 100-day average, read with price */
+const LQC={b:['var(--up)','🟢'],a:['#b7791f','🟡'],r:['var(--dn)','🔴'],o:['#dd6b20','🟠'],n:['var(--mute)','⚪']},LQL={up:['Rising','var(--up)'],flat:['Flat','#b7791f'],down:['Falling','var(--dn)']};
+function renderLiq(){const box=$('#liqBox');if(!box||!TR||!TR.india)return;const ks=['small','mid','large'].filter(k=>TR.india[k]&&TR.india[k].liq&&TR.india[k].liq.d&&TR.india[k].liq.d.length>20);if(!ks.length)return;box.hidden=false;
+ const nm={small:'Smallcap 250',mid:'Midcap 150',large:'Nifty 50'},cr=v=>v==null?'–':'₹'+(v>=100?Math.round(v):v>=10?v.toFixed(1):v.toFixed(2))+' Cr';
+ box.innerHTML=`<div class="row" style="justify-content:space-between;align-items:baseline;gap:6px 14px"><h3 style="margin:0">Liquidity: is money coming in?</h3><span class="mute small">Median daily traded value per stock · 20-day vs 100-day average · last 12 months</span></div>
+ <div class="liqG">${ks.map(k=>{const L=TR.india[k].liq,c=LQC[L.sig]||LQC.n,l=LQL[L.liq]||LQL.flat,pr={up:'above',down:'below',flat:'near'}[L.price]||'near';
+  return `<div class="liqC"><div class="row" style="justify-content:space-between;gap:6px"><b>${nm[k]}</b><span class="liqChip" style="color:${l[1]};border-color:${l[1]}">Liquidity ${l[0]} ${L.ratio>0?'+':''}${esc(L.ratio)}%</span></div>
+  <div class="liqSig" style="border-left-color:${c[0]}">${c[1]} <b>${esc(L.say)}</b><div class="mute small">Price ${pr} its 50-day average (${L.gap>0?'+':''}${esc(L.gap)}%) · money into rising stocks, 20 days: <b>${L.up20==null?'–':esc(L.up20)+'%'}</b></div></div>
+  <svg id="liqSvg_${k}" class="liqSvg" role="img" aria-label="${nm[k]} median traded value per stock, last 12 months"></svg>
+  <div class="liqLeg small"><span><i style="background:var(--line)"></i>Daily ${cr(L.m.at(-1))}</span><span><i style="background:#5b8fd6"></i>20-day ${cr(L.a20.at(-1))}</span><span><i style="background:#d4a537"></i>100-day ${cr(L.a100.at(-1))}</span></div></div>`}).join('')}</div>
+ <p class="note" style="max-width:none;margin-top:8px">Traded value = price × volume (₹), so cheap stocks and bonus/split shares do not distort it; the median ignores one-day block deals. Liquidity is <b>Rising</b> when the 20-day average is more than 10% above the 100-day average, <b>Falling</b> when more than 10% below. Volume alone does not show direction (it also rises in panic selling), so it is read together with price: rising price + rising liquidity = healthy bull; falling price + rising liquidity = distribution. An extra indicator to read with breadth, not a buy or sell signal.</p>`;
+ ks.forEach(k=>{const L=TR.india[k].liq;fig('#liqSvg_'+k,(W,H)=>{const m={l:40,r:8,t:8,b:20},n=L.d.length,all=[...L.m,...L.a20,...L.a100].filter(v=>v!=null),mx=Math.max(...all)*1.05,mn=Math.min(...all)*.95,Y=v=>m.t+(1-(v-mn)/(mx-mn))*(H-m.t-m.b);
+  const ticks=[mn,(mn+mx)/2,mx].map(v=>`<text x="${m.l-4}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" font-size="10" fill="${css('--mute')}">${v>=10?Math.round(v):v.toFixed(1)}</text>`).join('');
+  const dl=i=>new Date(L.d[i]+'T00:00:00Z').toLocaleDateString('en-IN',{month:'short',year:'2-digit',timeZone:'UTC'});
+  return `${ticks}<text x="${m.l}" y="${H-4}" font-size="10" fill="${css('--mute')}">${dl(0)}</text><text x="${W-m.r}" y="${H-4}" text-anchor="end" font-size="10" fill="${css('--mute')}">${dl(n-1)}</text>
+  <path d="${line(L.m,W,H,m,mn,mx,n)}" fill="none" stroke="${css('--line')}" stroke-width="1"/><path d="${line(L.a100,W,H,m,mn,mx,n)}" fill="none" stroke="#d4a537" stroke-width="2"/><path d="${line(L.a20,W,H,m,mn,mx,n)}" fill="none" stroke="#5b8fd6" stroke-width="2.2"/>`})})}
+fetch('trends.json').then(r=>r.json()).then(t=>{TR=t;updLine(t);buildBH();renderLiq();if(t.global&&t.global.length)renderGlob(t.global,t.global_asof);moodLine();topSubs()}).catch(()=>{$('#indNote').textContent='Trend data could not load. Please refresh the page.'});
 const bhM={l:44,r:16,t:12,b:28};
 const bhDraw=fig('#bhSvg',(W,H)=>{if(!BH)return'';const m=bhM,n=vb-va,X=i=>m.l+(i-va)/n*(W-m.l-m.r),Y=p=>m.t+(1-p/100)*(H-m.t-m.b);
  const band=(a,b,c)=>`<rect x="${m.l}" y="${Y(b)}" width="${W-m.l-m.r}" height="${Y(a)-Y(b)}" fill="${css(c)}" opacity=".09"/>`;
