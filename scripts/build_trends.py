@@ -181,7 +181,7 @@ def liquidity(closes, vols, keep=300):
     sig = {("up", "up"): ("b", "Healthy bull: new money is buying"),
            ("up", "down"): ("a", "Weak rally: prices rise but fewer buyers"),
            ("up", "flat"): ("b", "Uptrend with steady money"),
-           ("down", "up"): ("r", "Distribution / panic selling"),
+           ("down", "up"): ("o", "Panic selling: often near a bottom (wait for price to turn up)"),
            ("down", "down"): ("o", "Selling is drying up: often a base forms"),
            ("down", "flat"): ("r", "Downtrend with steady selling")}.get((price, liq), ("n", "Sideways"))
     t = med.tail(keep)
