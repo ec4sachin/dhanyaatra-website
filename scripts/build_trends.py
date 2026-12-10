@@ -189,9 +189,9 @@ def liquidity(closes, vols, keep=300):
     ewr = chg.clip(-0.2, 0.2).mean(axis=1)
     LIQ_FULL.clear()   # whole history for liquidity.json: date -> [20-day, 100-day, equal-weight index daily return]
     for d in med.index:
-        a, b, r = a20.get(d), a100.get(d), ewr.get(d)
-        if a == a and b == b:
-            LIQ_FULL[d.strftime("%Y-%m-%d")] = [rd(a), rd(b), None if r != r else round(float(r), 5)]
+        x20, x100, xr = a20.get(d), a100.get(d), ewr.get(d)
+        if x20 == x20 and x100 == x100:
+            LIQ_FULL[d.strftime("%Y-%m-%d")] = [rd(x20), rd(x100), None if xr != xr else round(float(xr), 5)]
     return {"d": [d.strftime("%Y-%m-%d") for d in t.index], "m": [rd(x) for x in t],
             "a20": [rd(x) for x in a20.reindex(t.index)], "a100": [rd(x) for x in a100.reindex(t.index)],
             "ratio": round(r, 1), "liq": liq, "price": price, "gap": round(gap, 1), "up20": up_share,
