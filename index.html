@@ -365,7 +365,7 @@ details summary{min-height:28px!important}
 .sx-n b.sx-cnt{display:inline-block;width:auto;font-size:11.5px;background:var(--navy);color:var(--gold);border-radius:99px;padding:0 8px;font-weight:700}
 .btn[hidden]{display:none!important}
 .tgsteps{margin:0 0 4px;padding-left:1.3em}.tgsteps li{margin:4px 0}#tgQR svg{width:170px;height:170px;background:#fff;padding:8px;border-radius:10px;border:1px solid var(--line)}
-.sipIn{display:grid;grid-template-columns:1.5fr .7fr 1fr;gap:10px;align-items:end}.sipIn label{white-space:nowrap;font-size:12.5px}
+.sipIn{display:grid;grid-template-columns:1.3fr .6fr .8fr 1.2fr .8fr;gap:10px;align-items:end}.sipBox .sipIn label{white-space:normal!important;font-size:12px;line-height:1.25}@media(max-width:520px){.sipIn{grid-template-columns:1fr 1fr 1fr}}.sipIn label{white-space:nowrap;font-size:12.5px}
 @media(max-width:600px){.sipIn{gap:6px}.sipIn label{white-space:normal;font-size:11.5px;line-height:1.25}}
 .sipBox h3{margin-bottom:6px}.sipBox .note{margin-top:4px}.sipBox #sipTab td,.sipBox #sipTab th{padding-top:4px;padding-bottom:4px}
 #trends .gauge{padding:10px 12px}#trends .gauge .fig{min-height:96px}#trends .gauges{gap:14px}
@@ -517,6 +517,8 @@ details summary{min-height:28px!important}
           <div><label for="sipAmt">One time Invested capital (₹)</label><input id="sipAmt" type="number" value="100000" min="1000" step="1000"></div>
           <div><label for="sipYrs">Years</label><input id="sipYrs" type="number" value="20" min="1" max="40"></div>
           <div><label for="sipRet">Return % a year</label><input id="sipRet" type="number" value="12" min="1" max="30" step="0.5"></div>
+          <div><label for="sipAdd">Next Amount Invest (₹)</label><input id="sipAdd" type="number" value="0" min="0" step="1000"></div>
+          <div><label for="sipInt">Interval Year</label><input id="sipInt" type="number" value="2" min="1" max="40"></div>
         </div>
         <div class="row" style="margin-top:10px;gap:28px">
           <div><span class="mute small">You invest</span><div class="k" id="sipInv"></div></div>
@@ -878,10 +880,15 @@ fig('#routeSvg',(W,H)=>{const n=stations.length,xs=stations.map((_,i)=>W*(0.07+i
  return `${hills}<path id="rp" d="${d}" fill="none" stroke="#d4a537" stroke-width="5" stroke-linecap="round" opacity=".95"/><path d="${d}" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="2 10" opacity=".6"/>${lab}<g transform="translate(${W-4},${H*.14}) scale(${H<220?.6:1})"><path d="M0,0 L0,-34 L-22,-26 L0,-18" fill="#d4a537" stroke="#d4a537" stroke-width="2"/></g><text x="${W-32}" y="${H*.14-12}" text-anchor="end" fill="#d4a537" font-weight="700" font-size="14">Wealth</text><circle class="token" r="7" fill="#fff"><animateMotion dur="9s" repeatCount="indefinite" rotate="auto"><mpath href="#rp"/></animateMotion></circle>`});
 
 /* compounding */
-function sip(){const P=+$('#sipAmt').value||0,Y=Math.min(40,+$('#sipYrs').value||1),r=(+$('#sipRet').value||0)/100;const pts=[];for(let y=0;y<=Y;y++){pts.push([P,P*(1+r)**y])}const [inv,fv]=pts.at(-1);$('#sipInv').textContent=big(inv);$('#sipFv').textContent=big(fv);sipPts=pts;sipDraw();const rr=(+$('#sipRet').value||0);$('#sipTab').innerHTML=`<thead><tr><th>Year</th><th class="n">Capital at start</th><th class="n">Return (${rr}%)</th><th class="n">Capital at end</th><th class="n">Total growth</th></tr></thead><tbody>${pts.slice(1).map((p,i)=>`<tr><td>${i+1}</td><td class="n">${inr(pts[i][1])}</td><td class="n up">+${inr(p[1]-pts[i][1])}</td><td class="n"><b>${inr(p[1])}</b></td><td class="n">${P?((p[1]/P-1)*100).toFixed(0)+'%':'–'}</td></tr>`).join('')}</tbody>`}
+// 10 Dec 2026: "Next Amount Invest" is added to the capital at the start of every "Interval Year" (e.g. 50,000 every 2 years
+// goes in at the start of years 3, 5, 7…), and then compounds with the rest.
+function sip(){const P=Math.max(0,+$('#sipAmt').value||0),Y=Math.min(40,Math.max(1,Math.round(+$('#sipYrs').value||1))),r=(+$('#sipRet').value||0)/100,A=Math.max(0,+$('#sipAdd').value||0),N=Math.max(1,Math.round(+$('#sipInt').value||1));
+ const pts=[[P,P]],rows=[];let inv=P,val=P;for(let y=1;y<=Y;y++){const add=A&&y>1&&(y-1)%N===0?A:0;inv+=add;const st=val+add,en=st*(1+r);rows.push({y,add,st,ret:en-st,en,inv});val=en;pts.push([inv,en])}
+ $('#sipInv').textContent=big(inv);$('#sipFv').textContent=big(val);sipPts=pts;sipDraw();const rr=(+$('#sipRet').value||0),hasAdd=rows.some(x=>x.add);
+ $('#sipTab').innerHTML=`<thead><tr><th>Year</th>${hasAdd?'<th class="n">Amount added</th>':''}<th class="n">Capital at start</th><th class="n">Return (${rr}%)</th><th class="n">Capital at end</th><th class="n">Total invested</th><th class="n">Total growth</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${x.y}</td>${hasAdd?`<td class="n">${x.add?'<b class="gold">+'+inr(x.add)+'</b>':'–'}</td>`:''}<td class="n">${inr(x.st)}</td><td class="n up">+${inr(x.ret)}</td><td class="n"><b>${inr(x.en)}</b></td><td class="n">${inr(x.inv)}</td><td class="n">${x.inv?((x.en/x.inv-1)*100).toFixed(0)+'%':'–'}</td></tr>`).join('')}</tbody>`}
 let sipPts=[];const sipDraw=fig('#sipSvg',(W,H)=>{if(!sipPts.length)return'';const m={l:8,r:8,t:16,b:26},mx=sipPts.at(-1)[1]*1.05,n=sipPts.length;const L=k=>line(sipPts.map(p=>p[k]),W,H,m,0,mx,n);const base=`L${W-m.r},${H-m.b} L${m.l},${H-m.b}Z`;
  return `<path d="${L(1)}${base}" fill="${css('--gold')}" opacity=".85"/><path d="${L(0)}${base}" fill="#0b1f3a" opacity=".9"/><text x="${m.l}" y="${H-6}" fill="${css('--mute')}">Year 0</text><text x="${W-m.r}" y="${H-6}" text-anchor="end" fill="${css('--mute')}">Year ${n-1}</text>${(()=>{const bh=(H-m.t-m.b)*sipPts[0][0]/mx;return bh>=20?`<text x="${m.l+8}" y="${H-m.b-6}" fill="#fff" font-weight="600">Invested</text>`:`<text x="${m.l+2}" y="${H-m.b-bh-5}" fill="${css('--ink')}" font-weight="600">Invested</text>`})()}<text x="${W-m.r-6}" y="${m.t+14}" text-anchor="end" fill="${css('--ink')}" font-weight="700">Gains</text>`});
-['#sipAmt','#sipYrs','#sipRet'].forEach(i=>$(i).addEventListener('input',sip));sip();
+['#sipAmt','#sipYrs','#sipRet','#sipAdd','#sipInt'].forEach(i=>$(i).addEventListener('input',sip));sip();
 
 /* position size + expectancy */
 function ps(){const C=+$('#psCap').value,R=+$('#psRisk').value/100,E=+$('#psEn').value,S=+$('#psSl').value,M=+$('#psMax').value/100;const o=$('#psOut');if(!(E>S&&S>0)){o.textContent='Stop loss must be below the entry price.';return}let q=Math.floor(C*R/(E-S));const cap=Math.floor(C*M/E);const capped=q>cap;q=Math.min(q,cap);o.innerHTML=`Buy <b class="gold">${q.toLocaleString('en-IN')} shares</b> = ${inr(q*E)} (${(q*E/C*100).toFixed(1)}% of capital). If the stop hits you lose ${inr(q*(E-S))}, stop is ${((E-S)/E*100).toFixed(1)}% away.${capped?' Quantity capped by the max position size.':''}`}
