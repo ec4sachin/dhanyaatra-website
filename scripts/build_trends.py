@@ -163,9 +163,11 @@ def liquidity(closes, vols, keep=300):
     tv = tv.where(tv > 0)
     need = max(10, int(0.5 * len(tick)))
     med = tv.median(axis=1).where(tv.notna().sum(axis=1) >= need).dropna()
-    if len(med) < 120:
+    if len(med) < 220:
         return None
-    a20, a100 = med.rolling(20).mean(), med.rolling(100).mean()
+    # 50-day vs 200-day (changed 10 Dec 2026: ~60% fewer flips than 20/100, better hit rate in backtest).
+    # JSON keys stay a20/a100 so old files and the website keep working.
+    a20, a100 = med.rolling(50).mean(), med.rolling(200).mean()
     chg = px.pct_change(fill_method=None)
     upv = tv.where(chg > 0).sum(axis=1)
     dnv = tv.where(chg < 0).sum(axis=1)
@@ -187,7 +189,7 @@ def liquidity(closes, vols, keep=300):
     t = med.tail(keep)
     rd = lambda x: None if x != x else round(float(x), 2)
     ewr = chg.clip(-0.2, 0.2).mean(axis=1)
-    LIQ_FULL.clear()   # whole history for liquidity.json: date -> [20-day, 100-day, equal-weight index daily return]
+    LIQ_FULL.clear()   # whole history for liquidity.json: date -> [50-day, 200-day, equal-weight index daily return]
     for d in med.index:
         x20, x100, xr, xm = a20.get(d), a100.get(d), ewr.get(d), med.get(d)
         if x20 == x20 and x100 == x100:
