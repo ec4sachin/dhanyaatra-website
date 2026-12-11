@@ -89,6 +89,29 @@ def members(fname):
 
 # ---------------------------------------------------------------- prices
 LIQ_FULL = {}   # filled by liquidity() for the index just computed
+SB_URL = (os.getenv("SUPABASE_URL") or "").rstrip("/")
+SB_KEY = os.getenv("SUPABASE_SERVICE_KEY") or ""
+
+
+def feed(method, key, value=None):
+    """Members-only data in Supabase (table member_feed): liquidity is no longer in the public files."""
+    import requests
+    if not (SB_URL and SB_KEY):
+        raise RuntimeError("SUPABASE_URL / SUPABASE_SERVICE_KEY not set")
+    h = {"apikey": SB_KEY, "Content-Type": "application/json"}
+    if not SB_KEY.startswith("sb_"):
+        h["Authorization"] = f"Bearer {SB_KEY}"
+    if method == "GET":
+        r = requests.get(f"{SB_URL}/rest/v1/member_feed", params={"key": f"eq.{key}", "select": "value"}, headers=h, timeout=60)
+        if r.status_code >= 300:
+            raise RuntimeError(f"Supabase read {key}: {r.status_code} {r.text[:200]}")
+        rows = r.json()
+        return rows[0]["value"] if rows else None
+    h["Prefer"] = "resolution=merge-duplicates,return=minimal"
+    r = requests.post(f"{SB_URL}/rest/v1/member_feed", headers=h, timeout=120,
+                      data=json.dumps({"key": key, "value": value, "updated_at": datetime.now(timezone.utc).isoformat()}, separators=(",", ":")))
+    if r.status_code >= 300:
+        raise RuntimeError(f"Supabase save {key}: {r.status_code} {r.text[:200]}")
 VOLS = {}   # ticker -> daily volume series, filled by download() (used for liquidity)
 
 
@@ -316,13 +339,20 @@ def main():
     px = download(tick, period)
     log(f"Got prices for {len(px)} stocks")
     india = {}
-    liq_old = {}
-    if os.path.exists(LIQ_OUT):
+    liq_old, liq_cards_old, feed_ok = {}, {}, True
+    try:
+        liq_old = feed("GET", "liq_hist") or {}
+        liq_cards_old = feed("GET", "liq_cards") or {}
+    except Exception as e:
+        feed_ok = False
+        log("Members liquidity: cannot read Supabase:", e)
+    if not liq_old and os.path.exists(LIQ_OUT):   # one-time move of the old public file
         try:
             with open(LIQ_OUT, encoding="utf-8") as f:
                 liq_old = json.load(f)
         except ValueError:
             liq_old = {}
+    liq_cards = {}
     liq_hist = {}
     for k, name, fname in INDEXES:
         cl = {s: px[s + ".NS"] for s in lists[k] if s + ".NS" in px}
@@ -349,7 +379,7 @@ def main():
             log(f"{name}: liquidity failed:", e)
             lq = None
         if lq:
-            india[k]["liq"] = lq
+            liq_cards[k] = lq
             po = liq_old.get(k) or {}
             pm = po.get("m") or [None] * len(po.get("d") or [])
             hist = {d: [a, b, r, x] for d, a, b, r, x in zip(po.get("d") or [], po.get("a20") or [], po.get("a100") or [], po.get("r") or [], pm)} if period != "max" else {}
@@ -364,8 +394,8 @@ def main():
             liq_hist[k] = {"name": name, "d": ds, "a20": [hist[d][0] for d in ds], "a100": [hist[d][1] for d in ds],
                            "r": [hist[d][2] for d in ds], "m": [hist[d][3] if len(hist[d]) > 3 else None for d in ds]}
             log(f"{name}: liquidity {lq['liq']} ({lq['ratio']:+}%), price {lq['price']}, {lq['say']}")
-        elif prev.get("liq"):
-            india[k]["liq"] = prev["liq"]
+        elif liq_cards_old.get(k):
+            liq_cards[k] = liq_cards_old[k]
         if k not in liq_hist and liq_old.get(k):
             liq_hist[k] = liq_old[k]
         log(f"{name}: {len(cl)} priced, {len(ds)} days, latest {ds[-1]} = {series[ds[-1]]}%")
@@ -377,11 +407,20 @@ def main():
            "fii": FII_HIST}
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, separators=(",", ":"))
-    if liq_hist:
-        with open(LIQ_OUT, "w", encoding="utf-8") as f:
-            json.dump(liq_hist, f, separators=(",", ":"))
-        log("Wrote liquidity.json:", {k: f"{v['d'][0]}..{v['d'][-1]}" for k, v in liq_hist.items() if v.get("d")})
     log("Wrote trends.json, as of", asof)
+    if os.path.exists(LIQ_OUT):
+        os.remove(LIQ_OUT)   # liquidity is members-only now: never in the public files
+    try:
+        if not feed_ok:
+            raise RuntimeError("Supabase was not readable at the start")
+        if liq_cards:
+            feed("POST", "liq_cards", liq_cards)
+        if liq_hist:
+            feed("POST", "liq_hist", liq_hist)
+        log("Saved members liquidity to Supabase:", {k: f"{v['d'][0]}..{v['d'][-1]}" for k, v in liq_hist.items() if v.get("d")})
+    except Exception as e:
+        log("Members liquidity NOT saved:", e)
+        sys.exit(1)   # breadth and global data are saved; this tells the owner on Telegram
 
 
 if __name__ == "__main__":

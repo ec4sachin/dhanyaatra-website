@@ -963,7 +963,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-loginteaser]'))
 {const v=$('#demoVid');if(v&&'IntersectionObserver' in window){new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){v.play().catch(()=>{})}else v.pause()}),{threshold:.4}).observe(v)}}
 /* Liquidity (10 Dec 2026): median daily traded value of each index's stocks, 50-day vs 200-day average, read with price */
 const LQC={b:['var(--up)','🟢'],a:['#b7791f','🟡'],r:['var(--dn)','🔴'],o:['#dd6b20','🟠'],n:['var(--mute)','⚪']},LQL={up:['Rising','var(--up)'],flat:['Flat','#b7791f'],down:['Falling','var(--dn)']};
-function renderLiq(){const box=$('#liqBox');if(!box||!TR||!TR.india)return;const ks=['small','mid','large'].filter(k=>TR.india[k]&&TR.india[k].liq&&TR.india[k].liq.d&&TR.india[k].liq.d.length>20);if(!ks.length)return;box.hidden=false;
+function renderLiq(){const box=$('#liqBox');if(!box||!TR||!TR.india)return;const ks=['small','mid','large'].filter(k=>TR.india[k]&&TR.india[k].liq&&TR.india[k].liq.d&&TR.india[k].liq.d.length>20);box.hidden=false;if(!ks.length){box.innerHTML=`<h3 style="margin:0 0 6px">Liquidity: is money coming in?</h3><p class="mute small" style="margin:0">${SB?(LQX===false?'Liquidity could not load. Please refresh the page.':'Loading liquidity…'):'Members only: on the live site the Liquidity cards load here after you log in (not in this demo).'}</p>`;return}
  const nm={small:'Smallcap 250',mid:'Midcap 150',large:'Nifty 50'},cr=v=>v==null?'–':'₹'+(v>=100?Math.round(v):v>=10?v.toFixed(1):v.toFixed(2))+' Cr';
  box.innerHTML=`<div class="row" style="justify-content:space-between;align-items:baseline;gap:6px 14px"><h3 style="margin:0">Liquidity: is money coming in?</h3><span class="mute small">Median daily traded value per stock · 50-day and 200-day averages · last 12 months</span></div>
  <div class="liqG">${ks.map(k=>{const L=TR.india[k].liq,c=LQC[L.sig]||LQC.n,l=LQL[L.liq]||LQL.flat,pr={up:'above',down:'below',flat:'near'}[L.price]||'near';
@@ -978,8 +978,13 @@ function renderLiq(){const box=$('#liqBox');if(!box||!TR||!TR.india)return;const
   return `${ticks}<text x="${m.l}" y="${H-4}" font-size="10" fill="${css('--mute')}">${dl(0)}</text><text x="${W-m.r}" y="${H-4}" text-anchor="end" font-size="10" fill="${css('--mute')}">${dl(n-1)}</text>
   <path d="${line(L.a100,W,H,m,mn,mx,n)}" fill="none" stroke="#d4a537" stroke-width="2"/><path d="${line(L.a20,W,H,m,mn,mx,n)}" fill="none" stroke="#5b8fd6" stroke-width="2.2"/>`})})}
 let LQH=null,lqChart=null,lqCur='small',lqRange=0;
+/* Liquidity is members-only (11 Dec 2026): it is not in the public files; it loads from Supabase (table member_feed) after login */
+let LQX=null;
+async function feedGet(key){if(!SB)throw 0;const {data:{session}}=await SB.auth.getSession();if(!session)throw 'nosess';const {data,error}=await SB.from('member_feed').select('value').eq('key',key).maybeSingle();if(error||!data)throw 0;return data.value}
+async function liqMem(){if(!SB||!TR||!TR.india||LQX)return;try{const c=await feedGet('liq_cards');if(!member)return;LQX=c;['small','mid','large'].forEach(k=>{if(TR.india[k]&&c[k])TR.india[k].liq=c[k]})}catch(e){if(member&&e!=='nosess')LQX=false}renderLiq()}
+function liqClear(){LQX=null;LQH=null;if(TR&&TR.india)for(const k in TR.india)delete TR.india[k].liq;const b=$('#liqBox');if(b){b.innerHTML='';b.hidden=true}}
 async function liqOpen(k){lqCur=k||lqCur;const d=$('#liqD');if(!d.open)d.showModal();$('#liqChart').innerHTML='<p class="mute" style="padding:16px">Loading the full history…</p>';
- try{if(!LQH)LQH=await fetch('liquidity.json').then(r=>{if(!r.ok)throw 0;return r.json()});await loadLW()}catch(e){$('#liqChart').innerHTML='<p class="mute" style="padding:16px">The full history is not ready yet. It appears after the next data update.</p>';return}
+ try{if(!LQH)LQH=await feedGet('liq_hist');await loadLW()}catch(e){$('#liqChart').innerHTML='<p class="mute" style="padding:16px">The full history could not load. Please make sure you are logged in, then try again.</p>';return}
  liqDraw()}
 function liqDraw(){const H=LQH&&LQH[lqCur],box=$('#liqChart');$$('#liqDI [data-lqi]').forEach(b=>b.classList.toggle('ghost',b.dataset.lqi!==lqCur));$$('#liqDR [data-lqr]').forEach(b=>b.classList.toggle('ghost',+b.dataset.lqr!==lqRange));
  if(!H||!H.d||!H.d.length){box.innerHTML='<p class="mute" style="padding:16px">No history for this index yet.</p>';return}
@@ -998,7 +1003,7 @@ function liqDraw(){const H=LQH&&LQH[lqCur],box=$('#liqChart');$$('#liqDI [data-l
 document.addEventListener('click',e=>{const o=e.target.closest('[data-lqopen]');if(o){liqOpen(o.dataset.lqopen);return}
  const i=e.target.closest('[data-lqi]');if(i){lqCur=i.dataset.lqi;liqDraw();return}const r=e.target.closest('[data-lqr]');if(r){lqRange=+r.dataset.lqr;liqDraw();return}
  if(e.target.closest('#liqD [data-close]')||e.target===$('#liqD'))$('#liqD').close()});
-fetch('trends.json').then(r=>r.json()).then(t=>{TR=t;updLine(t);buildBH();renderLiq();if(t.global&&t.global.length)renderGlob(t.global,t.global_asof);moodLine();topSubs()}).catch(()=>{$('#indNote').textContent='Trend data could not load. Please refresh the page.'});
+fetch('trends.json').then(r=>r.json()).then(t=>{TR=t;updLine(t);buildBH();if(member)liqMem();if(t.global&&t.global.length)renderGlob(t.global,t.global_asof);moodLine();topSubs()}).catch(()=>{$('#indNote').textContent='Trend data could not load. Please refresh the page.'});
 const bhM={l:44,r:16,t:12,b:28};
 const bhDraw=fig('#bhSvg',(W,H)=>{if(!BH)return'';const m=bhM,n=vb-va,X=i=>m.l+(i-va)/n*(W-m.l-m.r),Y=p=>m.t+(1-p/100)*(H-m.t-m.b);
  const band=(a,b,c)=>`<rect x="${m.l}" y="${Y(b)}" width="${W-m.l-m.r}" height="${Y(a)-Y(b)}" fill="${css(c)}" opacity=".09"/>`;
@@ -1203,7 +1208,7 @@ function wlView(s){const T=s.t,mem=(s.members||[]).map(m=>{const v=(T.mem||{})[m
 
 /* login */
 let D=null,member=false;
-const setMember=v=>{member=v;try{v?sessionStorage.setItem('dy_member','1'):sessionStorage.removeItem('dy_member')}catch(e){}$$('.member').forEach(e=>e.classList.toggle('hide',!v));$$('.pub,.pubsec').forEach(e=>e.classList.toggle('hide',v));document.body.classList.toggle('mem',v);$('#loginBtn').classList.toggle('hide',v);$('#signupBtn').classList.toggle('hide',v);$('#portfolio').classList.toggle('hide',!v);$('#term').classList.toggle('hide',!v);$('#wealth').classList.add('hide');$('#admin').classList.add('hide');if(!v||!ADM)$$('.adminOnly').forEach(e=>e.classList.add('hide'));if(v){terminal();memRoute()}else $('#top').classList.remove('hide')};
+const setMember=v=>{const was=member;member=v;if(!v)liqClear();else if(!was)setTimeout(()=>{if(LQX===false)LQX=null;liqMem();renderLiq()},0);try{v?sessionStorage.setItem('dy_member','1'):sessionStorage.removeItem('dy_member')}catch(e){}$$('.member').forEach(e=>e.classList.toggle('hide',!v));$$('.pub,.pubsec').forEach(e=>e.classList.toggle('hide',v));document.body.classList.toggle('mem',v);$('#loginBtn').classList.toggle('hide',v);$('#signupBtn').classList.toggle('hide',v);$('#portfolio').classList.toggle('hide',!v);$('#term').classList.toggle('hide',!v);$('#wealth').classList.add('hide');$('#admin').classList.add('hide');if(!v||!ADM)$$('.adminOnly').forEach(e=>e.classList.add('hide'));if(v){terminal();memRoute()}else $('#top').classList.remove('hide')};
 function navHL(k){$$('nav .member[href]').forEach(a=>a.style.color=a.getAttribute('href')==k?'var(--gold)':'')}
 function memRoute(){if(!member)return;setTimeout(onbRender,0);const home=location.hash=='#home'||location.hash=='#top',wh=location.hash=='#wealth',ad=location.hash=='#admin'&&!!ADM;$('#top').classList.toggle('hide',!home);$('#trends').classList.toggle('hide',!home);$('#portfolio').classList.toggle('hide',home||wh||ad);$('#term').classList.toggle('hide',home||wh||ad);$('#wealth').classList.toggle('hide',!wh);$('#admin').classList.toggle('hide',!ad);if(wh)wlRender();if(ad)admRender();navHL(home?'#home':wh?'#wealth':ad?'#admin':$('[data-p="pf"]').classList.contains('hide')?'#portfolio':'#profile');requestAnimationFrame(()=>{draws.forEach(f=>f());scrollTo(0,0)})}
 const openLogin=()=>{if(member){location.hash='#portfolio';memRoute()}else $('#loginD').showModal()};
@@ -1990,7 +1995,7 @@ if(SB){
   if(p1!==$('#rPw2').value){m.innerHTML='<span class="dn">The two passwords do not match.</span>';return}
   m.textContent='Saving…';const {error}=await SB.auth.updateUser({password:p1});$('#rPw1').value=$('#rPw2').value='';
   if(error){m.innerHTML=`<span class="dn">${esc(error.message)}</span>`;return}m.innerHTML='<span class="up">Password changed. You are logged in.</span>';setTimeout(()=>{$('#resetD').close();toast('🔒 New password saved.')},1200)});
- SB.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY'&&!rstOn)setTimeout(()=>{const l=$('#loginD');if(l.open)l.close();$('#resetD').showModal()},500);if(ev==='SIGNED_OUT')leave();if(ev==='SIGNED_IN'&&session&&uid!==session.user.id&&D)enter(session.user).then(()=>{if(!/#(home|portfolio)/.test(location.hash)){location.hash='#portfolio'}memRoute()})});
+ SB.auth.onAuthStateChange((ev,session)=>{if(session&&member&&!LQX&&/^(SIGNED_IN|INITIAL_SESSION|TOKEN_REFRESHED)$/.test(ev)){LQX=null;setTimeout(liqMem,300)}if(ev==='PASSWORD_RECOVERY'&&!rstOn)setTimeout(()=>{const l=$('#loginD');if(l.open)l.close();$('#resetD').showModal()},500);if(ev==='SIGNED_OUT')leave();if(ev==='SIGNED_IN'&&session&&uid!==session.user.id&&D)enter(session.user).then(()=>{if(!/#(home|portfolio)/.test(location.hash)){location.hash='#portfolio'}memRoute()})});
  window.__dyCloud=async()=>{const {data}=await SB.auth.getSession();if(data.session)await enter(data.session.user);else{try{sessionStorage.removeItem('dy_member')}catch(e){}if(member)leave()}};
 }
 // ================= Help chat bot (4 Dec 2026): instant answers about using Dhanyaatra, no AI, no cost =================

@@ -59,6 +59,9 @@ jobs:
       - name: Trends (India breadth and global signals)
         id: trends
         if: steps.new.outputs.go == 'true'
+        env:   # liquidity is members-only: saved to Supabase, not to the public files
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: python scripts/build_trends.py --lists tw/data/index_lists ${{ github.event.inputs.full == 'true' && '--full' || '' }}
         continue-on-error: true
       - name: Charts for the MR list (Monthly Removed) from Yahoo
@@ -74,7 +77,6 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add data.json sectors.json charts trends/lists .sync/robot-commit.txt
           if [ -f trends.json ]; then git add trends.json; fi
-          if [ -f liquidity.json ]; then git add liquidity.json; fi
           git diff --cached --quiet || git commit -m "Update data from technofunda-watchlist"
           git push
       - uses: actions/setup-python@v5
