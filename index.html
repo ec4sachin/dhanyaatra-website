@@ -449,8 +449,9 @@ details summary{min-height:28px!important}
 #stockD .dh p.small,#secD #secCnt{color:#dbeafe!important}
 #secD #secPrev,#secD #secNext{color:#fff!important;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.55)}
 .bizcat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px}.bizcat>.cs{border-top:0;padding-top:0;margin-top:0}
-.bizcat>.cs+.cs{border-left:1px solid var(--line);padding-left:16px}
-@media(max-width:760px){.bizcat{grid-template-columns:1fr}.bizcat>.cs+.cs{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:10px}}
+.bizcat>.cs+.cs{border-left:1px solid var(--line);padding-left:16px}.bizcat>div>.cs:first-child{border-top:0;padding-top:0;margin-top:0}.bizcat>div+.cs{border-left:1px solid var(--line);padding-left:16px;border-top:0;padding-top:0;margin-top:0}
+@media(max-width:760px){.bizcat{grid-template-columns:1fr}.bizcat>.cs+.cs,.bizcat>div+.cs{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:10px}}
+.nv span span{padding:0;border:0;background:none;font-size:inherit}.cs.mg{margin-top:12px}.mgl{margin:4px 0 6px 18px;padding:0;font-size:13.5px}.mgl li{margin:2px 0}.sun.lo{background:color-mix(in srgb,var(--dn) 15%,transparent);color:var(--dn);border-color:transparent}
 .cs h5{margin:12px 0 4px;font:700 13px Poppins,sans-serif;color:var(--ink)}.bizcat p.about{font-size:14px}
 .sunl{margin:4px 0 0;padding-left:20px;font-size:12.5px;color:var(--mute)}.sunl li.me{color:var(--ink);font-weight:700}
 .wl-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
@@ -1291,6 +1292,31 @@ function bizHTML(sym){
     ${me ? `<div class="how">Why this rank: ${esc(me.why)}</div>` : ""}` : ""}
     ${list ? `<details><summary class="how">All ${(BIZ().list || []).length} sectors ranked (${esc(BIZ().as_of || "")})</summary><ol class="sunl">${list}</ol><div class="how">${esc(BIZ().how || "")}</div></details>` : ""}</div>`;
 }
+// Management (robot 14 Dec 2026): data.json "mgmt" from the robot's data/management.json {CODE: {score 1-10, verdict,
+//   promoters: [{name, role, note}], pledge, track, integrity, flags, walk_talk, walk: kept|partly|missed, other_cos, other_count, sources, date}}.
+//   Promoter holding and its 1-year change come from Screener (D.fund).
+const MGMT = () => (D && D.mgmt) || {};
+const mgCls = s => s >= 7 ? "hi" : s >= 4 ? "mid" : "lo";
+function mgmtHTML(sym){
+  const m = MGMT()[sym], f = (D.fund || {})[sym] || {};
+  const ph = num(f.promoter_holding), pc = num(f.promoter_change_1y);
+  const hold = ph == null ? "" : `<div class="nv"><span>Promoter holding <b>${ph.toFixed(1)}%</b>${pc == null ? "" : ` <span class="${pc > 0 ? "up" : pc < 0 ? "down" : "mut"}">(${pc > 0 ? "+" : ""}${pc.toFixed(1)} pts in 1 year)</span>`}${m && m.pledge ? ` · pledged: <b>${esc(m.pledge)}</b>` : ""}</span></div>`;
+  if (!m) return `<div class="cs mg"><h4>Management</h4>${hold}<div class="mut">Management review not written yet – about 30 stocks are added each day.</div></div>`;
+  const W = {kept: ["✅", "Delivers what it promises"], partly: ["🟡", "Partly delivers"], missed: ["⚠", "Often misses its promises"]}[m.walk] || null;
+  const oc = Array.isArray(m.other_cos) ? m.other_cos : [], pr = Array.isArray(m.promoters) ? m.promoters : [], fl = Array.isArray(m.flags) ? m.flags : [];
+  const src = (Array.isArray(m.sources) ? m.sources : []).slice(0, 6).map(x => `<a href="${esc(safeUrl(x[1]))}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(" · ");
+  return `<div class="cs mg"><h4>Management ${m.score != null ? `<span class="sun ${mgCls(m.score)}" title="Management score (track record, integrity, walk the talk)">👤 ${esc(m.score)}/10</span>` : ""}</h4>
+    ${m.verdict ? `<p><b>${hl(m.verdict)}</b></p>` : ""}
+    ${pr.length ? `<h5>Promoters / key people</h5><ul class="mgl">${pr.map(p => `<li><b>${esc(p.name)}</b>${p.role ? ` – ${esc(p.role)}` : ""}${p.note ? `: ${hl(p.note)}` : ""}</li>`).join("")}</ul>` : ""}
+    ${hold}
+    ${m.track ? `<h5>Performance / track record</h5><p>${hl(m.track)}</p>` : ""}
+    ${m.walk_talk ? `<h5>Walk the talk ${W ? `<span title="${W[1]}">${W[0]} ${W[1]}</span>` : ""}</h5><p>${hl(m.walk_talk)}</p>` : ""}
+    ${m.integrity ? `<h5>Integrity &amp; governance</h5><p>${hl(m.integrity)}</p>` : ""}
+    ${fl.length ? `<div class="how down">${fl.map(x => "⚠ " + esc(x)).join("<br>")}</div>` : ""}
+    <h5>Promoter's other companies${m.other_count != null ? ` (${esc(m.other_count)})` : oc.length ? ` (${oc.length})` : ""}</h5>
+    ${oc.length ? `<ul class="mgl">${oc.map(o => `<li>${esc(o.name)}${o.listed ? ` <span class="mut">(${esc(o.listed)})</span>` : ""}${o.note ? ` – ${esc(o.note)}` : ""}</li>`).join("")}</ul>` : `<div class="mut">None found</div>`}
+    <div class="how">Written ${esc(m.date || "")} from annual reports, filings, concalls and news${src ? ": " + src : ""}. Not investment advice.</div></div>`;
+}
 // Next Quarter Expected Numbers (1 Dec 2026). Same quarter last year (base) x expected growth.
 //  1. Claude's forecast in data/catalysts.json "nextq" (from concall / investor PPT / annual report), when written
 //  2. else management guidance in the catalyst note: revenue growth (FY % or ₹ cr vs last FY), EBITDA margin (= OPM),
@@ -1389,8 +1415,9 @@ function nextQBlock(r, f, k, word){
     `</div><div class="how">Estimate, not reported numbers — ${esc(x.basis)}.${x.note ? " " + hl(x.note) : ""}</div></div>`);
 }
 function catBox(r){const k=CATS()[r.symbol],f=(D.fund||{})[r.symbol],st=qStats(f);
- const b=(BIZ().stocks||{})[r.symbol],sc=b?b.score||0:null;
- const bizHead=`Business${sc==null?'':` <span class="sun ${sunCls(sc)}" title="${b.rank?'Sunrise rank #'+b.rank+' of '+(BIZ().list||[]).length+': '+esc(b.name)+(b.by==='company'?' (placed by what it sells)':''):'Sector not ranked yet'}">☀ ${sunTxt(sc)}/10</span>`}`;
+ const b=(BIZ().stocks||{})[r.symbol],sc=b?b.score||0:null,mo=MGMT()[r.symbol];
+ const mg=mo&&mo.score!=null?` <span class="sun ${mgCls(mo.score)}" title="Management score – tap for details">👤 ${esc(mo.score)}/10</span>`:'';
+ const bizHead=`Business${sc==null?'':` <span class="sun ${sunCls(sc)}" title="${b.rank?'Sunrise rank #'+b.rank+' of '+(BIZ().list||[]).length+': '+esc(b.name)+(b.by==='company'?' (placed by what it sells)':''):'Sector not ranked yet'}">☀ ${sunTxt(sc)}/10</span>`}${mg}`;
  const subTxt=b&&b.sub?`<span class="sb">${esc(b.sub)}</span> · `:'';
  if(!(k&&k.text)&&!(st&&st.last)){const about=f&&f.about;if(!b&&!about)return `<div class="wcat none">Business, catalyst and results not available yet</div>`;
   return `<button class="wcat" data-open="${esc(r.symbol)}" data-tab="cat" aria-label="Business and catalyst of ${esc(r.name||r.symbol)}"><span class="ct">${bizHead} / Catalyst · tap for details</span><span class="cx">${subTxt}${about?esc(about):'Catalyst not written yet'}</span></button>`}
@@ -1443,7 +1470,7 @@ function catHTML(r){const sym=r.symbol,k=CATS()[sym]||{},f=(D.fund||{})[sym],st=
  const tgt=!pt?'':`<div class="cs"><h4>Price Target Expected</h4>${pt.avoid?`<div class="ptv down">Don't invest</div><div class="how">${pt.slow?`TTM profit growth ${pctTxt(pt.g)} is below 20%, and the latest quarter's profit growth ${pctTxt(pt.q)} is not above 35%.`:pt.noPeg?`TTM profit growth ${pctTxt(pt.g)}: profit is not growing, so there is no PEG.`:`TTM PEG ${pegTxt} is above 3 (TTM profit growth ${pctTxt(pt.g)}).`}</div>`
   :pt.price?`<div class="ptv">${fmtINR(Math.round(pt.price))} ${pt.up==null?'':`<small class="${pt.up>=0?'up':'dn'}" style="font-size:13px">${pctTxt(pt.up)} vs ${fmtINR(num(r.last_close))}</small>`}</div><div class="how">= current P/E ${f2(pt.pe)} × ${PT_RULES[pt.band]} = ${f2(pt.pe)} × ₹${f2(pt.eps)}<br>Latest EPS ₹${f2(pt.L)} (${esc(st.last.t)}), previous EPS ₹${f2(pt.P)} (${esc(st.prev?st.prev.t:'')})${st.half?' (half-year EPS ÷ 2)':''} · TTM profit growth ${pctTxt(pt.g)}${pt.qSaved?` (below 20%, but latest quarter +${pt.q.toFixed(0)}% is above 35%)`:''} · TTM PEG ${pegTxt}</div>`
   :`<div class="mut">Not available: ${esc(pt.why)}</div>`}<div class="how">Rule: PEG ≤ 0.5 → P/E × (latest EPS × 4 + previous × 2) · 0.5–1 → P/E × (latest × 4 + previous × 1) · 1–3 → P/E × (latest × 4) · above 3 → Don't invest. TTM profit growth below 20% → Don't invest, unless the latest quarter's profit growth is above 35%.</div></div>`;
- return `<div class="bizcat">${bizHTML(sym)}<div class="cs"><h4>Catalyst</h4>${k.text?`<p>${hl(k.text)}</p>`:'<div class="mut">Not written yet.</div>'}${k.structural?`<h5>Strong structural changes</h5><p>${hl(k.structural)}</p>`:''}${k.text?guideHTML(k.guide,f,k.ob):''}</div></div>${annHTML(sym,k)}${st?nextQBlock(r,f,k,word)+qBlock(`Latest ${word} Numbers`,st.last,st.prev)+qBlock(`Previous ${word} Numbers`,st.prev,null):''}${tgt}
+ return `<div class="bizcat"><div>${bizHTML(sym)}${mgmtHTML(sym)}</div><div class="cs"><h4>Catalyst</h4>${k.text?`<p>${hl(k.text)}</p>`:'<div class="mut">Not written yet.</div>'}${k.structural?`<h5>Strong structural changes</h5><p>${hl(k.structural)}</p>`:''}${k.text?guideHTML(k.guide,f,k.ob):''}</div></div>${annHTML(sym,k)}${st?nextQBlock(r,f,k,word)+qBlock(`Latest ${word} Numbers`,st.last,st.prev)+qBlock(`Previous ${word} Numbers`,st.prev,null):''}${tgt}
  <p class="note">Green = important point, or better than the ${word.toLowerCase()} before. Numbers: Screener ${esc((f&&f.basis)||'')} results${f&&f.as_of?' as read on '+esc(f.as_of):''}. ${k.text?`Catalyst written ${esc(k.date||'')}${src?' · Sources: '+src:''}.`:''} Not investment advice.</p>`}
 /* positions (this browser only) */
 let POS={};try{POS=JSON.parse(localStorage.getItem('dy_pos')||'{}')||{}}catch(e){POS={}}

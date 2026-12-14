@@ -155,6 +155,13 @@ try:
 except Exception as e:
     print("Scorecard not built:", e)
     data["score"] = {}
+# Management notes (robot 14 Dec 2026, data/management.json written by Claude): score, promoters, track record, ...
+try:
+    mg = load("management.json", {}) or {}
+    data["mgmt"] = {k: v for k, v in mg.items() if (k in syms or k in mrs) and isinstance(v, dict)}
+except Exception as e:
+    print("Management notes not built:", e)
+    data["mgmt"] = {}
 shutil.copyfile(os.path.join(SRC, "docs", "sectors.json"), os.path.join(OUT, "sectors.json"))
 json.dump(data, open(os.path.join(OUT, "data.json"), "w"), separators=(",", ":"))
 print(f"data.json: {len(wl['SP'])} SP, {len(wl['DT'])} DT, {len(wl['MR'])} MR, {len(have)} charts, as of {data['asof']}")
