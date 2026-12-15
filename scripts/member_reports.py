@@ -219,7 +219,7 @@ def weekly_email(name, trades, sts, frm, to, T):
     sl = "".join(f"<li>{html.escape(t['name'])} — {x['qty']} @ {px(x['price'])}, {html.escape(str(x.get('reason') or 'exit'))}: <b style='color:{col(x['pnl'])};white-space:nowrap'>{inr(x['pnl'], True)}</b></li>" for t, x in sells) or "<li>No exits this week</li>"
     ml = "".join(f"<li>{html.escape(x)}</li>" for x in market_line(T))
     body = f"""<div style="font-family:Arial,sans-serif;max-width:600px;color:#0f1b2d">
-<div style="background:#0b1f3a;color:#fff;padding:16px 20px;border-radius:10px 10px 0 0"><b style="font-size:20px">Dhanyaatra</b> <span style="color:#d4a537">· weekly report</span><br><span style="color:#c9d3e3;font-size:13px">{nice(frm)} – {nice(to)}</span></div>
+<div style="background:#0b1f3a;color:#fff;padding:16px 20px;border-radius:10px 10px 0 0"><img src="{SITE.rstrip('/')}/img/icon-192.png" width="30" height="30" alt="" style="vertical-align:middle;border-radius:7px;margin-right:6px"><b style="font-size:20px;vertical-align:middle"><span style="color:#d4a537">Dhan</span>yaatra</b> <span style="color:#d4a537">· weekly report</span><br><span style="color:#c9d3e3;font-size:13px">{nice(frm)} – {nice(to)}</span></div>
 <div style="border:1px solid #e2e6ee;border-top:0;padding:16px 20px;border-radius:0 0 10px 10px">
 <p>Namaste {html.escape(name or '')},</p>
 <p style="font-size:16px"><b>Your week:</b> {len(buys)} buy{'s' if len(buys) != 1 else ''}, {len(sells)} exit{'s' if len(sells) != 1 else ''}, booked P&amp;L <b style="color:{col(wk)}">{inr(wk, True)}</b>.</p>
