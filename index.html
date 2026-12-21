@@ -453,7 +453,7 @@ details summary{min-height:28px!important}
 .bizcat>.cs+.cs{border-left:1px solid var(--line);padding-left:16px}.bizcat>div>.cs:first-child{border-top:0;padding-top:0;margin-top:0}.bizcat>div+.cs{border-left:1px solid var(--line);padding-left:16px;border-top:0;padding-top:0;margin-top:0}
 @media(max-width:760px){.bizcat{grid-template-columns:1fr}.bizcat>.cs+.cs,.bizcat>div+.cs{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:10px}}
 .nv span span{padding:0;border:0;background:none;font-size:inherit}.cs.mg{margin-top:12px}.mgl{margin:4px 0 6px 18px;padding:0;font-size:13.5px}.mgl li{margin:2px 0}.sun.lo{background:color-mix(in srgb,var(--dn) 15%,transparent);color:var(--dn);border-color:transparent}
-.mgv{margin:4px 0 6px}.mgr{display:flex;gap:8px;font-size:13px;line-height:1.4;padding:3px 0;border-top:1px dashed var(--line)}.mgk{flex:0 0 118px;color:var(--mute);white-space:nowrap}.mgp{font-size:11px;font-weight:500;margin-left:6px;letter-spacing:.5px}.mgd{margin-top:6px}.mgd summary{cursor:pointer;color:var(--mute);font-size:12px}.cs.mg .down{color:var(--dn)}.cs.mg .up{color:var(--up)}
+.mgv{margin:4px 0 6px}.mgr{display:flex;gap:8px;font-size:13px;line-height:1.4;padding:3px 0;border-top:1px dashed var(--line)}.mgk{flex:0 0 118px;color:var(--mute);white-space:nowrap}.mgp{font-size:11px;font-weight:500;margin-left:6px;letter-spacing:.5px}.mgd{margin-top:6px}.mgd summary{cursor:pointer;color:var(--mute);font-size:12px}.mgt{font-size:12px;border-collapse:collapse;margin:2px 0}.mgt td{padding:1px 8px 1px 0}.mgw{font-size:12px;margin:3px 0}.bxp{font-size:13px;margin:4px 0}.cs.mg .down{color:var(--dn)}.cs.mg .up{color:var(--up)}
 .cs h5{margin:12px 0 4px;font:700 13px Poppins,sans-serif;color:var(--ink)}.bizcat p.about{font-size:14px}
 .sunl{margin:4px 0 0;padding-left:20px;font-size:12.5px;color:var(--mute)}.sunl li.me{color:var(--ink);font-weight:700}
 .wl-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
@@ -1286,59 +1286,172 @@ function tgtChip(r){const f=(D.fund||{})[r.symbol],pt=f&&priceTarget(r,f);if(!pt
 const BIZ = () => (D && D.biz) || {};
 const sunCls = s => s >= 7 ? "hi" : s >= 4 ? "mid" : "";
 const sunTxt = s => (+s).toFixed(1).replace(/\.0$/, "");
+// Score helpers (robot 18 Dec 2026): fixed-checklist scores built by the robot. Half points show as ◐.
+const scDots = (v, n) => { v = num(v); if (v == null) return "–"; let o = ""; for (let i = 1; i <= n; i++) o += v >= i ? "●" : v >= i - 0.5 ? "◐" : "○"; return o; };
+const scArr = a => Array.isArray(a) ? a : [];
+const scParts = (PARTS, P, Y) => `<span class="mut mgp">${PARTS.map(([k, l, n]) => `<span title="${esc(l)} ${P[k] == null ? "not scored yet" : esc(P[k]) + "/" + n}: ${esc(scArr(Y[k]).join(" · "))}">${esc(l.split(" ")[0])} ${scDots(P[k], n)}</span>`).join(" · ")}</span>`;
+const scHow = (title, PARTS, P, Y) => `<h5>${title}</h5>${PARTS.map(([k, l, n]) => `<div class="mgw"><b>${esc(l)} ${P[k] == null ? "–" : esc(P[k])}/${n}</b>${scArr(Y[k]).length ? "<br>" + scArr(Y[k]).map(esc).join("<br>") : ""}</div>`).join("")}`;
+const scWhy = (Y, k) => esc((scArr(Y[k])[0] || "").replace(/^[-+]?[\d.]+:?\s*/, ""));
+const scRow = (icon, label, txt) => txt ? `<div class="mgr"><span class="mgk">${icon} ${label}</span><span>${txt}</span></div>` : "";
+const scSrc = a => scArr(a).slice(0, 6).map(x => `<a href="${esc(safeUrl(x[1]))}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(" · ");
+// Business quality (robot 18 Dec 2026): D.bnote[CODE] = the robot's "Business notes" (overview, brief, facts: segments,
+// export %, customers, peers, tailwinds, risks), D.bzsc[CODE] = fixed checklist {total, parts{moat 0-3, runway 0-2,
+// revenue 0-2, pricing 0-2, risks 0-1}, why, exposure_pct, sunrise_eff, stale}
+const BNOTE = () => (D && D.bnote) || {}, BZSC = () => (D && D.bzsc) || {};
+const BZ_PARTS = [["moat", "Moat", 3], ["runway", "Growth runway", 2], ["revenue", "Revenue quality", 2], ["pricing", "Pricing power & model", 2], ["risks", "Risks", 1]];
+const bzScore = sym => { const x = BZSC()[sym]; return x && x.total != null ? x.total : null; };
 function bizHTML(sym){
-  const b = (BIZ().stocks || {})[sym], f = (D.fund || {})[sym], about = f && f.about;
+  const b = (BIZ().stocks || {})[sym], f = (D.fund || {})[sym] || {}, N = BNOTE()[sym], S = BZSC()[sym] || {};
+  const X = (N && N.facts) || {}, B = (N && N.brief) || {}, P = S.parts || {}, Y = S.why || {};
   const sc = b ? b.score || 0 : null;
   const list = (BIZ().list || []).map(s => `<li class="${b && b.rank === s.rank ? "me" : ""}" title="${esc(s.why)}">${esc(s.name)} — ${sunTxt(s.score)}/10</li>`).join("");
   const me = b && b.rank ? (BIZ().list || []).find(s => s.rank === b.rank) : null;
-  return `<div class="cs"><h4>Business Overview</h4>
-    ${about ? `<p class="about">${esc(about)}</p>` : `<div class="mut">Company description appears after the robot reads its Screener page (60 stocks a day).</div>`}
+  const total = bzScore(sym), hasP = Object.keys(P).length > 0;
+  const head = `Business Overview ${total != null ? `<span class="sun ${mgCls(total)}" title="Business quality: moat 0-3 + growth runway 0-2 + revenue quality 0-2 + pricing power &amp; model 0-2 + risks 0-1 (fixed checklist)">🏭 ${esc(total)}/10</span>` : ""} ${hasP ? scParts(BZ_PARTS, P, Y) : ""}`;
+  const about = N && N.overview ? N.overview : f.about;
+  const seg = scArr(X.segments).filter(x => x && x.name);
+  const segTbl = seg.length ? `<table class="mgt"><tr class="mut"><td>Segment / product</td><td>Share</td><td>Growth</td></tr>${seg.map(x => `<tr><td>${esc(x.name)}</td><td><b>${x.pct != null ? esc(x.pct) + "%" : "–"}</b></td><td>${x.growth != null ? `<span class="${x.growth >= 0 ? "up" : "down"}">${x.growth > 0 ? "+" : ""}${esc(x.growth)}%</span>` : "–"}</td></tr>`).join("")}</table>` : "";
+  const geo = num(X.export_pct) != null ? `Domestic ${esc(+(100 - X.export_pct).toFixed(1))}% · Export ${esc(X.export_pct)}%` : "";
+  const cust = [X.customer_type ? esc(X.customer_type) : "", X.top5_customers_pct != null ? `top 5 customers ${esc(X.top5_customers_pct)}%` : "", X.govt_pct ? `government ${esc(X.govt_pct)}%` : ""].filter(Boolean).join(" · ");
+  const expo = S.exposure_pct != null && sc != null ? `<div class="bxp">Sunrise exposure <b>${esc(S.exposure_pct)}%</b> of revenue → effective <b>${sunTxt(S.sunrise_eff || 0)}/10</b> <span class="mut">(sector ${sunTxt(sc)}/10 × ${esc(S.exposure_pct)}%)</span></div>` : "";
+  const robot = [["OPM avg / swing (yrs)", f.bz_opm_avg != null ? `${f.bz_opm_avg}% / ±${f.bz_opm_sd} (${f.bz_opm_years})` : null], ["Margin in FY22-23 cost spike", f.bz_pricing != null ? (f.bz_pricing > 0 ? "+" : "") + f.bz_pricing + " pts" : null],
+    ["Years sales fell", f.bz_sales_down != null ? `${f.bz_sales_down} of ${f.bz_sales_years}` : null], ["Sales per ₹1 of plant", f.bz_asset_turn], ["Working capital days", f.working_capital_days]]
+    .filter(x => x[1] != null).map(x => `<tr><td>${x[0]}</td><td><b>${esc(x[1])}</b></td></tr>`).join("");
+  const ul = (t, a) => scArr(a).length ? `<h5>${t}</h5><ul class="mgl">${scArr(a).map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+  const risks = scArr(X.risks), peers = scArr(X.peers);
+  return `<div class="cs"><h4>${head}</h4>
+    ${about ? `<p class="about">${esc(about)}</p>` : `<div class="mut">Company description appears after the robot reads its Screener page.</div>`}
+    ${N ? `${scRow("🧩", "Revenue mix", segTbl ? "" : esc(B.mix || ""))}${segTbl}
+      ${scRow("🌍", "Markets", [geo, cust].filter(Boolean).join(" · "))}
+      ${scRow("🏰", "Moat", esc(B.moat || "") || scWhy(Y, "moat"))}
+      ${scRow("🚀", "Runway", esc(B.runway || "") || scWhy(Y, "runway"))}
+      ${scRow("📒", "Visibility", esc(B.visibility || "") || scWhy(Y, "revenue"))}
+      ${scRow("💲", "Pricing power", esc(B.pricing || "") || scWhy(Y, "pricing"))}
+      ${scRow(risks.length ? "⚠" : "✅", "Risks", esc(risks.slice(0, 2).join("; ")) || "No big risk found")}`
+      : `<div class="mut">Business checklist not written yet – more stocks are added every day.</div>`}
     ${b ? `<h5>Sub-sector</h5><div class="nv"><span>${esc(b.sector)} › <b>${esc(b.sub)}</b></span></div>
-    <h5>Sunrise sector score</h5><div class="ptv">${sunTxt(sc)}/10 <span class="sun ${sunCls(sc)}">${b.rank ? "rank #" + b.rank + " of " + (BIZ().list || []).length + " · " + esc(b.name) : "not ranked yet"}</span></div>
+    <h5>Sunrise sector score</h5><div class="ptv">${sunTxt(sc)}/10 <span class="sun ${sunCls(sc)}">${b.rank ? "rank #" + b.rank + " of " + (BIZ().list || []).length + " · " + esc(b.name) : "not ranked yet"}</span></div>${expo}
     ${b.by === "company" ? `<div class="how">Placed by what the company really sells: ${esc(b.why || "")}</div>` : ""}
     ${me ? `<div class="how">Why this rank: ${esc(me.why)}</div>` : ""}` : ""}
-    ${list ? `<details><summary class="how">All ${(BIZ().list || []).length} sectors ranked (${esc(BIZ().as_of || "")})</summary><ol class="sunl">${list}</ol><div class="how">${esc(BIZ().how || "")}</div></details>` : ""}</div>`;
+    <details class="mgd"><summary>Full business details</summary>
+      ${hasP ? scHow("How the business score was made (fixed checklist)", BZ_PARTS, P, Y) : ""}
+      ${robot ? `<h5>Numbers the robot reads from Screener</h5><table class="mgt">${robot}</table>` : ""}
+      ${N && N.moat ? `<h5>Moat &amp; competition</h5><p>${hl(N.moat)}</p>` : ""}
+      ${peers.length ? `<div class="how">Peers: ${esc(peers.join(", "))}${X.market_share_pct != null ? ` · market share ${esc(X.market_share_pct)}%` : ""}${X.market_rank != null ? ` · rank #${esc(X.market_rank)}` : ""}</div>` : ""}
+      ${N && N.runway ? `<h5>Growth runway</h5><p>${hl(N.runway)}</p>` : ""}
+      ${N && N.revenue_quality ? `<h5>Revenue quality &amp; visibility</h5><p>${hl(N.revenue_quality)}</p>` : ""}
+      ${ul("Tailwinds", X.tailwinds)}${ul("Risks", X.risks)}
+      ${N ? `<div class="how">Written ${esc(N.date || "")}${S.stale && S.stale !== "no note" ? ` · <span class="mut">refresh due: ${esc(S.stale)}</span>` : ""}${scSrc(N.sources) ? " · " + scSrc(N.sources) : ""}. Not investment advice.</div>` : ""}
+      ${list ? `<details><summary class="how">All ${(BIZ().list || []).length} sectors ranked (${esc(BIZ().as_of || "")})</summary><ol class="sunl">${list}</ol><div class="how">${esc(BIZ().how || "")}</div></details>` : ""}
+    </details></div>`;
 }
-// Management (robot 14 Dec 2026): data.json "mgmt" from the robot's data/management.json {CODE: {score 1-10, verdict,
-//   promoters: [{name, role, note}], pledge, track, integrity, flags, walk_talk, walk: kept|partly|missed, other_cos, other_count, sources, date}}.
-//   Promoter holding and its 1-year change come from Screener (D.fund).
-const MGMT = () => (D && D.mgmt) || {};
+// Management (robot 14 Dec 2026): data.json "mgmt" from the robot's data/management.json {CODE: {verdict, promoters, pledge,
+//   track, capital, integrity, flags, walk_talk, walk, accounts, other_cos, other_count, brief{track, capital, walk, integrity,
+//   accounts}, facts{walk_record, past_bad_cos, regulatory, pledge_pct, team, ...}, sources, date}}.
+// Score v2 (robot 18 Dec 2026): D.mgsc[CODE] = fixed checklist {total, parts{capability 0-2, capital 0-2, walk 0-2,
+//   integrity 0-3, accounts 0-1}, why, provisional, stale}. Promoter holding and robot numbers come from Screener (D.fund).
+const MGMT = () => (D && D.mgmt) || {}, MGSC = () => (D && D.mgsc) || {};
 const mgCls = s => s >= 7 ? "hi" : s >= 4 ? "mid" : "lo";
+const MG_PARTS = [["capability", "Capability", 2], ["capital", "Capital allocation", 2], ["walk", "Walk the talk", 2], ["integrity", "Integrity & governance", 3], ["accounts", "Accounting quality", 1]];
+function mgScore(sym){
+  const x = MGSC()[sym], m = MGMT()[sym];
+  if (x && x.total != null) return x.total;
+  return m && m.score != null && !(x && x.parts) ? m.score : null;
+}
 function mgmtHTML(sym){
-  // Short view (robot 15 Dec 2026): score with its 3 parts, one-line verdict, one line each for promoter & holding, track record,
-  // walk the talk, integrity and other companies; everything else under "Full details". m.brief {track, walk, integrity} and
-  // m.parts {track 0-3, walk 0-3, integrity 0-4} come from the robot's management notes.
-  const m = MGMT()[sym], f = (D.fund || {})[sym] || {};
+  const m = MGMT()[sym], f = (D.fund || {})[sym] || {}, S = MGSC()[sym] || {};
   const ph = num(f.promoter_holding), pc = num(f.promoter_change_1y);
   const holdTxt = ph == null ? "" : `Holding <b>${ph.toFixed(1)}%</b>${pc == null || Math.abs(pc) < 0.05 ? "" : ` <span class="${pc > 0 ? "up" : "down"}">${pc > 0 ? "▲" : "▼"}${Math.abs(pc).toFixed(1)}</span>`}`;
-  if (!m) return `<div class="cs mg"><h4>Management</h4>${holdTxt ? `<div class="mgr">${holdTxt}</div>` : ""}<div class="mut">Management review not written yet – about 30 stocks are added each day.</div></div>`;
+  const P = S.parts || {}, Y = S.why || {}, hasP = !!S.parts;
+  const robotNums = () => {
+    const it = [["Return on new capital (3y)", f.mg_inc_roce, "%"], ["ROCE now / 3y ago", f.roce != null ? f.roce + (f.mg_roce_3y_ago != null ? " / " + f.mg_roce_3y_ago : "") : null, "%"],
+      ["Cash conversion CFO/profit (5y)", f.cfo_to_profit_5y, ""], ["Other income / profit before tax", f.mg_other_inc_pct, "%"],
+      ["Capital work in progress", f.mg_cwip_pct, "%"], ["Dividend payout (3y avg)", f.mg_payout_3y, "%"],
+      ["Debtor days now / 3y ago", f.debtor_days != null ? f.debtor_days + (f.mg_debtor_days_3y_ago != null ? " / " + f.mg_debtor_days_3y_ago : "") : null, ""],
+      ["Promoter holding change 1y / 3y", pc != null ? pc + (f.mg_prom_change_3y != null ? " / " + f.mg_prom_change_3y : "") : null, " pts"]];
+    const rows = it.filter(x => x[1] != null).map(x => `<tr><td>${x[0]}</td><td><b>${esc(x[1])}${x[2]}</b></td></tr>`).join("");
+    return rows ? `<h5>Numbers the robot reads from Screener</h5><table class="mgt">${rows}</table>` : "";
+  };
+  const howScore = hasP ? scHow("How the score was made (fixed checklist)", MG_PARTS, P, Y) : "";
+  const total = mgScore(sym);
+  const head = `Management ${total != null ? `<span class="sun ${mgCls(total)}" title="Management score: capability 0-2 + capital allocation 0-2 + walk the talk 0-2 + integrity 0-3 + accounting 0-1 (fixed checklist)">👤 ${esc(total)}/10</span>` : ""}${S.provisional ? ` <span class="mut mgp" title="Scored partly from the older note format; it will be re-checked">provisional</span>` : ""} ${hasP ? scParts(MG_PARTS, P, Y) : ""}`;
+  if (!m) return `<div class="cs mg"><h4>${head}</h4>${holdTxt ? `<div class="mgr">${holdTxt}</div>` : ""}<div class="mut">Management review not written yet – more stocks are added every day (walk the talk and integrity need it).</div>
+    ${howScore || robotNums() ? `<details class="mgd"><summary>Robot part of the score</summary>${howScore}${robotNums()}</details>` : ""}</div>`;
   const short = (t, n = 110) => { t = String(t || "").replace(/==/g, ""); const s1 = t.split(/(?<=\.)\s/)[0]; return s1.length > n ? s1.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s1; };
-  const B = (m.brief && typeof m.brief === "object") ? m.brief : {}, P = (m.parts && typeof m.parts === "object") ? m.parts : {};
-  const dots = (v, n) => { v = num(v); if (v == null) return ""; v = Math.max(0, Math.min(n, Math.round(v))); return "●".repeat(v) + "○".repeat(n - v); };
+  const B = (m.brief && typeof m.brief === "object") ? m.brief : {}, X = (m.facts && typeof m.facts === "object") ? m.facts : {}, WR = X.walk_record || {};
   const W = {kept: "✅", partly: "🟡", missed: "⚠"}[m.walk] || "";
-  const oc = Array.isArray(m.other_cos) ? m.other_cos : [], pr = Array.isArray(m.promoters) ? m.promoters : [], fl = Array.isArray(m.flags) ? m.flags : [];
+  const nW = (+WR.kept || 0) + (+WR.partly || 0) + (+WR.missed || 0);
+  const walkTxt = (nW ? `<b>kept ${esc(WR.kept || 0)} of ${nW}</b>${WR.partly ? ` (+${esc(WR.partly)} partly)` : ""} · ` : "") + esc(B.walk || short(m.walk_talk));
+  const oc = scArr(m.other_cos), pr = scArr(m.promoters), fl = scArr(m.flags), bad = scArr(X.past_bad_cos), reg = scArr(X.regulatory), wi = scArr(WR.items);
   const nOther = m.other_count != null ? m.other_count : oc.length;
-  const src = (Array.isArray(m.sources) ? m.sources : []).slice(0, 6).map(x => `<a href="${esc(safeUrl(x[1]))}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(" · ");
+  const src = scSrc(m.sources);
   const prTxt = pr.length ? `<b>${esc(pr[0].name)}</b>${pr[0].role ? ` (${esc(pr[0].role)})` : ""}${pr.length > 1 ? ` +${pr.length - 1}` : ""}` : "";
-  const ocTxt = oc.length ? oc.slice(0, 3).map(o => esc(o.name) + (o.listed && !/unlisted/i.test(o.listed) ? ` <span class="mut">(${esc(o.listed)})</span>` : "")).join(", ") + (nOther > 3 ? ` +${esc(nOther - 3)} more` : "") : "none found";
-  const row = (icon, label, txt) => txt ? `<div class="mgr"><span class="mgk">${icon} ${label}</span><span>${txt}</span></div>` : "";
-  const parts = P.track != null ? `<span class="mut mgp" title="Track record ${esc(P.track)}/3 · Walk the talk ${esc(P.walk)}/3 · Integrity ${esc(P.integrity)}/4">Track ${dots(P.track, 3)} · Walk ${dots(P.walk, 3)} · Integrity ${dots(P.integrity, 4)}</span>` : "";
-  return `<div class="cs mg"><h4>Management ${m.score != null ? `<span class="sun ${mgCls(m.score)}" title="Management score: track record 0-3 + walk the talk 0-3 + integrity 0-4">👤 ${esc(m.score)}/10</span>` : ""} ${parts}</h4>
+  const ocTxt = (oc.length ? oc.slice(0, 3).map(o => esc(o.name) + (o.listed && !/unlisted/i.test(o.listed) ? ` <span class="mut">(${esc(o.listed)})</span>` : "")).join(", ") + (nOther > 3 ? ` +${esc(nOther - 3)} more` : "") : "none found")
+    + (bad.length ? ` · <span class="down">⚠ past failures: ${esc(bad.slice(0, 2).join("; "))}</span>` : m.facts ? ` · <span class="up">no failed past companies found</span>` : "");
+  const pledge = X.pledge_pct != null ? `${X.pledge_pct}%` : m.pledge;
+  const stale = S.stale && S.stale !== "no note" ? ` · <span class="mut">refresh due: ${esc(S.stale)}</span>` : "";
+  return `<div class="cs mg"><h4>${head}</h4>
     ${m.verdict ? `<p class="mgv">${hl(m.verdict)}</p>` : ""}
-    ${row("👥", "Promoter", [prTxt, holdTxt, m.pledge ? `Pledge <b class="${/^0\s*%|^nil|^none/i.test(m.pledge) ? "" : "down"}">${esc(short(m.pledge, 40))}</b>` : ""].filter(Boolean).join(" · "))}
-    ${row("📈", "Track", esc(B.track || short(m.track)))}
-    ${row(W || "•", "Walk the talk", esc(B.walk || short(m.walk_talk)))}
-    ${row(fl.length ? "⚠" : "✅", "Integrity", fl.length ? `<span class="down">${fl.length} red flag${fl.length > 1 ? "s" : ""}: ${esc(fl.slice(0, 2).map(x => short(x, 60)).join("; "))}${fl.length > 2 ? ` +${fl.length - 2} more` : ""}</span>` : esc(B.integrity || "No red flags found"))}
-    ${row("🏢", `Other cos (${esc(nOther)})`, ocTxt)}
+    ${scRow("👥", "Promoter", [prTxt, holdTxt, pledge ? `Pledge <b class="${/^0(\.0+)?\s*%|^nil|^none/i.test(pledge) ? "" : "down"}">${esc(short(pledge, 40))}</b>` : ""].filter(Boolean).join(" · "))}
+    ${scRow("📈", "Capability", esc(B.track || short(m.track)))}
+    ${scRow("💰", "Capital allocation", esc(B.capital || "") || scWhy(Y, "capital"))}
+    ${scRow(W || "🎯", "Walk the talk", walkTxt)}
+    ${scRow(fl.length || reg.length ? "⚠" : "✅", "Integrity", fl.length ? `<span class="down">${fl.length} red flag${fl.length > 1 ? "s" : ""}: ${esc(fl.slice(0, 2).map(x => short(x, 60)).join("; "))}${fl.length > 2 ? ` +${fl.length - 2} more` : ""}</span>` : esc(B.integrity || "No red flags found"))}
+    ${scRow("🧾", "Accounting", esc(B.accounts || "") || scWhy(Y, "accounts"))}
+    ${scRow("🏢", `Other cos (${esc(nOther)})`, ocTxt)}
     <details class="mgd"><summary>Full details</summary>
+      ${howScore}
+      ${robotNums()}
       ${pr.length ? `<h5>Promoters / key people</h5><ul class="mgl">${pr.map(p => `<li><b>${esc(p.name)}</b>${p.role ? ` – ${esc(p.role)}` : ""}${p.note ? `: ${hl(p.note)}` : ""}</li>`).join("")}</ul>` : ""}
-      ${m.track ? `<h5>Track record</h5><p>${hl(m.track)}</p>` : ""}
+      ${X.team ? `<div class="how">Team: <b>${esc(X.team)}</b> · successor: ${X.succession ? "yes" : "no"} · independent board: ${X.indep_board === false ? "no" : X.indep_board ? "yes" : "?"} · concalls: ${esc(X.concalls || "?")}</div>` : ""}
+      ${m.track ? `<h5>Capability (track record)</h5><p>${hl(m.track)}</p>` : ""}
+      ${m.capital ? `<h5>Capital allocation</h5><p>${hl(m.capital)}</p>` : ""}
       ${m.walk_talk ? `<h5>Walk the talk ${W}</h5><p>${hl(m.walk_talk)}</p>` : ""}
+      ${wi.length ? `<ul class="mgl">${wi.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
       ${m.integrity ? `<h5>Integrity &amp; governance</h5><p>${hl(m.integrity)}</p>` : ""}
       ${fl.length ? `<div class="how down">${fl.map(x => "⚠ " + esc(x)).join("<br>")}</div>` : ""}
+      ${m.accounts ? `<h5>Accounting quality</h5><p>${hl(m.accounts)}</p>` : ""}
       ${oc.length ? `<h5>Promoter's other companies (${esc(nOther)})</h5><ul class="mgl">${oc.map(o => `<li>${esc(o.name)}${o.listed ? ` <span class="mut">(${esc(o.listed)})</span>` : ""}${o.note ? ` – ${esc(o.note)}` : ""}</li>`).join("")}</ul>` : ""}
-      <div class="how">Written ${esc(m.date || "")} from annual reports, filings, concalls and news${src ? ": " + src : ""}. Not investment advice.</div>
+      ${reg.length ? `<div class="how down">${reg.map(x => "⚖ " + esc(x)).join("<br>")}</div>` : ""}
+      <div class="how">Written ${esc(m.date || "")}${stale} from annual reports, filings, concalls and news${src ? ": " + src : ""}. Not investment advice.</div>
     </details></div>`;
+}
+// Catalyst checklist (robot 18 Dec 2026): CATS()[sym].cx = facts (items with ₹ impact and dates, guidance history, negatives,
+// smart money, re-rating, order-book quality, stage); D.ctsc[sym] = fixed checklist {total, parts{size 0-3, timing 0-2,
+// guidance 0-2, money 0-1, negatives 0-1, priced 0-1}, why, priced{}, forecast{}, sales_annual, stale}.
+const CTSC = () => (D && D.ctsc) || {};
+const CT_PARTS = [["size", "Catalyst size", 3], ["timing", "Timing", 2], ["guidance", "Guidance & surprises", 2], ["money", "Smart money & re-rating", 1], ["negatives", "Negatives", 1], ["priced", "Priced in?", 1]];
+const ctScore = sym => { const x = CTSC()[sym]; return x && x.total != null ? x.total : null; };
+function cxHTML(sym){
+  const k = CATS()[sym] || {}, X = (k.cx && typeof k.cx === "object") ? k.cx : {}, S = CTSC()[sym] || {}, P = S.parts || {}, Y = S.why || {}, PI = S.priced || {}, FC = S.forecast || null;
+  const srcTag = t => t ? ` <span class="mut">[${esc(t)}]</span>` : "";
+  const now = new Date().toISOString().slice(0, 10);
+  const isNew = d => d && (Date.parse(now) - Date.parse(d)) / 864e5 <= 7;
+  const items = scArr(X.items).filter(Boolean).slice().sort((a, b) => String(a.expected || "9").localeCompare(String(b.expected || "9")));
+  const cal = items.length ? `<h5>Catalyst calendar</h5><table class="mgt">${items.map(it => `<tr><td>${it.sign === "-" ? "🔻" : "🔺"} ${esc(it.expected || "—")}</td>
+      <td>${isNew(it.since) ? `<b class="nb">NEW</b> ` : ""}${esc(it.what || "")}${num(it.impact_cr) ? ` · <b>₹${Math.round(it.impact_cr).toLocaleString("en-IN")} cr</b>${num(S.sales_annual) ? ` (${Math.round(it.impact_cr / S.sales_annual * 100)}% of sales)` : ""}` : ""}${it.status === "done" ? ` <span class="mut">(done)</span>` : ""}${srcTag(it.source)}</td></tr>`).join("")}</table>` : "";
+  const gh = scArr(X.guide_hist).filter(Boolean).slice().sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+  const ghTxt = gh.length ? `<h5>Guidance history</h5><ul class="mgl">${gh.slice(0, 5).map(g => `<li>${esc(g.date || "")}: <b class="${g.dir === "raised" ? "up" : g.dir === "cut" ? "down" : ""}">${esc(g.dir || "")}</b> ${esc(g.what || "")}${g.from != null || g.to != null ? ` (${esc(g.from ?? "?")} → ${esc(g.to ?? "?")})` : ""}</li>`).join("")}</ul>` : "";
+  const NG = X.negatives || {}, ngL = [NG.lockin_expiry ? "Share lock-in ends " + NG.lockin_expiry : "", NG.dilution_planned ? "Fresh share issue planned" : "", NG.order_book_falling ? "Order book falling" : "",
+    NG.rm_spike ? "Raw material price spike" : "", NG.customer_loss ? "Lost a big customer" : "", NG.plant_issue ? "Plant shutdown / fire / strike" : "", NG.policy_risk ? "Policy / duty risk" : "", ...scArr(NG.other)].filter(Boolean);
+  const SM = X.smart_money || {}, sg = v => v > 0 ? "+" : "";
+  const smL = [SM.mf_change_qtr != null ? `MF ${sg(SM.mf_change_qtr)}${SM.mf_change_qtr} pts` : "", SM.fii_change_qtr != null ? `FII ${sg(SM.fii_change_qtr)}${SM.fii_change_qtr} pts` : "",
+    SM.shareholders_change_pct != null ? `shareholders ${sg(SM.shareholders_change_pct)}${SM.shareholders_change_pct}%` : "", ...scArr(SM.marquee_buy)].filter(Boolean);
+  const OQ = X.ob_quality || {};
+  const obq = OQ.book_to_bill != null || OQ.inflow_qtr_cr != null ? `Order inflow ₹${esc(OQ.inflow_qtr_cr ?? "?")} cr last quarter · book-to-bill <b>${esc(OQ.book_to_bill ?? "?")}</b>${OQ.exec_years != null ? ` · executes in ~${esc(OQ.exec_years)} yrs` : ""}${OQ.top_order_pct != null ? ` · top order ${esc(OQ.top_order_pct)}%` : ""}` : "";
+  const piL = [PI.ret_6m != null ? `6-month return <b class="${PI.ret_6m >= 0 ? "up" : "down"}">${sg(PI.ret_6m)}${esc(PI.ret_6m)}%</b>` : "",
+    PI.ret_since != null ? `since “${esc(PI.since_what || "")}” (${esc(PI.since)}) <b class="${PI.ret_since >= 0 ? "up" : "down"}">${sg(PI.ret_since)}${esc(PI.ret_since)}%</b>` : "", PI.peg != null ? `PEG <b>${esc(PI.peg)}</b>` : ""].filter(Boolean).join(" · ");
+  const fcC = FC && scArr(FC.claude), fcS = FC && scArr(FC.screener), fcX = FC ? scArr(FC.surprises) : [];
+  const fc = FC && (fcC[1] || fcS[1] || fcX.length) ? `<h5>Forecast check (after results)</h5><div class="how">${fcC[1] ? `Claude's forecasts right ${esc(fcC[0])} of ${esc(fcC[1])}` : ""}${fcS[1] ? ` · Screener's ${esc(fcS[0])} of ${esc(fcS[1])}` : ""}
+      ${fcX.length ? "<br>Results vs expected profit growth: " + fcX.map(x => `${esc(x.q)} <b class="${x.s === "beat" ? "up" : x.s === "miss" ? "down" : ""}">${esc(x.s)}</b> (${sg(x.exp)}${esc(x.exp)}% exp, ${sg(x.act)}${esc(x.act)}% actual)`).join(" · ") : ""}</div>` : "";
+  const hasP = Object.keys(P).length > 0;
+  const head = hasP ? scRow("⚡", "Catalyst score", `${S.total != null ? `<span class="sun ${mgCls(S.total)}">${esc(S.total)}/10</span> ` : ""}${scParts(CT_PARTS, P, Y)}`) : "";
+  const how = hasP ? `<details class="mgd"><summary>How the catalyst score was made</summary>${scHow("Fixed checklist", CT_PARTS, P, Y)}</details>` : "";
+  return `<div class="cxw" style="margin-top:10px">` + head + (X.stage ? scRow("🧭", "Stage", `Structural change <b>${esc(X.stage)}</b> stage${X.stage_quarters ? ` · ${esc(X.stage_quarters)} quarters of proof` : ""}`) : "")
+    + cal + ghTxt + scRow("🔻", "Negatives", ngL.length ? `<span class="down">${esc(ngL.join(" · "))}</span>` : (X.negatives ? "None found" : ""))
+    + scRow("🏦", "Smart money", esc(smL.join(" · "))) + scRow("📈", "Re-rating", esc(scArr(X.rerating).join(" · "))) + scRow("📦", "Order book", obq)
+    + scRow("💸", "Priced in?", piL) + fc + how
+    + (X.date ? `<div class="how">Checklist ${esc(X.date)}${S.stale && !/^no /.test(S.stale) ? ` · <span class="mut">refresh due: ${esc(S.stale)}</span>` : ""}</div>` : (S.stale ? `<div class="mut">Catalyst checklist not written yet – more stocks are added every day.</div>` : "")) + `</div>`;
 }
 // Next Quarter Expected Numbers (1 Dec 2026). Same quarter last year (base) x expected growth.
 //  1. Claude's forecast in data/catalysts.json "nextq" (from concall / investor PPT / annual report), when written
@@ -1438,14 +1551,16 @@ function nextQBlock(r, f, k, word){
     `</div><div class="how">Estimate, not reported numbers — ${esc(x.basis)}.${x.note ? " " + hl(x.note) : ""}</div></div>`);
 }
 function catBox(r){const k=CATS()[r.symbol],f=(D.fund||{})[r.symbol],st=qStats(f);
- const b=(BIZ().stocks||{})[r.symbol],sc=b?b.score||0:null,mo=MGMT()[r.symbol];
- const mg=mo&&mo.score!=null?` <span class="sun ${mgCls(mo.score)}" title="Management score – tap for details">👤 ${esc(mo.score)}/10</span>`:'';
- const bizHead=`Business${sc==null?'':` <span class="sun ${sunCls(sc)}" title="${b.rank?'Sunrise rank #'+b.rank+' of '+(BIZ().list||[]).length+': '+esc(b.name)+(b.by==='company'?' (placed by what it sells)':''):'Sector not ranked yet'}">☀ ${sunTxt(sc)}/10</span>`}${mg}`;
+ const b=(BIZ().stocks||{})[r.symbol],sc=b?b.score||0:null,mgv=mgScore(r.symbol),bzv=bzScore(r.symbol),ctv=ctScore(r.symbol);
+ const mg=mgv!=null?` <span class="sun ${mgCls(mgv)}" title="Management score – tap for details">👤 ${esc(mgv)}/10</span>`:'';
+ const bz=bzv!=null?` <span class="sun ${mgCls(bzv)}" title="Business quality score – tap for details">🏭 ${esc(bzv)}/10</span>`:'';
+ const ct=ctv!=null?` <span class="sun ${mgCls(ctv)}" title="Catalyst score – tap for details">⚡ ${esc(ctv)}/10</span>`:'';
+ const bizHead=`Business${bz}${sc==null?'':` <span class="sun ${sunCls(sc)}" title="${b.rank?'Sunrise rank #'+b.rank+' of '+(BIZ().list||[]).length+': '+esc(b.name)+(b.by==='company'?' (placed by what it sells)':''):'Sector not ranked yet'}">☀ ${sunTxt(sc)}/10</span>`}${mg}`;
  const subTxt=b&&b.sub?`<span class="sb">${esc(b.sub)}</span> · `:'';
  if(!(k&&k.text)&&!(st&&st.last)){const about=f&&f.about;if(!b&&!about)return `<div class="wcat none">Business, catalyst and results not available yet</div>`;
   return `<button class="wcat" data-open="${esc(r.symbol)}" data-tab="cat" aria-label="Business and catalyst of ${esc(r.name||r.symbol)}"><span class="ct">${bizHead} / Catalyst · tap for details</span><span class="cx">${subTxt}${about?esc(about):'Catalyst not written yet'}</span></button>`}
  const L=st&&st.last,body=k&&k.text?hl(k.text):`Latest ${st.half?'half-year':'quarter'} (${esc(L.t)}): sales ${pctTxt(L.sales)} · profit ${L.lossToProfit?'loss → profit':pctTxt(L.profit)} · EPS ₹${esc(L.eps??'—')}`,nn=newAnn(r.symbol,k).length;
- return `<button class="wcat" data-open="${esc(r.symbol)}" data-tab="cat" aria-label="Business, catalyst, results and price target of ${esc(r.name||r.symbol)}"><span class="ct">${bizHead} / ${k&&k.text?'Catalyst':'Results'} · tap for details${nn?` <b class="nb">📢 ${nn} new</b>`:''}</span><span class="cx">${subTxt}${body}</span></button>`}
+ return `<button class="wcat" data-open="${esc(r.symbol)}" data-tab="cat" aria-label="Business, catalyst, results and price target of ${esc(r.name||r.symbol)}"><span class="ct">${bizHead} / ${k&&k.text?'Catalyst':'Results'}${ct} · tap for details${nn?` <b class="nb">📢 ${nn} new</b>`:''}</span><span class="cx">${subTxt}${body}</span></button>`}
 
 function lastFY(f){const q=f&&f.quarters;if(!q||!q.t)return null;const half=+f.result_period_months===6;
  for(let i=q.t.length-1;i>=0;i--){const m=/^Mar (\d{4})$/.exec(q.t[i]||'');if(!m)continue;const y=+m[1],need=half?[`Sep ${y-1}`,`Mar ${y}`]:[`Jun ${y-1}`,`Sep ${y-1}`,`Dec ${y-1}`,`Mar ${y}`];
@@ -1493,7 +1608,7 @@ function catHTML(r){const sym=r.symbol,k=CATS()[sym]||{},f=(D.fund||{})[sym],st=
  const tgt=!pt?'':`<div class="cs"><h4>Price Target Expected</h4>${pt.avoid?`<div class="ptv down">Don't invest</div><div class="how">${pt.slow?`TTM profit growth ${pctTxt(pt.g)} is below 20%, and the latest quarter's profit growth ${pctTxt(pt.q)} is not above 35%.`:pt.noPeg?`TTM profit growth ${pctTxt(pt.g)}: profit is not growing, so there is no PEG.`:`TTM PEG ${pegTxt} is above 3 (TTM profit growth ${pctTxt(pt.g)}).`}</div>`
   :pt.price?`<div class="ptv">${fmtINR(Math.round(pt.price))} ${pt.up==null?'':`<small class="${pt.up>=0?'up':'dn'}" style="font-size:13px">${pctTxt(pt.up)} vs ${fmtINR(num(r.last_close))}</small>`}</div><div class="how">= current P/E ${f2(pt.pe)} × ${PT_RULES[pt.band]} = ${f2(pt.pe)} × ₹${f2(pt.eps)}<br>Latest EPS ₹${f2(pt.L)} (${esc(st.last.t)}), previous EPS ₹${f2(pt.P)} (${esc(st.prev?st.prev.t:'')})${st.half?' (half-year EPS ÷ 2)':''} · TTM profit growth ${pctTxt(pt.g)}${pt.qSaved?` (below 20%, but latest quarter +${pt.q.toFixed(0)}% is above 35%)`:''} · TTM PEG ${pegTxt}</div>`
   :`<div class="mut">Not available: ${esc(pt.why)}</div>`}<div class="how">Rule: PEG ≤ 0.5 → P/E × (latest EPS × 4 + previous × 2) · 0.5–1 → P/E × (latest × 4 + previous × 1) · 1–3 → P/E × (latest × 4) · above 3 → Don't invest. TTM profit growth below 20% → Don't invest, unless the latest quarter's profit growth is above 35%.</div></div>`;
- return `<div class="bizcat"><div>${bizHTML(sym)}${mgmtHTML(sym)}</div><div class="cs"><h4>Catalyst</h4>${k.text?`<p>${hl(k.text)}</p>`:'<div class="mut">Not written yet.</div>'}${k.structural?`<h5>Strong structural changes</h5><p>${hl(k.structural)}</p>`:''}${k.text?guideHTML(k.guide,f,k.ob):''}</div></div>${annHTML(sym,k)}${st?nextQBlock(r,f,k,word)+qBlock(`Latest ${word} Numbers`,st.last,st.prev)+qBlock(`Previous ${word} Numbers`,st.prev,null):''}${tgt}
+ return `<div class="bizcat"><div>${bizHTML(sym)}${mgmtHTML(sym)}</div><div class="cs"><h4>Catalyst${ctScore(sym)!=null?` <span class="sun ${mgCls(ctScore(sym))}" title="Catalyst score (fixed checklist)">⚡ ${esc(ctScore(sym))}/10</span>`:''}</h4>${k.text?`<p>${hl(k.text)}</p>`:'<div class="mut">Not written yet.</div>'}${k.structural?`<h5>Strong structural changes</h5><p>${hl(k.structural)}</p>`:''}${k.text?guideHTML(k.guide,f,k.ob):''}${cxHTML(sym)}</div></div>${annHTML(sym,k)}${st?nextQBlock(r,f,k,word)+qBlock(`Latest ${word} Numbers`,st.last,st.prev)+qBlock(`Previous ${word} Numbers`,st.prev,null):''}${tgt}
  <p class="note">Green = important point, or better than the ${word.toLowerCase()} before. Numbers: Screener ${esc((f&&f.basis)||'')} results${f&&f.as_of?' as read on '+esc(f.as_of):''}. ${k.text?`Catalyst written ${esc(k.date||'')}${src?' · Sources: '+src:''}.`:''} Not investment advice.</p>`}
 /* positions (this browser only) */
 let POS={};try{POS=JSON.parse(localStorage.getItem('dy_pos')||'{}')||{}}catch(e){POS={}}

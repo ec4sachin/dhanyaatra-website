@@ -162,6 +162,25 @@ try:
 except Exception as e:
     print("Management notes not built:", e)
     data["mgmt"] = {}
+# Fixed-checklist scores (robot 18 Dec 2026): management score v2 (data/mgmt_scores.json), business notes
+# (data/business.json) + business quality score (data/biz_scores.json), catalyst score (data/cat_scores.json)
+def _scores(name, fields=None):
+    try:
+        sc = (load(name, {}) or {}).get("scores") or {}
+        return {k: ({kk: v.get(kk) for kk in fields} if fields else v) for k, v in sc.items()
+                if (k in syms or k in mrs) and isinstance(v, dict)}
+    except Exception as e:
+        print(name, "not built:", e)
+        return {}
+data["mgsc"] = _scores("mgmt_scores.json", ("total", "parts", "why", "provisional", "stale"))
+data["bzsc"] = _scores("biz_scores.json")
+data["ctsc"] = _scores("cat_scores.json")
+try:
+    bn = load("business.json", {}) or {}
+    data["bnote"] = {k: v for k, v in bn.items() if (k in syms or k in mrs) and isinstance(v, dict)}
+except Exception as e:
+    print("Business notes not built:", e)
+    data["bnote"] = {}
 shutil.copyfile(os.path.join(SRC, "docs", "sectors.json"), os.path.join(OUT, "sectors.json"))
 json.dump(data, open(os.path.join(OUT, "data.json"), "w"), separators=(",", ":"))
 print(f"data.json: {len(wl['SP'])} SP, {len(wl['DT'])} DT, {len(wl['MR'])} MR, {len(have)} charts, as of {data['asof']}")
