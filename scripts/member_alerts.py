@@ -207,9 +207,36 @@ def send_mail(to, subject, body_html):
 
 
 # ---------------------------------------------------------------- prices
+# NSE trading holidays that are already announced (NSE circular NSE/FAOP/71777, 12 Dec 2025, plus later additions).
+# Add next year's list when NSE publishes its circular. Unlisted holidays are still caught by nse_traded_today().
+NSE_HOLIDAYS = {"2026-12-25"}
+
+
+def nse_traded_today(now):
+    """True if the Nifty 50 has traded today (India time). Catches holidays and special closures that are not in the
+    list above. If Yahoo cannot be reached, assume the market is open, so alerts are never wrongly stopped."""
+    try:
+        import pandas as pd
+        import yfinance as yf
+        d = yf.download("^NSEI", period="1d", interval="1m", auto_adjust=False, progress=False, threads=False)
+        if d is None or d.empty:
+            return now.hour * 60 + now.minute < 9 * 60 + 30   # no bars yet just after the open
+        last = pd.DatetimeIndex(d.index)[-1]
+        last = last.tz_convert(IST) if last.tzinfo else last.tz_localize("UTC").tz_convert(IST)
+        return last.date() == now.date()
+    except Exception as e:
+        log("Holiday check skipped:", type(e).__name__)
+        return True
+
+
 def market_open(now):
     t = now.hour * 60 + now.minute
-    return now.weekday() < 5 and 9 * 60 + 15 <= t <= 15 * 60 + 35
+    if not (now.weekday() < 5 and 9 * 60 + 15 <= t <= 15 * 60 + 35) or now.strftime("%Y-%m-%d") in NSE_HOLIDAYS:
+        return False
+    if t >= 9 * 60 + 25 and not nse_traded_today(now):
+        log("NSE holiday or closure today (no Nifty trades): prices not checked.")
+        return False
+    return True
 
 
 def tickers():
