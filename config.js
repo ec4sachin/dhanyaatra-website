@@ -11,5 +11,5 @@ window.DY_CONFIG = {
   telegramBot: "DhanyaatraAlertsBot",
   // Bot protection: Cloudflare Turnstile SITE key (public). Leave empty to switch it off. The SECRET key goes only into
   // Supabase → Authentication → Attack Protection → CAPTCHA (never here). Add the site key first, then switch it on in Supabase.
-  turnstileSiteKey: ""
+  turnstileSiteKey: "0x4AAAAAAG75JlQU63Eye7RI"
 };
