@@ -2219,7 +2219,7 @@ async function capToken(id){if(!capKey()||!SB)return undefined;capErr='';
  try{await capLoadJs()}catch(e){capErr='script did not load (an ad-blocker or network may be blocking challenges.cloudflare.com)';return null}
  capRender(id);if(CAP[id]==null){capErr='form not visible';return null}
  for(let i=0;i<60;i++){if(CAPT[id])return CAPT[id];if(CAPE[id]&&i>12)break;try{const t=turnstile.getResponse(CAP[id]);if(t)return t}catch(e){}await new Promise(r=>setTimeout(r,250))}
- capErr=CAPE[id]?('Cloudflare error code '+CAPE[id]):'no answer from Cloudflare after 15 seconds';return null}
+ capErr=!CAPE[id]?'no answer from Cloudflare after 15 seconds':/^2001/.test(CAPE[id])?'Your computer or phone shows the wrong date or time. Turn on “Set time automatically” in its settings, then reload this page. (code '+CAPE[id]+')':('Cloudflare error code '+CAPE[id]);return null}
 function capReset(id){CAPT[id]='';try{if(window.turnstile&&CAP[id]!=null)turnstile.reset(CAP[id])}catch(e){}}
 Object.defineProperty(window,'CAP_WAIT',{get:()=>'<span class="dn">Security check not finished. If you see “Verify you are human” below, tick it, then try again.'+(capErr?'<br><small>('+capErr+')</small>':'')+'</span>'});
  document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='loginF'&&f.id!=='signupF')return;e.preventDefault();e.stopImmediatePropagation();
