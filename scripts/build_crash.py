@@ -194,6 +194,15 @@ def main():
         s = f.get(k)
         factors.append({"id": k, "g": grp, "n": name, "w": what, "v": now, "l": lvl,
                         "s": None if s is None or pd.isna(s) else round(float(s), 2)})
+    cat = lambda x: None if x is None or pd.isna(x) else ("Danger" if x >= 1 else "Warning" if x > 0 else "Normal")
+    f5 = F.iloc[-6] if len(F) > 6 else f
+    chg = []
+    for k, (grp, name, *_r) in info.items():
+        a, b = cat(f5.get(k)), cat(f.get(k))
+        if a and b and a != b:
+            rk = {"Normal": 0, "Warning": 1, "Danger": 2}
+            chg.append({"n": name, "a": a, "b": b, "up": rk[b] > rk[a]})
+    chg.sort(key=lambda c: (not c["up"], c["n"]))
     g = lambda k: None if pd.isna(f.get(k)) else float(f.get(k))
     mean = lambda ks: (lambda xs: round(sum(xs) / len(xs), 2) if xs else None)([g(k) for k in ks if g(k) is not None])
     tags = {"hot": round(max(g("froth") or 0, g("hot1y") or 0), 2), "credit": g("credit"), "global": mean(["spx", "vix", "eem"]),
@@ -210,11 +219,83 @@ def main():
     out = {"asof": str(last.date()), "risk": round(float(risk.iloc[-1]), 1), "zone": zone,
            "warn": round(float(warn.iloc[-1]), 1), "stress": round(float(stress.iloc[-1]), 1),
            "groups": {k: (None if pd.isna(x) else round(float(x), 2)) for k, x in parts.iloc[-1].items()},
-           "factors": factors, "tags": tags, "stats": stats, "hist": hist,
+           "factors": factors, "tags": tags, "stats": stats, "hist": hist, "chg": chg,
            "prev": {"w1": round(float(risk.iloc[-6]), 1), "m1": round(float(risk.iloc[-22]), 1)}}
+    alert_members(out)
     feed("POST", "crash", out)
     log("Saved crash indicator", out["asof"], "risk", out["risk"], out["zone"], "warn", out["warn"], "stress", out["stress"])
     log("Backtest", json.dumps(stats))
+
+
+ZRANK = {"Low": 0, "Watch": 1, "Caution": 2, "High": 3}
+DO = {"Low": "Normal conditions again. Follow your normal trading rules.",
+      "Caution": "Several warning signs together. Use smaller position sizes (for example half), tighter stop losses, prefer strong SP leaders and keep more cash.",
+      "High": "Crash-like conditions. Protect capital first: avoid new smallcap buys, raise cash, keep only the strongest stocks and wait for the market to stabilise."}
+
+
+def alert_members(out):
+    """Telegram + email to members when Crash Risk reaches Caution or High, and when it is back to Low.
+    Only on the way up (Caution -> Watch -> Caution does not repeat) and at most once a day. Members can switch it off
+    in Profile (dy_profile.cr = false). State is kept in the saved data as out["alert"]."""
+    try:
+        prev = feed("GET", "crash") or {}
+    except Exception as e:
+        log("Crash alerts: cannot read last state:", e)
+        out["alert"] = out["zone"]
+        return
+    last = prev.get("alert") or prev.get("zone") or out["zone"]   # first run: no alert, just remember the zone
+    z, today = out["zone"], datetime.now(timezone.utc).astimezone().date().isoformat()
+    send = None
+    if z in ("Caution", "High") and ZRANK[z] > ZRANK.get(last, 0):
+        send = "up"
+    elif z == "Low" and last in ("Caution", "High"):
+        send = "down"
+    out["alert"] = z if (send or z == "Low") else last
+    out["alert_date"] = prev.get("alert_date")
+    if not send or prev.get("alert_date") == out["asof"]:
+        return
+    out["alert_date"] = out["asof"]
+    try:
+        import member_alerts as ma
+    except Exception as e:
+        log("Crash alerts: helpers not available:", e)
+        return
+    drivers = sorted([f for f in out["factors"] if f.get("s")], key=lambda f: -f["s"])[:4]
+    dl = "\n".join(f"• {f['n']}: {f['v']}" for f in drivers) or "• No single sign stands out"
+    icon = {"Caution": "🟠", "High": "🔴", "Low": "🟢"}[z]
+    head = f"{icon} Market Crash radar: {'Crash Risk is now' if send == 'up' else 'Back to'} {z.upper()} ({out['risk']:.0f}/100)"
+    tg = (f"<b>{head}</b>\n\nWhat to do: {DO[z]}\n\n<b>Main signs</b>\n{dl}\n\n"
+          f"Early warning {out['warn']:.0f} · Market stress {out['stress']:.0f} · Data of {out['asof']}\n"
+          f"Open: {ma.SITE}#home\n<i>For information, not advice. Switch off in Profile → Alerts.</i>")
+    rows = "".join(f"<li>{f['n']}: <b>{f['v']}</b></li>" for f in drivers)
+    mail = (f"<div style='font-family:Arial,sans-serif;max-width:600px;color:#0f1b2d'><h2 style='margin:0 0 8px'>{head}</h2>"
+            f"<p><b>What to do:</b> {DO[z]}</p><p><b>Main signs</b></p><ul>{rows}</ul>"
+            f"<p>Early warning {out['warn']:.0f} · Market stress {out['stress']:.0f} · Data of {out['asof']}</p>"
+            f"<p><a href='{ma.SITE}#home'>Open the Market Crash radar</a></p>"
+            f"<p style='color:#667;font-size:12px'>For information, not advice. You can switch these alerts off in Profile → Alerts and notifications.</p></div>")
+    try:
+        users = {}
+        for r in ma.sb_all("user_data?key=eq.dy_profile&select=user_id,value"):
+            users[r["user_id"]] = ma.obj(r.get("value")) or {}
+        chats = {r["user_id"]: r["chat_id"] for r in ma.sb_all("tg_links?select=user_id,chat_id")}
+        emails = ma.auth_emails()
+        aid = f"crash:{out['asof']}:{z}"
+        done = {r["user_id"] for r in ma.sb_all(f"alert_log?select=user_id&alert_id=eq.{aid}")}
+        n_tg = n_mail = 0
+        for uid, pf in users.items():
+            if pf.get("cr") is False or uid in done:
+                continue
+            ch = []
+            if ma.TG and uid in chats and ma.tg_send(chats[uid], tg):
+                ch.append("telegram"); n_tg += 1
+            if emails.get(uid) and ma.send_mail(emails[uid], head, mail):
+                ch.append("email"); n_mail += 1
+            if ch:
+                ma.sb("POST", "alert_log", json={"user_id": uid, "alert_id": aid, "name": "Market Crash radar alert", "channels": " and ".join(ch)},
+                      headers={"Prefer": "resolution=ignore-duplicates,return=minimal"})
+        log(f"Crash alerts ({z}, {send}): {n_tg} Telegram, {n_mail} email")
+    except Exception as e:
+        log("Crash alerts failed:", e)
 
 
 if __name__ == "__main__":
