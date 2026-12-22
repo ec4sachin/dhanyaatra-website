@@ -8,5 +8,8 @@ window.DY_CONFIG = {
   // Set to true after Google sign-in is switched on in Supabase (Authentication → Sign In / Providers → Google)
   googleSignIn: true,
   // Username of your Telegram bot from @BotFather, without the @ (e.g. "DhanyaatraAlertsBot"). Leave empty until the bot is made.
-  telegramBot: "DhanyaatraAlertsBot"
+  telegramBot: "DhanyaatraAlertsBot",
+  // Bot protection: Cloudflare Turnstile SITE key (public). Leave empty to switch it off. The SECRET key goes only into
+  // Supabase → Authentication → Attack Protection → CAPTCHA (never here). Add the site key first, then switch it on in Supabase.
+  turnstileSiteKey: ""
 };
