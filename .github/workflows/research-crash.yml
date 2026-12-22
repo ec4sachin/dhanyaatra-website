@@ -1,0 +1,37 @@
+name: research-crash (one-off data pull)
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q yfinance pandas
+      - name: Download long histories
+        run: |
+          python - <<'PY'
+          import yfinance as yf, os, time
+          os.makedirs("out", exist_ok=True)
+          T = ["^BSESN","^NSEI","^INDIAVIX","^CNXSC","^CRSLDX","^NSEMDCP50","NIFTY_SMALLCAP_100.NS","NIFTY_MIDCAP_100.NS",
+               "^GSPC","^VIX","DX-Y.NYB","^TNX","^IRX","^FVX","BZ=F","CL=F","HYG","LQD","INR=X","EEM","GC=F","^HSI","^NDX","^IXIC"]
+          for t in T:
+              for k in range(3):
+                  try:
+                      d = yf.download(t, period="max", auto_adjust=False, progress=False, threads=False)
+                      if len(d):
+                          if hasattr(d.columns, "levels"): d.columns = d.columns.get_level_values(0)
+                          d[["Open","High","Low","Close","Volume"]].to_csv(f"out/{t.replace('^','_').replace('=','_')}.csv")
+                          print(t, len(d), d.index[0].date(), d.index[-1].date())
+                      else: print(t, "EMPTY")
+                      break
+                  except Exception as e:
+                      print(t, "ERR", e); time.sleep(3)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crash-data
+          path: out/
+          retention-days: 3
