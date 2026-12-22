@@ -696,6 +696,9 @@ tr[data-crmore][hidden]{display:none!important}
 <section class="band hide" id="admin" style="padding-top:22px"><div class="wrap">
   <div class="wl-head"><div><h2 style="margin:0">Admin · how Dhanyaatra is growing</h2><p class="mute" id="admAsof" style="margin:4px 0 0">Only you can see this page.</p></div>
    <div class="row" style="gap:8px"><button class="btn ghost" type="button" data-adm-refresh>↻ Refresh</button><button class="btn ghost" type="button" data-adm-csv>⬇ Members (Excel / CSV)</button></div></div>
+  <div class="panel" id="advBox" style="margin:14px 0 16px"><div class="row" style="justify-content:space-between;gap:8px"><h3 style="margin:0">👀 Visitors</h3>
+   <select id="advD" style="width:auto;min-height:32px;padding:3px 8px" aria-label="Period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 12 months</option></select></div>
+   <div id="advBody" class="mute small" style="margin-top:8px">Loading…</div></div>
   <div class="kv wl-kpi" id="admKpi"></div>
   <div class="grid2" style="margin-top:16px;align-items:start">
    <div class="panel"><h3 style="margin-top:0">New members per week</h3><div id="admChart"></div></div>
@@ -1126,7 +1129,7 @@ let ADM=null,admQ='',admF='all';
 const admDays=d=>d?(Date.now()-new Date(d))/864e5:1e9;
 const admDate=d=>d?new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'2-digit'}):'—';
 function admRows(){return (ADM&&ADM.members||[]).map(m=>{const last=Math.min(admDays(m.last_login),admDays(m.last_saved)),steps=(m.telegram?1:0)+(m.strategies_on>0?1:0)+(m.wealth_items>0?1:0);return {...m,lastAct:last,steps,active:last<=7}})}
-function admRender(){if(!ADM)return;const R=admRows(),n=R.length,pc=k=>n?Math.round(k/n*100)+'%':'—',cnt=f=>R.filter(f).length,sum=k=>R.reduce((a,m)=>a+(+m[k]||0),0);
+function admRender(){if(!ADM)return;setTimeout(advRender,0);const R=admRows(),n=R.length,pc=k=>n?Math.round(k/n*100)+'%':'—',cnt=f=>R.filter(f).length,sum=k=>R.reduce((a,m)=>a+(+m[k]||0),0);
  $('#admAsof').textContent='Only you can see this page · updated '+new Date(ADM.now).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
  const tg=cnt(m=>m.telegram),st=cnt(m=>m.strategies_on>0),wl=cnt(m=>m.wealth_items>0),mob=cnt(m=>m.mobile),all3=cnt(m=>m.steps===3);
  $('#admKpi').innerHTML=`<div><span>Members</span><b style="font-size:20px">${n}</b></div><div><span>New in last 7 days</span><b class="up">+${cnt(m=>admDays(m.joined)<=7)}</b></div><div><span>Active in last 7 days</span><b>${cnt(m=>m.active)} <span class="small mute">(${pc(cnt(m=>m.active))})</span></b></div>
@@ -1142,6 +1145,30 @@ function admRender(){if(!ADM)return;const R=admRows(),n=R.length,pc=k=>n?Math.ro
  $('#admTab').innerHTML=vis.length?`<thead><tr><th>Member</th><th>Joined</th><th>Last active</th><th>Telegram</th><th class="n">Strategies on</th><th class="n">Alerts set / sent</th><th class="n">Daily / weekly</th><th class="n">Wealth items / records</th><th>Steps</th></tr></thead><tbody>${vis.map(m=>`<tr><td><b>${esc(m.name||'—')}</b><br><span class="small">${esc(m.email||'')}</span>${m.mobile?`<br><span class="small mute">${esc(m.mobile)}</span>`:''}${m.confirmed?'':' <span class="pill side">email not confirmed</span>'}</td>
    <td class="small">${admDate(m.joined)}<br><span class="mute">${m.provider==='google'?'Google':'Email'}</span></td><td class="small ${m.active?'up':m.lastAct>30?'dn':''}">${m.lastAct>=1e8?'—':m.lastAct<1?'today':Math.floor(m.lastAct)+' days ago'}</td><td>${m.telegram?'<span class="up">✓</span>':'<span class="mute">—</span>'}</td>
    <td class="n">${m.strategies_on||0}</td><td class="n">${m.alerts_set||0} / ${m.alerts_sent||0}</td><td class="n">${m.daily_sent||0} / ${m.weekly_sent||0}</td><td class="n">${m.wealth_items||0} / ${m.wealth_records||0}</td><td><span class="pill ${m.steps===3?'bull':m.steps?'side':'bear'}">${m.steps}/3</span></td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="mute">No members match.</td></tr></tbody>'}
+/* Visitors panel (data from Supabase function site_stats) */
+let ADV=null;
+function advRender(){const b=$('#advBody');if(!b)return;if(ADV&&ADV.err){b.innerHTML=ADV.err;return}if(!ADV){b.textContent='Loading…';return}
+ const A=ADV,n=k=>(+A[k]||0).toLocaleString('en-IN'),act=A.actions||{},V=+A.visitors||0,pc=(x,t)=>t?Math.round(x/t*100)+'%':'—';
+ const dv=A.devices||{},dt=Object.values(dv).reduce((a,v)=>a+v,0);
+ const kpi=`<div class="kv wl-kpi" style="margin-top:10px"><div><span>Visitors</span><b style="font-size:20px">${n('visitors')}</b></div><div><span>Visits</span><b>${n('visits')}</b></div><div><span>Today</span><b>${n('today')}</b></div>
+  <div><span>Came back again</span><b>${n('returning')} <span class="small mute">(${pc(A.returning,V)})</span></b></div><div><span>On phone</span><b>${pc(dv.phone||0,dt)}</b></div><div><span>New members</span><b class="up">+${n('signups')} <span class="small mute">(${pc(A.signups,V)} of visitors)</span></b></div></div>`;
+ const D=A.daily||[],mx=Math.max(1,...D.map(d=>d.v)),W=Math.max(300,Math.round(b.clientWidth||640)),H=W<500?150:190,bw=(W-40)/Math.max(1,D.length),step=Math.ceil(D.length/(W<500?4:8)),fd=d=>new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+ const chart=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="max-width:100%;height:auto;margin-top:12px" role="img" aria-label="Visitors per day">${D.map((d,i)=>{const bh=d.v/mx*(H-50),x=30+i*bw;return `<rect x="${x+bw*.12}" y="${H-26-bh}" width="${Math.max(bw*.76,1)}" height="${Math.max(bh,d.v?2:0)}" rx="2" fill="${css('--navy2')||'#2d6cdf'}" opacity=".85"><title>${fd(d.day)}: ${d.v} visitors, ${d.s} visits${d.j?', '+d.j+' new member'+(d.j>1?'s':''):''}</title></rect>${d.j?`<circle cx="${x+bw/2}" cy="${H-30-bh-6}" r="4" fill="${css('--gold')}"><title>${d.j} new member${d.j>1?'s':''}</title></circle>`:''}${i%step===0?`<text x="${x+bw/2}" y="${H-8}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".6">${fd(d.day)}</text>`:''}`}).join('')}<text x="2" y="12" font-size="11" fill="currentColor" opacity=".6">${mx}</text></svg>
+  <p class="small mute" style="margin:2px 0 0">Bars = visitors per day · <span style="color:${css('--gold')}">●</span> = new members that day. Point at a bar for numbers.</p>`;
+ const bars=(L,t,emp)=>L.length?L.map(x=>`<div style="margin:5px 0"><div class="row" style="justify-content:space-between;gap:8px"><span class="small">${esc(x.name)}</span><b class="small">${x.n}<span class="mute" style="margin-left:8px;font-weight:400">${pc(x.n,t)}</span></b></div><div class="wl-bar"><i style="width:${t?Math.min(100,x.n/t*100):0}%"></i></div></div>`).join(''):`<p class="small mute">${emp}</p>`;
+ const visits=+A.visits||0,sec=(A.sections||[]).filter(x=>!/^(FAQ ·|Tab:|Member:)/.test(x.name)),faq=(A.sections||[]).filter(x=>/^FAQ ·/.test(x.name)).slice(0,8).map(x=>({...x,name:x.name.replace(/^FAQ · /,'')})),mem=(A.sections||[]).filter(x=>/^(Tab:|Member:)/.test(x.name));
+ const F=[['Visitors',V],['Opened sign-up',act['Opened sign-up']||0],['New members (signed up)',+A.signups||0]];
+ const funnel=F.map(([l,v])=>`<div style="margin:6px 0"><div class="row" style="justify-content:space-between"><span class="small">${l}</span><b class="small">${v}<span class="mute" style="margin-left:8px;font-weight:400">${pc(v,V)}</span></b></div><div class="wl-bar"><i style="width:${V?Math.min(100,v/V*100):0}%"></i></div></div>`).join('');
+ const AN=[['Members-only teaser click','Clicked a members-only teaser'],['Top sub-sector click','Clicked a top sub-sector card'],['Help chat','Opened the help chat'],['Install app','Clicked Install app'],['Google sign-in click','Clicked Continue with Google'],['Opened log in','Opened log in'],['Logged in (email)','Logged in with email']];
+ const devs=['phone','desktop','tablet'].filter(k=>dv[k]).map(k=>({name:{phone:'📱 Phone',desktop:'💻 Computer',tablet:'📟 Tablet'}[k],n:dv[k]}));
+ b.innerHTML=kpi+chart+`<div class="grid2" style="margin-top:14px;align-items:start">
+  <div><h4 style="margin:0 0 4px">What visitors look at</h4><p class="small mute" style="margin:0 0 6px">% of visits that reached each section</p>${bars(sec,visits,'No data yet.')}</div>
+  <div><h4 style="margin:0 0 4px">Visitor → member</h4>${funnel}<h4 style="margin:14px 0 4px">Where visitors come from</h4>${bars(A.sources||[],visits,'No data yet.')}</div>
+  <div><h4 style="margin:0 0 4px">Most-opened FAQ questions</h4>${bars(faq,visits,'No FAQ opened yet.')}<h4 style="margin:14px 0 4px">Devices</h4>${bars(devs,dt,'No data yet.')}</div>
+  <div><h4 style="margin:0 0 4px">Clicks</h4>${AN.map(([k,l])=>`<div class="row small" style="justify-content:space-between;margin:4px 0"><span>${l}</span><b>${act[k]||0}</b></div>`).join('')}${mem.length?`<h4 style="margin:14px 0 4px">What members use</h4>${bars(mem.slice(0,10).map(x=>({...x,name:x.name.replace(/^Member: /,'').replace(/^Tab: /,'Tab · ')})),mem.reduce((a,x)=>Math.max(a,x.n),0),'')}`:''}</div></div>
+  <p class="note" style="max-width:none;margin-top:10px">Anonymous: no cookies, no IP address, no names. A visitor = one browser; a visit = one session (a new visit starts after the browser tab is closed). Your own browser is not counted once you open this Admin page. Old data is removed after 400 days.</p>`}
+addEventListener('resize',()=>{clearTimeout(window.__advRz);window.__advRz=setTimeout(()=>{if(ADV&&!$('#admin').classList.contains('hide'))advRender()},250)});
+document.addEventListener('change',e=>{if(e.target.id==='advD'&&window.__admVis)window.__admVis(+e.target.value)});
 function admCsv(){const q=v=>{v=String(v??'');if(/^([=+@\t\r]|-(?![\d.]))/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}/* no spreadsheet formulas */,R=admRows(),rows=[['Name','Email','Mobile','Joined','Sign-in','Last login','Telegram','Strategies on','Alerts set','Alerts sent','Daily updates','Weekly emails','Wealth items','Wealth records','Steps done','Active 7 days']];
  R.forEach(m=>rows.push([m.name,m.email,m.mobile,(m.joined||'').slice(0,10),m.provider,(m.last_login||'').slice(0,10),m.telegram?'yes':'no',m.strategies_on,m.alerts_set,m.alerts_sent,m.daily_sent,m.weekly_sent,m.wealth_items,m.wealth_records,m.steps,m.active?'yes':'no']));
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='Dhanyaatra-members-'+todayStr()+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
@@ -2159,7 +2186,7 @@ if(SB){
  const clearLocal=()=>SYNC.forEach(k=>{try{origRem.call(localStorage,k);origRem.call(sessionStorage,k)}catch(e){}});
  $$('#loginD .dh p.small')[0].textContent='Log in with your Dhanyaatra account.';$$('#signupD .dh p.small')[0].textContent='Your account, settings and trades are saved securely.';
  $('#loginF').insertAdjacentHTML('beforeend','<p id="lErr" class="small" style="margin:10px 0 0;min-height:1.2em"></p>');
- capInit();document.addEventListener('click',e=>{if(e.target.closest('#loginBtn,#signupBtn,[data-loginteaser],[data-liqtz],#lForgot,#toLogin,#toSignup,a[href="#profile"],.btn'))setTimeout(capInit,60)});
+ capInit();trkInit();document.addEventListener('click',e=>{if(e.target.closest('#loginBtn,#signupBtn,[data-loginteaser],[data-liqtz],#lForgot,#toLogin,#toSignup,a[href="#profile"],.btn'))setTimeout(capInit,60)});
  if(!CFG.googleSignIn)$$('[data-google]').forEach(b=>{b.style.display='none';const d=b.nextElementSibling;if(d)d.style.display='none'});
  const lErr=t=>{$('#lErr').innerHTML=t},sErr=t=>{$('#sErr').innerHTML=t};
  let entering=null;
@@ -2171,8 +2198,11 @@ if(SB){
   const md=user.user_metadata||{};PF=Object.assign({name:md.name||md.full_name||'',email:user.email||'',mobile:md.mobile||'',since:(user.created_at||'').slice(0,10)},got.dy_profile||{});PF.email=user.email||PF.email;
   ATL=got.dy_auto||{};AT=[];POS=got.dy_pos||{};loading=false;pfSet({});
   if(!member)setMember(true);try{presets();wl();savedList();drawTrades();fee();setTimeout(checkAlerts,600);if(location.hash=='#wealth')wlRender()}catch(e){}if(!PF.mobile)askMobile(user);$('#asof').textContent=`Logged in as ${user.email}. Data as of ${D?D.asof:''}`;alertSync();admLoad()}
- async function admLoad(show){const me=uid;const {data,error}=await SB.rpc('admin_stats');if(uid!==me)return;if(error||!data){ADM=null;$$('.adminOnly').forEach(e=>e.classList.add('hide'));return}ADM=data;$$('.adminOnly').forEach(e=>e.classList.remove('hide'));if(location.hash=='#admin')memRoute();else if(show)admRender();if(show)toast('Admin numbers refreshed')}
+ async function admLoad(show){const me=uid;const {data,error}=await SB.rpc('admin_stats');if(uid!==me)return;if(error||!data){ADM=null;$$('.adminOnly').forEach(e=>e.classList.add('hide'));return}ADM=data;try{localStorage.setItem('dy_notrack','1')}catch(e){}if(TRK)TRK.on=false;$$('.adminOnly').forEach(e=>e.classList.remove('hide'));if(location.hash=='#admin')memRoute();else if(show)admRender();if(window.__admVis)window.__admVis();if(show)toast('Admin numbers refreshed')}
  window.__admLoad=admLoad;
+ window.__admVis=async function(d){d=d||+(($('#advD')||{}).value||30);const {data,error}=await SB.rpc('site_stats',{days:d});
+  ADV=error?{err:/site_stats|function|schema cache|42883|PGRST202/i.test((error.message||'')+(error.code||''))?'<b>One-time setup needed:</b> open Supabase → <b>SQL Editor</b> → New query → paste the file <b>supabase/visitors.sql</b> from GitHub → <b>Run</b>. Visitor numbers start from then.':'Could not load visitor numbers: '+esc(error.message||'')}:data;advRender()};
+
  async function alertSync(){if(!uid)return;const me=uid;const [t,l]=await Promise.all([SB.from('tg_links').select('chat_id,username').eq('user_id',me).maybeSingle(),SB.from('alert_log').select('alert_id,hit_price,hit_at,channels').eq('user_id',me)]);if(uid!==me)return;
   TGL=t.error?null:(t.data||false);
   if(!l.error){ALOG={};(l.data||[]).forEach(r=>ALOG[r.alert_id]=r);let ch=false;const a=ALS().map(x=>{const r=ALOG[x.id];if(r&&(x.status!=='hit'||!x.sent)){ch=true;return {...x,status:'hit',hit_on:(r.hit_at||'').slice(0,10),hit_px:+r.hit_price,sent:r.channels}}return x});
@@ -2204,7 +2234,7 @@ if(SB){
  // take over the demo handlers (document capture runs first, then stops the demo code)
  /* Bot protection (22 Dec 2026): Cloudflare Turnstile, only when DY_CONFIG.turnstileSiteKey is set. Supabase checks the token
    (Authentication → Attack Protection → CAPTCHA). Google sign-in is not affected. */
-var CAP={},CAPT={},CAPE={},capLoad=null;
+var CAP,CAPT,CAPE,capLoad;if(!CAP){CAP={};CAPT={};CAPE={};capLoad=null}
 function capKey(){return (window.DY_CONFIG||{}).turnstileSiteKey}
 function capVis(el){return !!(el&&el.parentElement&&el.parentElement.getClientRects().length)}
 function capLoadJs(){if(!capLoad)capLoad=new Promise((ok,no)=>{if(window.turnstile)return ok();window.__dyCap=()=>ok();const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__dyCap';s.async=true;s.onerror=()=>{capLoad=null;no(new Error('load'))};document.head.appendChild(s)});return capLoad}
@@ -2214,24 +2244,57 @@ function capRender(id){const el=document.querySelector(`[data-cap="${id}"]`);if(
  CAP[id]=turnstile.render(el,{sitekey:capKey(),appearance:'interaction-only',size:'flexible',theme:'light',retry:'auto','refresh-expired':'auto',
   callback:t=>{CAPT[id]=t;CAPE[id]=''},'error-callback':c=>{CAPE[id]=String(c||'error');CAPT[id]='';return true},'expired-callback':()=>{CAPT[id]=''},'timeout-callback':()=>{CAPT[id]=''}})}
 function capInit(){if(!capKey()||!SB)return;capLoadJs().then(()=>document.querySelectorAll('[data-cap]').forEach(el=>capRender(el.dataset.cap))).catch(()=>{})}
-var capErr='';
+var capErr;if(capErr===undefined)capErr='';
 async function capToken(id){if(!capKey()||!SB)return undefined;capErr='';
  try{await capLoadJs()}catch(e){capErr='script did not load (an ad-blocker or network may be blocking challenges.cloudflare.com)';return null}
  capRender(id);if(CAP[id]==null){capErr='form not visible';return null}
  for(let i=0;i<60;i++){if(CAPT[id])return CAPT[id];if(CAPE[id]&&i>12)break;try{const t=turnstile.getResponse(CAP[id]);if(t)return t}catch(e){}await new Promise(r=>setTimeout(r,250))}
  capErr=!CAPE[id]?'no answer from Cloudflare after 15 seconds':/^2001/.test(CAPE[id])?'Your computer or phone shows the wrong date or time. Turn on “Set time automatically” in its settings, then reload this page. (code '+CAPE[id]+')':('Cloudflare error code '+CAPE[id]);return null}
 function capReset(id){CAPT[id]='';try{if(window.turnstile&&CAP[id]!=null)turnstile.reset(CAP[id])}catch(e){}}
+/* ================= Visitor analytics (22 Dec 2026): anonymous, no cookies, no IP; see supabase/visitors.sql =================
+   Counts visits, sections seen and key actions. Admins' own browsers are not counted. */
+var TRK;if(!TRK)TRK={on:false,seen:{}};
+function trkSrc(){const u=new URLSearchParams(location.search);let s=(u.get('utm_source')||u.get('ref')||'').trim();
+ if(!s&&document.referrer){try{const h=new URL(document.referrer).hostname.replace(/^www\./,'');if(h&&h!==location.hostname)s=h}catch(e){}}
+ s=s.replace(/^(m|l|lm)\./,'').toLowerCase();
+ const M=[[/youtube|youtu\.be/,'YouTube'],[/google\./,'Google'],[/bing\./,'Bing'],[/facebook|fb\.(com|me)/,'Facebook'],[/instagram/,'Instagram'],[/^t\.co$|twitter|x\.com/,'X / Twitter'],[/whatsapp|wa\.me/,'WhatsApp'],[/telegram|^t\.me/,'Telegram'],[/linkedin|lnkd/,'LinkedIn'],[/chatgpt|openai|perplexity|claude\.ai|gemini/,'AI chat']];
+ for(const [r,n] of M)if(r.test(s))return n;return s.slice(0,60)}
+function trkSend(kind,name,src){if(!TRK||!TRK.on||!SB)return;if(ADM||localStorage.getItem('dy_notrack')==='1'){TRK.on=false;return}
+ SB.from('site_events').insert({vid:TRK.vid,sid:TRK.sid,kind,name:name?String(name).slice(0,40):null,src:src||null,dev:TRK.dev,mem:!!member,ret:TRK.ret}).then(()=>{},()=>{})}
+function trk(kind,name){if(!TRK||!TRK.on||!name)return;const k=kind+':'+name;if(TRK.seen[k])return;TRK.seen[k]=1;try{sessionStorage.setItem('dy_seen',JSON.stringify(TRK.seen))}catch(e){}trkSend(kind,name)}
+function trkInit(){try{
+ if(!SB||(TRK&&TRK.on)||navigator.webdriver||navigator.doNotTrack=='1'||window.doNotTrack=='1'||localStorage.getItem('dy_notrack')==='1')return;
+ const rid=()=>((window.crypto&&crypto.randomUUID)?crypto.randomUUID().replace(/-/g,''):Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,24);
+ let vid=localStorage.getItem('dy_vid');const ret=!!vid;if(!vid){vid=rid();localStorage.setItem('dy_vid',vid)}
+ let sid=sessionStorage.getItem('dy_sid');const fresh=!sid;if(!sid){sid=rid();sessionStorage.setItem('dy_sid',sid)}
+ const w=Math.min(screen.width||innerWidth,innerWidth),touch='ontouchstart' in window||navigator.maxTouchPoints>0;
+ const dev=/iPad|Tablet/i.test(navigator.userAgent)||(touch&&w>=600&&w<1100)?'tablet':w<600?'phone':'desktop';
+ let seen={};try{seen=JSON.parse(sessionStorage.getItem('dy_seen')||'{}')||{}}catch(e){}
+ TRK={on:true,vid,sid,ret,dev,seen};
+ if(fresh)trkSend('visit',null,trkSrc());
+ if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){trk('section',en.target.dataset.trk);io.unobserve(en.target)}}),{threshold:0,rootMargin:'-40% 0px -40% 0px'});
+  [['#top','Home (top)'],['#about','About / wealth'],['#demoVid','Demo video'],['#trends','Market trends'],['#learn','Learning'],['#probs','Problem → Solution'],['#pricing','Pricing'],['#faq','FAQ']].forEach(([q,n])=>{const el=$(q);if(el){el.dataset.trk=n;io.observe(el)}})}
+ const PG={'#home':'Member: Home','#portfolio':'Member: Terminal','#wealth':'Member: My Wealth','#profile':'Member: Profile'};
+ const pg=()=>{if(member&&PG[location.hash])trk('section',PG[location.hash])};addEventListener('hashchange',pg);setTimeout(pg,1500);
+ document.addEventListener('toggle',e=>{const d=e.target;if(d.open&&d.matches&&d.matches('details.faq')){const q=(d.querySelector('summary')||{}).textContent||'';trk('section','FAQ · '+q.replace(/\s*\+\s*$/,'').trim().slice(0,32))}else if(d.open&&d.matches&&d.matches('details.glos'))trk('section','Glossary')},true);
+ document.addEventListener('click',e=>{const t=e.target,c=s=>t.closest(s);
+  if(c('[data-t]'))trk('section','Tab: '+(c('[data-t]').textContent||'').trim().slice(0,30));
+  if(c('#instBtn'))trk('action','Install app');if(c('#hbBtn'))trk('action','Help chat');if(c('[data-google]'))trk('action','Google sign-in click');
+  if(c('[data-liqtz],[data-loginteaser]'))trk('action','Members-only teaser click');if(c('#topSubs [data-tsub]')&&!member)trk('action','Top sub-sector click')},true);
+ const watch=(id,name)=>{const d=$(id);if(d)new MutationObserver(()=>{if(d.open)trk('action',name)}).observe(d,{attributes:true,attributeFilter:['open']})};
+ watch('#signupD','Opened sign-up');watch('#loginD','Opened log in');
+}catch(e){}}
 Object.defineProperty(window,'CAP_WAIT',{get:()=>'<span class="dn">Security check not finished. If you see “Verify you are human” below, tick it, then try again.'+(capErr?'<br><small>('+capErr+')</small>':'')+'</span>'});
  document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='loginF'&&f.id!=='signupF')return;e.preventDefault();e.stopImmediatePropagation();
   if(f.id==='loginF'){lErr('Checking security…');const ct=await capToken('L');if(ct===null){lErr(CAP_WAIT);return}lErr('Logging in…');const {data,error}=await SB.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lPw').value,options:{captchaToken:ct}});capReset('L');$('#lPw').value='';
-   if(error){lErr(`<span class="dn">${esc(error.message)}</span>`);return}lErr('');$('#loginD').close();await enter(data.user);location.hash='#portfolio';memRoute();return}
+   if(error){lErr(`<span class="dn">${esc(error.message)}</span>`);return}trk('action','Logged in (email)');lErr('');$('#loginD').close();await enter(data.user);location.hash='#portfolio';memRoute();return}
   const r=pwOk($('#sPw').value);if(!(r.len&&r.cap&&r.dig&&r.sym)){sErr('Password needs at least 8 characters, one capital letter, one digit and one symbol.');return}
   if($('#sPw').value!==$('#sPw2').value){sErr('The two passwords do not match.');return}
   const ct=await capToken('S');if(ct===null){sErr(CAP_WAIT);return}
   sErr('<span class="mute">Creating your account…</span>');
   const {data,error}=await SB.auth.signUp({email:$('#sEmail').value.trim(),password:$('#sPw').value,options:{captchaToken:ct,data:{name:$('#sName').value.trim(),mobile:$('#sMob').value.trim(),agreed:todayStr(),terms_version:'2026-12-22'},emailRedirectTo:location.origin+location.pathname}});capReset('S');
   $('#sPw').value='';$('#sPw2').value='';if(error){sErr(esc(error.message));return}
-  if(!data.session){sErr('<span class="up">Account created. Open the link we emailed you to confirm it, then log in.</span>');return}
+  trk('action','Signed up');if(!data.session){sErr('<span class="up">Account created. Open the link we emailed you to confirm it, then log in.</span>');return}
   sErr('');$('#signupD').close();await enter(data.user);location.hash='#portfolio';memRoute()},true);
  document.addEventListener('click',async e=>{const g=e.target.closest('[data-google]'),out=e.target.closest('#logoutBtn,#pfOutAll'),del=e.target.closest('#pfDelBtn');
   if(g){e.preventDefault();e.stopImmediatePropagation();const {error}=await SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)(g.closest('#loginD')?lErr:sErr)(`<span class="dn">${esc(error.message)}</span>`);return}
