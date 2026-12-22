@@ -64,6 +64,14 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: python scripts/build_trends.py --lists tw/data/index_lists ${{ github.event.inputs.full == 'true' && '--full' || '' }}
         continue-on-error: true
+      - name: Market Crash indicator (members only, saved to Supabase)
+        id: crash
+        if: steps.new.outputs.go == 'true'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python scripts/build_crash.py
+        continue-on-error: true
       - name: Charts for the MR list (Monthly Removed) from Yahoo
         id: mrc
         if: steps.new.outputs.go == 'true'
@@ -101,11 +109,11 @@ jobs:
           pip install -q requests
           python scripts/member_reports.py ${{ github.event.inputs.weekly == 'true' && '--weekly' || '' }}
       - uses: actions/setup-python@v5
-        if: always() && (failure() || steps.trends.outcome == 'failure' || steps.mrc.outcome == 'failure' || steps.reports.outcome == 'failure')
+        if: always() && (failure() || steps.trends.outcome == 'failure' || steps.crash.outcome == 'failure' || steps.mrc.outcome == 'failure' || steps.reports.outcome == 'failure')
         with:
           python-version: "3.12"
       - name: Tell the owner if something failed (Telegram, once a day)
-        if: always() && (failure() || steps.trends.outcome == 'failure' || steps.mrc.outcome == 'failure' || steps.reports.outcome == 'failure')
+        if: always() && (failure() || steps.trends.outcome == 'failure' || steps.crash.outcome == 'failure' || steps.mrc.outcome == 'failure' || steps.reports.outcome == 'failure')
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
@@ -117,12 +125,14 @@ jobs:
           SMTP_FROM: ${{ secrets.SMTP_FROM }}
           JOB: ${{ job.status }}
           T_OUT: ${{ steps.trends.outcome }}
+          C_OUT: ${{ steps.crash.outcome }}
           M_OUT: ${{ steps.mrc.outcome }}
           R_OUT: ${{ steps.reports.outcome }}
         run: |
           if [ "$JOB" = "failure" ]; then WHAT="Website data was not updated."
           else WHAT="Data updated, but these parts failed:"
             [ "$T_OUT" = "failure" ] && WHAT="$WHAT Trends"
+            [ "$C_OUT" = "failure" ] && WHAT="$WHAT Market crash indicator"
             [ "$M_OUT" = "failure" ] && WHAT="$WHAT MR charts"
             [ "$R_OUT" = "failure" ] && WHAT="$WHAT Member reports"
           fi
