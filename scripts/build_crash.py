@@ -20,6 +20,7 @@ import numpy as np
 import pandas as pd
 import requests
 
+LAST = None
 SB_URL = (os.getenv("SUPABASE_URL") or "").rstrip("/")
 SB_KEY = os.getenv("SUPABASE_SERVICE_KEY") or ""
 TICK = {"sensex": "^BSESN", "nifty": "^NSEI", "ivix": "^INDIAVIX", "spx": "^GSPC", "vix": "^VIX", "dxy": "DX-Y.NYB",
@@ -215,6 +216,8 @@ def main():
     hist = {"d": [d.strftime("%Y-%m-%d") for d in H.index], "r": [None if pd.isna(x) else round(float(x), 1) for x in H["r"]],
             "w": [None if pd.isna(x) else round(float(x), 1) for x in H["w"]], "m": [None if pd.isna(x) else round(float(x), 1) for x in H["m"]],
             "s": [round(float(x)) for x in H["s"]]}
+    global LAST
+    LAST = {"risk": risk, "warn": warn, "stress": stress}   # for research scripts (Crash shield backtest)
     zone = next(z for a, b, z in ZONES if a <= risk.iloc[-1] < b)
     out = {"asof": str(last.date()), "risk": round(float(risk.iloc[-1]), 1), "zone": zone,
            "warn": round(float(warn.iloc[-1]), 1), "stress": round(float(stress.iloc[-1]), 1),

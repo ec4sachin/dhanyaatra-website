@@ -1,0 +1,32 @@
+name: research-shield (one-off Crash shield backtest)
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ec4sachin/technofunda-watchlist
+          path: tw
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r tw/requirements.txt pandas yfinance requests
+      - name: Backtest the Crash shield on the robot's strategies
+        working-directory: tw
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SITE_SCRIPTS: ${{ github.workspace }}/scripts
+        run: python ../research/crash_shield_bt.py
+      - name: Save result to branch research-data
+        run: |
+          cd out
+          git init -q -b research-data
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "crash shield backtest"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" research-data
