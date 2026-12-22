@@ -2204,19 +2204,24 @@ if(SB){
  // take over the demo handlers (document capture runs first, then stops the demo code)
  /* Bot protection (22 Dec 2026): Cloudflare Turnstile, only when DY_CONFIG.turnstileSiteKey is set. Supabase checks the token
    (Authentication → Attack Protection → CAPTCHA). Google sign-in is not affected. */
-var CAP={},capLoad=null;
-function capInit(){const k=(window.DY_CONFIG||{}).turnstileSiteKey;if(!k||!SB)return;if(!capLoad)capLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
- capLoad.then(()=>{document.querySelectorAll('[data-cap]').forEach(el=>{const id=el.dataset.cap;if(CAP[id]!=null)return;el.dataset.hid=capVis(el)?'0':'1';CAP[id]=turnstile.render(el,{sitekey:k,appearance:'interaction-only',size:'flexible',theme:'light',action:'auth'})})}).catch(()=>{})}
-/* Get a fresh token for one form. A widget that was created while its form was hidden never runs, so it is re-created
-   once the form is on screen; then we wait up to 8 s (a "Verify you are human" tick box may appear for some visitors). */
-const capVis=el=>!!(el.parentElement&&el.parentElement.getClientRects().length);
-async function capToken(id){const k=(window.DY_CONFIG||{}).turnstileSiteKey;if(!k||!SB)return undefined;
- try{capInit();await capLoad}catch(e){return null}const el=document.querySelector(`[data-cap="${id}"]`);if(!el)return undefined;
- const vis=capVis(el),dead=CAP[id]!=null&&!el.querySelector('iframe');
- if(vis&&(CAP[id]==null||dead||el.dataset.hid==='1')){try{if(CAP[id]!=null)turnstile.remove(CAP[id])}catch(e){}el.innerHTML='';el.dataset.hid='0';CAP[id]=turnstile.render(el,{sitekey:k,appearance:'interaction-only',size:'flexible',theme:'light',action:'auth'})}
- for(let i=0;i<32;i++){const t=CAP[id]!=null&&turnstile.getResponse(CAP[id]);if(t)return t;await new Promise(r=>setTimeout(r,250))}return null}
-function capReset(id){try{if(window.turnstile&&CAP[id]!=null)turnstile.reset(CAP[id])}catch(e){}}
-const CAP_WAIT='<span class="dn">Security check not finished. If you see “Verify you are human” below, tick it, then try again.</span>';
+var CAP={},CAPT={},CAPE={},capLoad=null;
+function capKey(){return (window.DY_CONFIG||{}).turnstileSiteKey}
+function capVis(el){return !!(el&&el.parentElement&&el.parentElement.getClientRects().length)}
+function capLoadJs(){if(!capLoad)capLoad=new Promise((ok,no)=>{if(window.turnstile)return ok();window.__dyCap=()=>ok();const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__dyCap';s.async=true;s.onerror=()=>{capLoad=null;no(new Error('load'))};document.head.appendChild(s)});return capLoad}
+/* A check is started only for a form that is open on screen (a hidden one never finishes). */
+function capRender(id){const el=document.querySelector(`[data-cap="${id}"]`);if(!el||CAP[id]!=null||!capVis(el)||!window.turnstile)return;
+ CAPT[id]='';CAPE[id]='';
+ CAP[id]=turnstile.render(el,{sitekey:capKey(),appearance:'interaction-only',size:'flexible',theme:'light',retry:'auto','refresh-expired':'auto',
+  callback:t=>{CAPT[id]=t;CAPE[id]=''},'error-callback':c=>{CAPE[id]=String(c||'error');CAPT[id]='';return true},'expired-callback':()=>{CAPT[id]=''},'timeout-callback':()=>{CAPT[id]=''}})}
+function capInit(){if(!capKey()||!SB)return;capLoadJs().then(()=>document.querySelectorAll('[data-cap]').forEach(el=>capRender(el.dataset.cap))).catch(()=>{})}
+var capErr='';
+async function capToken(id){if(!capKey()||!SB)return undefined;capErr='';
+ try{await capLoadJs()}catch(e){capErr='script did not load (an ad-blocker or network may be blocking challenges.cloudflare.com)';return null}
+ capRender(id);if(CAP[id]==null){capErr='form not visible';return null}
+ for(let i=0;i<60;i++){if(CAPT[id])return CAPT[id];if(CAPE[id]&&i>12)break;try{const t=turnstile.getResponse(CAP[id]);if(t)return t}catch(e){}await new Promise(r=>setTimeout(r,250))}
+ capErr=CAPE[id]?('Cloudflare error code '+CAPE[id]):'no answer from Cloudflare after 15 seconds';return null}
+function capReset(id){CAPT[id]='';try{if(window.turnstile&&CAP[id]!=null)turnstile.reset(CAP[id])}catch(e){}}
+Object.defineProperty(window,'CAP_WAIT',{get:()=>'<span class="dn">Security check not finished. If you see “Verify you are human” below, tick it, then try again.'+(capErr?'<br><small>('+capErr+')</small>':'')+'</span>'});
  document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='loginF'&&f.id!=='signupF')return;e.preventDefault();e.stopImmediatePropagation();
   if(f.id==='loginF'){lErr('Checking security…');const ct=await capToken('L');if(ct===null){lErr(CAP_WAIT);return}lErr('Logging in…');const {data,error}=await SB.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lPw').value,options:{captchaToken:ct}});capReset('L');$('#lPw').value='';
    if(error){lErr(`<span class="dn">${esc(error.message)}</span>`);return}lErr('');$('#loginD').close();await enter(data.user);location.hash='#portfolio';memRoute();return}
