@@ -94,6 +94,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .caut{background:color-mix(in srgb,#f28c28 20%,transparent);color:light-dark(#b45309,#ffad5c)}
 .bear{background:color-mix(in srgb,var(--dn) 15%,transparent);color:var(--dn)}
 .up{color:var(--up)}.dn{color:var(--dn)}
+.rsT{width:100%;border-collapse:collapse;font-size:13px}.rsT th{text-align:left;color:var(--mute);font-weight:600;padding:6px 8px;white-space:nowrap}.rsT td{padding:6px 8px;border-top:1px solid var(--line);vertical-align:top}.rsT td.n{white-space:nowrap}
 .steps{display:grid;gap:0;margin-top:20px}
 .step{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;position:relative;padding-bottom:26px}
 .step:not(:last-child)::before{content:"";position:absolute;left:27px;top:52px;bottom:0;width:4px;background:var(--gold);opacity:.5}
@@ -719,6 +720,7 @@ tr[data-crmore][hidden]{display:none!important}
     <button role="tab" aria-selected="false" data-t="wl">SP, DT &amp; MR watchlists</button>
     <button role="tab" aria-selected="false" data-t="st">Strategy</button>
     <button role="tab" aria-selected="false" data-t="sr">Sector rotation</button>
+    <button role="tab" aria-selected="false" data-t="rs" title="RS scanner: smallcaps stronger than the Smallcap 100 over 12 and 52 weeks, above 200 EMA">RS scanner</button>
     <button role="tab" aria-selected="false" data-t="sc">Scorecard</button>
   </div>
   <section id="spV" hidden aria-label="Stock chart and details"><div id="spRow"></div>
@@ -772,6 +774,7 @@ tr[data-crmore][hidden]{display:none!important}
     </div>
   </div>
   <div data-p="sr" class="hide"><div id="vSector"></div></div>
+  <div data-p="rs" class="hide"><div id="vRS"></div></div>
   <div data-p="sc" class="hide"><div id="vScore"></div></div>
   <div data-p="pf" class="hide"><div class="grid2" style="align-items:start">
    <div style="display:grid;gap:20px">
@@ -1474,7 +1477,7 @@ function mgmtHTML(sym){
   const P = S.parts || {}, Y = S.why || {}, hasP = !!S.parts;
   const robotNums = () => {
     const it = [["Return on new capital (3y)", f.mg_inc_roce, "%"], ["ROCE now / 3y ago", f.roce != null ? f.roce + (f.mg_roce_3y_ago != null ? " / " + f.mg_roce_3y_ago : "") : null, "%"],
-      ["Cash conversion CFO/profit (5y)", f.cfo_to_profit_5y, ""], ["Other income / profit before tax", f.mg_other_inc_pct, "%"],
+      ["Cash conversion CFO/profit (5y)", f.cfo_to_profit_5y, ""], ["Cash tax / tax expense (3y · last yr)", f.cash_tax_3y != null ? f.cash_tax_3y + (f.cash_tax_1y != null ? " · " + f.cash_tax_1y : "") : null, ""], ["Other income / profit before tax", f.mg_other_inc_pct, "%"],
       ["Capital work in progress", f.mg_cwip_pct, "%"], ["Dividend payout (3y avg)", f.mg_payout_3y, "%"],
       ["Debtor days now / 3y ago", f.debtor_days != null ? f.debtor_days + (f.mg_debtor_days_3y_ago != null ? " / " + f.mg_debtor_days_3y_ago : "") : null, ""],
       ["Promoter holding change 1y / 3y", pc != null ? pc + (f.mg_prom_change_3y != null ? " / " + f.mg_prom_change_3y : "") : null, " pts"]];
@@ -1822,7 +1825,7 @@ function fundHTML(f){if(!f)return '<p class="mute">Screener numbers appear after
  let h=grp('Price and valuation',[kv('Market cap',f.market_cap!=null?'₹'+fmtN(f.market_cap,0)+' Cr':'—'),kv('Current price',fmtINR(f.price)),kv('52W high / low',f.high_52w!=null?fmtN(f.high_52w,0)+' / '+fmtN(f.low_52w,0):'—'),kv('Stock P/E',fmtN(f.pe,1)),kv('Book value',fmtINR(f.book_value)),kv('Dividend yield',pcv(f.dividend_yield))])+
  grp('Returns',[kv('ROCE',pcv(f.roce)),kv('ROE',pcv(f.roe)),kv('ROE 3 years',pcv(f.roe_3y))])+
  grp('Growth',[kv('Sales TTM',pcv(f.sales_growth_ttm)),kv('Sales 3 years',pcv(f.sales_growth_3y)),kv('Sales 5 years',pcv(f.sales_growth_5y)),kv('Profit TTM',pcv(f.profit_growth_ttm)),kv('Profit 3 years',pcv(f.profit_growth_3y)),kv('Profit 5 years',pcv(f.profit_growth_5y)),kv(half?'Sales, latest half vs LY':'Sales, latest qtr vs LY',pcv(f.sales_growth_qtr_yoy)),kv(half?'Profit, latest half vs LY':'Profit, latest qtr vs LY',pcv(f.profit_growth_qtr_yoy))])+
- grp('Health',[kv('Debt / Equity',fmtN(f.debt_to_equity)),kv('Interest cover',f.interest_coverage==null?'—':f.interest_coverage>=999?'No interest':fmtN(f.interest_coverage,1)+'×'),kv('CFO / Profit 5Y',fmtN(f.cfo_to_profit_5y)),kv('Debtor days',fmtN(f.debtor_days,0)),kv('Working cap. days',fmtN(f.working_capital_days,0)),kv('OPM latest '+(half?'half':'qtr'),pcv(f.opm_latest_qtr)),kv('OPM last year',pcv(f.opm_last_year)),kv('Net profit TTM',f.net_profit_ttm!=null?'₹'+fmtN(f.net_profit_ttm,1)+' Cr':'—')])+
+ grp('Health',[kv('Debt / Equity',fmtN(f.debt_to_equity)),kv('Interest cover',f.interest_coverage==null?'—':f.interest_coverage>=999?'No interest':fmtN(f.interest_coverage,1)+'×'),kv('CFO / Profit 5Y',fmtN(f.cfo_to_profit_5y)),kv('Cash tax / Tax exp. 3Y',fmtN(f.cash_tax_3y)),kv('Debtor days',fmtN(f.debtor_days,0)),kv('Working cap. days',fmtN(f.working_capital_days,0)),kv('OPM latest '+(half?'half':'qtr'),pcv(f.opm_latest_qtr)),kv('OPM last year',pcv(f.opm_last_year)),kv('Net profit TTM',f.net_profit_ttm!=null?'₹'+fmtN(f.net_profit_ttm,1)+' Cr':'—')])+
  grp('Shareholding',[kv('Promoters',pcv(f.promoter_holding)),kv('Promoter change 1Y',f.promoter_change_1y!=null?(f.promoter_change_1y>0?'+':'')+fmtN(f.promoter_change_1y)+' pts':'—'),kv('FII + DII',pcv(f.fii_dii_latest)),kv('Shareholders',fmtN(f.shareholders_latest,0))]);
  const q=f.quarters;if(q&&q.t&&q.t.length){const row=(lab,arr,suf='')=>`<tr><td>${lab}</td>${q.t.map((_,i)=>`<td>${arr&&arr[i]!=null?fmtN(arr[i],2)+suf:'—'}</td>`).join('')}</tr>`;h+=`<div class="grp">${half?'Half-yearly':'Quarterly'} results (₹ Cr)</div><div class="scroll qt"><table><thead><tr><th></th>${q.t.map(t=>`<th>${esc(t)}</th>`).join('')}</tr></thead><tbody>${row('Sales',q.sales)}${row('Net profit',q.profit)}${row('OPM',q.opm,'%')}${row('EPS (₹)',q.eps)}</tbody></table></div>`}
  return h+`<p class="note">From Screener.in · ${esc(f.basis||'')} figures · updated ${esc(f.as_of||'—')}</p>`}
@@ -1901,7 +1904,7 @@ $('#q').addEventListener('input',()=>{const v=$('#q').value.trim().toLowerCase()
 $('#q').addEventListener('keydown',e=>{if(e.key=='Enter'){const b=$('#qres button');if(b){const c=b.dataset.s;qDone();if(findRow(c)[0])goTab('wl');if(!openSP(c))card(c)}}});
 
 /* tabs */
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;if(spCur){spQuit();if(history.state&&history.state.viewer)try{history.replaceState(null,'')}catch(x){}}navHL('#portfolio');if(b.dataset.t=='pf')pfRender();if(b.dataset.t=='sc')scRender();$$('#tabs button').forEach(x=>x.setAttribute('aria-selected',x==b));$$('[data-p]').forEach(p=>p.classList.toggle('hide',p.dataset.p!=b.dataset.t));requestAnimationFrame(()=>draws.forEach(f=>f()))});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;if(spCur){spQuit();if(history.state&&history.state.viewer)try{history.replaceState(null,'')}catch(x){}}navHL('#portfolio');if(b.dataset.t=='pf')pfRender();if(b.dataset.t=='sc')scRender();if(b.dataset.t=='rs')drawRS();$$('#tabs button').forEach(x=>x.setAttribute('aria-selected',x==b));$$('[data-p]').forEach(p=>p.classList.toggle('hide',p.dataset.p!=b.dataset.t));requestAnimationFrame(()=>draws.forEach(f=>f()))});
 
 
 /* profile */
@@ -2108,6 +2111,25 @@ $('#saved').addEventListener('click',e=>{const d=e.target.closest('[data-sv-del]
  if(d){svAsk=+d.dataset.svDel;savedList();return}if(n){svAsk=null;savedList();return}
  if(y){const L=getSaved(),i=+y.dataset.svYes,nm=(L[i]||{}).name;L.splice(i,1);try{localStorage.setItem(SK,JSON.stringify(L));$('#bMsg').textContent=`Removed "${nm}".`}catch(err){$('#bMsg').textContent='Could not remove in this browser.'}svAsk=null;savedList();return}
  const b=e.target.closest('[data-sv]');if(!b)return;writeCfg(getSaved()[b.dataset.sv]);$('#bMsg').textContent='Loaded. Run the backtest to see results.'});
+
+/* ===== RS scanner, ported from technofunda-watchlist (24 Dec 2026, robot src/rs_scan.py) =====
+   Smallcaps (AMFI rank 251+, avg mcap ₹500 cr+) beating the Nifty Smallcap 100 over 12 AND 52 weeks, above the 200 EMA. Not linked to SP / DT / MR. */
+let rsSort='score';try{rsSort=localStorage.getItem('dy_rssort')||'score'}catch(e){}
+function drawRS(){const v=$('#vRS');if(!v)return;const R=(D&&D.rs)||{};
+ if(!R.as_of){v.innerHTML=`<p class="mute">${D?'The RS scanner appears after the next robot run.':'Loading…'}</p>`;return}
+ const key={score:x=>-x.score,rs12:x=>-x.rs12,rs52:x=>-x.rs52,mcap:x=>-x.mcap,ema:x=>x.above_ema_pct,new:x=>-Date.parse(x.since||0),name:x=>(x.name||'').toLowerCase()}[rsSort]||(x=>-x.score);
+ const rows=(R.stocks||[]).slice().sort((a,b)=>{const p=key(a),r=key(b);return p<r?-1:p>r?1:0});
+ const ix=R.index||{},days=d=>Math.round((Date.parse(R.as_of)-Date.parse(d))/864e5),cr=x=>x>=1000?'₹'+(x/1000).toFixed(1)+'k cr':'₹'+Math.round(x)+' cr';
+ const nse=x=>x.nse&&x.nse!=='-'?x.nse:'';
+ const tr=rows.map((x,i)=>{const n=nse(x),scr=`https://www.screener.in/company/${encodeURIComponent(n||x.code)}/`,tv=`https://www.tradingview.com/chart/?symbol=${n?'NSE:'+encodeURIComponent(n):'BSE:'+encodeURIComponent(x.code)}`;
+  return `<tr><td class="mute">${i+1}</td><td><b>${esc(x.name)}</b>${days(x.since)<=7?' <span class="pill side">NEW</span>':''}<br><span class="mute small">${esc(n||x.bse_sym||'')} · ${esc(x.code)}</span></td><td class="n">₹${(+x.close).toLocaleString('en-IN')}<br><span class="small">${spc(x.above_ema_pct)} <span class="mute">vs 200 EMA</span></span></td><td class="n">${spc(x.r12)}<br><span class="small mute">RS ${spc(x.rs12)}</span></td><td class="n">${spc(x.r52)}<br><span class="small mute">RS ${spc(x.rs52)}</span></td><td class="n"><b>${(+x.score).toFixed(1)}</b></td><td class="n">${cr(x.mcap)}<br><span class="small mute">${x.value_cr!=null?'₹'+x.value_cr+' cr/day':''}</span></td><td><a href="${scr}" target="_blank" rel="noopener">Screener</a><br><a href="${tv}" target="_blank" rel="noopener">Chart</a></td></tr>`}).join('');
+ const opt=[['score','RS score (strongest first)'],['rs12','12-week RS'],['rs52','52-week RS'],['mcap','Market cap'],['ema','Closest to 200 EMA'],['new','Newest in list'],['name','Name']];
+ v.innerHTML=`<div class="st-head"><div><h3 style="margin:0;font-size:22px">RS scanner <span class="pill side">${rows.length}</span></h3><div class="mute small">Smallcaps stronger than the Nifty Smallcap 100 · prices of ${esc(R.as_of)} · ${R.count} of ${R.measured} smallcaps pass</div></div>
+ <select id="rsSort" aria-label="Sort" style="width:auto">${opt.map(([k,l])=>`<option value="${k}"${k===rsSort?' selected':''}>Sort: ${l}</option>`).join('')}</select></div>
+ <div class="st-note stIx"><b>Nifty Smallcap 100</b> &nbsp; 12 weeks ${spc(ix.r12)} · 52 weeks ${spc(ix.r52)}${R.complete===false||(R.too_short||0)>(R.measured||0)?'<br><small class="mute">⏳ Price history is still filling – the list grows over the next runs.</small>':''}</div>
+ <div class="panel" style="padding:8px 12px"><div class="scroll"><table class="rsT"><tr><th>#</th><th>Stock</th><th>Price</th><th>12 weeks</th><th>52 weeks</th><th>RS score</th><th>Mcap</th><th></th></tr>${tr||'<tr><td colspan="8" class="mute">No stock matches.</td></tr>'}</table></div></div>
+ <p class="note">Rules: return over 12 weeks AND 52 weeks better than the Nifty Smallcap 100 (RS above 0), and price above the 200-day EMA. RS = how much more the stock gained than the index. RS score = average of the 12-week and 52-week RS. Smallcaps = AMFI ${esc(R.amfi_period||'')} list, rank 251+, average market cap ₹500 cr+. Updated every robot run. Not linked to SP / DT / MR, and not investment advice.</p>`;
+ $('#rsSort').addEventListener('change',e=>{rsSort=e.target.value;try{localStorage.setItem('dy_rssort',rsSort)}catch(x){}drawRS()})}
 
 /* sector rotation */
 /* ===== Sector Rotation, ported from technofunda-watchlist ===== */

@@ -181,6 +181,14 @@ try:
 except Exception as e:
     print("Business notes not built:", e)
     data["bnote"] = {}
+# RS scanner (robot 24 Dec 2026, data/rs_scan.json): smallcaps beating the Smallcap 100 over 12 and 52 weeks, above 200 EMA
+try:
+    rsx = load("rs_scan.json", {}) or {}
+    rk = ("code", "nse", "bse_sym", "name", "mcap", "value_cr", "since", "close", "above_ema_pct", "r12", "r52", "rs12", "rs52", "score")
+    data["rs"] = {**{k: v for k, v in rsx.items() if k not in ("stocks", "dropped", "new_today")},
+                  "stocks": [{k: x.get(k) for k in rk} for x in rsx.get("stocks", []) if isinstance(x, dict)]} if rsx.get("as_of") else {}
+except Exception as e:
+    print("RS scanner skipped:", e)
 shutil.copyfile(os.path.join(SRC, "docs", "sectors.json"), os.path.join(OUT, "sectors.json"))
 json.dump(data, open(os.path.join(OUT, "data.json"), "w"), separators=(",", ":"))
 print(f"data.json: {len(wl['SP'])} SP, {len(wl['DT'])} DT, {len(wl['MR'])} MR, {len(have)} charts, as of {data['asof']}")
