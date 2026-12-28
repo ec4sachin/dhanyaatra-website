@@ -181,10 +181,10 @@ try:
 except Exception as e:
     print("Business notes not built:", e)
     data["bnote"] = {}
-# RS scanner (robot 24/25 Dec 2026, data/rs_scan.json): smallcap leaders vs the Smallcap 100 (rules in rsx['rules'])
+# RS scanner (robot 24-28 Dec 2026, data/rs_scan.json): smallcap leaders by 12/52-week percentile rank (rules in rsx['rules'])
 try:
     rsx = load("rs_scan.json", {}) or {}
-    rk = ("code", "nse", "bse_sym", "name", "mcap", "value_cr", "since", "close", "above_ema_pct", "from_high_pct", "r12", "r52", "rs12", "rs52", "score")
+    rk = ("code", "nse", "bse_sym", "name", "mcap", "value_cr", "since", "close", "above_ema_pct", "from_high_pct", "r12", "r52", "rs12", "rs52", "p12", "p52", "score")
     data["rs"] = {**{k: v for k, v in rsx.items() if k not in ("stocks", "dropped", "new_today")},
                   "stocks": [{k: x.get(k) for k in rk} for x in rsx.get("stocks", []) if isinstance(x, dict)]} if rsx.get("as_of") else {}
 except Exception as e:
