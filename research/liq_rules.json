@@ -1,0 +1,290 @@
+{
+ "mid": {
+  "name": "Nifty Midcap 150",
+  "from": "2008-03-10",
+  "to": "2026-12-31",
+  "base_up_after_3m_pct": 66.6,
+  "base_avg_3m": 5.67,
+  "states": [
+   {
+    "state": "up|up",
+    "days": 1459,
+    "share_of_time": 31.5,
+    "up_after_3m_pct": 78.5,
+    "avg_1m": 3.01,
+    "avg_3m": 8.75,
+    "avg_worst_fall_3m": -3.78,
+    "fall_10pct_within_3m": 7.2
+   },
+   {
+    "state": "up|flat",
+    "days": 1030,
+    "share_of_time": 22.3,
+    "up_after_3m_pct": 66.1,
+    "avg_1m": 1.91,
+    "avg_3m": 4.66,
+    "avg_worst_fall_3m": -5.18,
+    "fall_10pct_within_3m": 16.5
+   },
+   {
+    "state": "up|down",
+    "days": 360,
+    "share_of_time": 7.8,
+    "up_after_3m_pct": 43.4,
+    "avg_1m": 0.1,
+    "avg_3m": -0.62,
+    "avg_worst_fall_3m": -9.92,
+    "fall_10pct_within_3m": 39.7
+   },
+   {
+    "state": "flat",
+    "days": 636,
+    "share_of_time": 13.8,
+    "up_after_3m_pct": 54.1,
+    "avg_1m": 0.58,
+    "avg_3m": 2.31,
+    "avg_worst_fall_3m": -6.99,
+    "fall_10pct_within_3m": 30.9
+   },
+   {
+    "state": "down|flat",
+    "days": 485,
+    "share_of_time": 10.5,
+    "up_after_3m_pct": 65.8,
+    "avg_1m": 1.77,
+    "avg_3m": 4.21,
+    "avg_worst_fall_3m": -5.68,
+    "fall_10pct_within_3m": 19.0
+   },
+   {
+    "state": "down|down",
+    "days": 479,
+    "share_of_time": 10.4,
+    "up_after_3m_pct": 62.0,
+    "avg_1m": 0.77,
+    "avg_3m": 6.62,
+    "avg_worst_fall_3m": -8.51,
+    "fall_10pct_within_3m": 30.9
+   },
+   {
+    "state": "down|up",
+    "days": 176,
+    "share_of_time": 3.8,
+    "up_after_3m_pct": 76.1,
+    "avg_1m": 2.85,
+    "avg_3m": 11.73,
+    "avg_worst_fall_3m": -5.49,
+    "fall_10pct_within_3m": 15.9
+   }
+  ],
+  "rules": {
+   "Always 100%": {
+    "cagr": 19.8,
+    "max_dd": -53.6,
+    "time_in_market": 100
+   },
+   "A: full/half/quarter": {
+    "cagr": 20.8,
+    "max_dd": -20.1,
+    "time_in_market": 67
+   },
+   "B: only green": {
+    "cagr": 20.7,
+    "max_dd": -12.7,
+    "time_in_market": 54
+   }
+  }
+ },
+ "large": {
+  "name": "Nifty 50",
+  "from": "2003-04-22",
+  "to": "2026-12-31",
+  "base_up_after_3m_pct": 71.2,
+  "base_avg_3m": 6.54,
+  "states": [
+   {
+    "state": "up|up",
+    "days": 1421,
+    "share_of_time": 24.3,
+    "up_after_3m_pct": 76.8,
+    "avg_1m": 3.62,
+    "avg_3m": 9.98,
+    "avg_worst_fall_3m": -4.33,
+    "fall_10pct_within_3m": 14.5
+   },
+   {
+    "state": "up|flat",
+    "days": 1841,
+    "share_of_time": 31.5,
+    "up_after_3m_pct": 65.7,
+    "avg_1m": 1.47,
+    "avg_3m": 3.94,
+    "avg_worst_fall_3m": -4.83,
+    "fall_10pct_within_3m": 13.7
+   },
+   {
+    "state": "up|down",
+    "days": 503,
+    "share_of_time": 8.6,
+    "up_after_3m_pct": 88.1,
+    "avg_1m": 2.45,
+    "avg_3m": 9.29,
+    "avg_worst_fall_3m": -3.55,
+    "fall_10pct_within_3m": 7.2
+   },
+   {
+    "state": "flat",
+    "days": 849,
+    "share_of_time": 14.5,
+    "up_after_3m_pct": 61.2,
+    "avg_1m": 1.07,
+    "avg_3m": 3.77,
+    "avg_worst_fall_3m": -5.87,
+    "fall_10pct_within_3m": 16.6
+   },
+   {
+    "state": "down|flat",
+    "days": 560,
+    "share_of_time": 9.6,
+    "up_after_3m_pct": 67.7,
+    "avg_1m": 2.26,
+    "avg_3m": 5.07,
+    "avg_worst_fall_3m": -5.46,
+    "fall_10pct_within_3m": 13.0
+   },
+   {
+    "state": "down|down",
+    "days": 364,
+    "share_of_time": 6.2,
+    "up_after_3m_pct": 70.0,
+    "avg_1m": 0.34,
+    "avg_3m": 8.2,
+    "avg_worst_fall_3m": -7.93,
+    "fall_10pct_within_3m": 19.5
+   },
+   {
+    "state": "down|up",
+    "days": 308,
+    "share_of_time": 5.3,
+    "up_after_3m_pct": 87.3,
+    "avg_1m": 3.74,
+    "avg_3m": 10.05,
+    "avg_worst_fall_3m": -4.2,
+    "fall_10pct_within_3m": 9.7
+   }
+  ],
+  "rules": {
+   "Always 100%": {
+    "cagr": 25.2,
+    "max_dd": -57.9,
+    "time_in_market": 100
+   },
+   "A: full/half/quarter": {
+    "cagr": 23.7,
+    "max_dd": -23.2,
+    "time_in_market": 69
+   },
+   "B: only green": {
+    "cagr": 21.9,
+    "max_dd": -16.1,
+    "time_in_market": 56
+   }
+  }
+ },
+ "small": {
+  "name": "Nifty Smallcap 250",
+  "from": "2012-08-16",
+  "to": "2026-12-31",
+  "base_up_after_3m_pct": 68.2,
+  "base_avg_3m": 7.16,
+  "states": [
+   {
+    "state": "up|up",
+    "days": 1331,
+    "share_of_time": 37.6,
+    "up_after_3m_pct": 83.7,
+    "avg_1m": 3.77,
+    "avg_3m": 10.51,
+    "avg_worst_fall_3m": -4.56,
+    "fall_10pct_within_3m": 11.4
+   },
+   {
+    "state": "up|flat",
+    "days": 661,
+    "share_of_time": 18.7,
+    "up_after_3m_pct": 57.1,
+    "avg_1m": 1.42,
+    "avg_3m": 4.44,
+    "avg_worst_fall_3m": -6.77,
+    "fall_10pct_within_3m": 26.3
+   },
+   {
+    "state": "up|down",
+    "days": 235,
+    "share_of_time": 6.6,
+    "up_after_3m_pct": 66.4,
+    "avg_1m": 1.92,
+    "avg_3m": 5.81,
+    "avg_worst_fall_3m": -5.73,
+    "fall_10pct_within_3m": 22.6
+   },
+   {
+    "state": "flat",
+    "days": 434,
+    "share_of_time": 12.3,
+    "up_after_3m_pct": 51.6,
+    "avg_1m": 0.37,
+    "avg_3m": 2.24,
+    "avg_worst_fall_3m": -8.59,
+    "fall_10pct_within_3m": 42.9
+   },
+   {
+    "state": "down|flat",
+    "days": 319,
+    "share_of_time": 9.0,
+    "up_after_3m_pct": 66.0,
+    "avg_1m": 2.08,
+    "avg_3m": 7.84,
+    "avg_worst_fall_3m": -7.02,
+    "fall_10pct_within_3m": 29.5
+   },
+   {
+    "state": "down|down",
+    "days": 411,
+    "share_of_time": 11.6,
+    "up_after_3m_pct": 55.9,
+    "avg_1m": 1.72,
+    "avg_3m": 4.02,
+    "avg_worst_fall_3m": -7.0,
+    "fall_10pct_within_3m": 32.3
+   },
+   {
+    "state": "down|up",
+    "days": 145,
+    "share_of_time": 4.1,
+    "up_after_3m_pct": 64.1,
+    "avg_1m": 1.6,
+    "avg_3m": 12.15,
+    "avg_worst_fall_3m": -7.64,
+    "fall_10pct_within_3m": 22.8
+   }
+  ],
+  "rules": {
+   "Always 100%": {
+    "cagr": 26.3,
+    "max_dd": -60.3,
+    "time_in_market": 100
+   },
+   "A: full/half/quarter": {
+    "cagr": 28.5,
+    "max_dd": -18.1,
+    "time_in_market": 69
+   },
+   "B: only green": {
+    "cagr": 26.1,
+    "max_dd": -18.0,
+    "time_in_market": 56
+   }
+  }
+ }
+}
